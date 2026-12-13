@@ -78,6 +78,7 @@ export function evaluatePizza(P, craving = null) {
   if(constraints.includes('colorful') && new Set(tops.map(t=>t.type)).size<3) {alignment-=.12;misses.push('อยากได้สีเพิ่มอีกนิด');}
   if(C.mood==='garden' && !tops.some(t=>['basil','pepper','tomato','onion'].includes(t.type))) {alignment-=.15;misses.push('ยังคิดถึงผักกรุบ ๆ');}
   if(C.mood==='picnic' && !tops.some(t=>['corn','pineapple'].includes(t.type))) {alignment-=.15;misses.push('ยังขาดรสหวานละมุน');}
+  if(C.want) { const miss=Object.keys(C.want).filter(k=>!tops.some(t=>t.type===k)); if(miss.length) { alignment-=.1*miss.length; misses.push('ยังขาด'+miss.map(k=>NAMES[k]||'').join(' ')); } }
   const sauce=clamp(P.sauceCov||0), cheese=clamp(P.cheeseCov||0), extra=clamp(P.cheese2||0);
   let harmony=clamp(.45*sauce+.45*cheese+.1*(1-Math.abs(sauce-cheese))-(P.spill||0)*.015);
   const ratio=cheese*(1+extra*.8)/Math.max(.15,sauce), wantedRatio=constraints.includes('cheesy')?1.6:1;

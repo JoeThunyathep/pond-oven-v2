@@ -1,5 +1,5 @@
 /* KabKab Rounded (= Mali by Cadson Demak, renamed; SIL OFL 1.1, see assets/fonts/OFL-KabKabRounded.txt) */
-@font-face { font-family: "KabKab Rounded"; src: url("../assets/fonts/KabKabRounded-Regular.woff2?v=20261211r10") format("woff2"); font-weight: 100 599; font-display: swap; }
+@font-face { font-family: "KabKab Rounded"; src: url("../assets/fonts/KabKabRounded-Regular.woff2?v=20261211r11") format("woff2"); font-weight: 100 599; font-display: swap; }
 /* polish-1202: thin app-wide — text sets weight 400; number pills and prices also use the regular cut */
 b, strong, h1, h2, h3, h4, h5, h6, th, optgroup { font-weight: 400; } /* Keep the regular cut for semantic emphasis */
 
@@ -1694,3 +1694,103 @@ body.wide #btn-tomap.hide + #btn-home { grid-row: 5; }
   .ld-sub { font-size: 20px; }
   .ld-bar { height: 16px; margin-top: 16px; border-radius: 10px; }
 }
+
+/* ── r11: ✦ เมนูลับ AI (AI Secret Menu) + ✦ แผนที่วิเคราะห์พิซซ่า AI ── */
+.cb-secret { right: 122px; height: 40px; padding: 0 14px 1px; border-radius: 20px 17px 19px 16px; border: 2px solid #8a5a2b; background: var(--grain), linear-gradient(180deg, #fff2cf, #f3d58f); box-shadow: 0 3px 0 #6b3e2a, inset 0 1px 0 #fffaf0; color: var(--cocoa); font-family: var(--th); font-weight: 400; font-size: 15px; line-height: 1; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.cb-secret span { color: #b07a1c; font-size: 14px; }
+.cb-secret:active { transform: translateY(2px); box-shadow: 0 1px 0 #6b3e2a; }
+.cb-compact .cb-coin { left: 64px; transform: none; width: 110px; }
+.cb-compact .cb-secret { right: auto; left: 180px; width: 94px; padding: 0 6px 1px; font-size: 13.5px; justify-content: center; gap: 3px; }
+#secret { z-index: 41; }
+.sm-panel { transform: scale(var(--s)); width: min(372px, calc(100vw / var(--s) - 18px)); max-height: calc((100dvh - max(env(safe-area-inset-top), 20px) - max(env(safe-area-inset-bottom), 20px) - 8px) / var(--s)); display: flex; flex-direction: column; background: var(--grain), var(--cream); border: 3px solid var(--line); border-radius: 26px 22px 25px 21px; padding: 12px 14px 10px; box-shadow: 0 5px 0 rgba(107,62,42,.45); position: relative; color: var(--cocoa); font-weight: 300; pointer-events: auto; touch-action: pan-y; }
+.sm-panel.in { animation: bubbleIn .35s cubic-bezier(.3,1.7,.5,1); }
+.sm-head { display: flex; align-items: flex-start; gap: 10px; padding: 0 0 8px; flex: none; border-bottom: 1.5px dashed rgba(107,62,42,.28); }
+.sm-ht { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sm-ht b { font-weight: 400; font-size: 22px; line-height: 1.35; color: var(--cocoa); }
+.sm-ht small { font-size: 13px; line-height: 1.45; color: #7a5a48; }
+.sm-panel .rk-x { position: static; flex: none; margin: 0; }
+.sm-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 2px 2px; display: flex; flex-direction: column; gap: 10px; }
+.sm-ask { display: flex; flex-direction: column; gap: 8px; }
+.sm-lab { font-size: 13px; color: #7a5a48; line-height: 1.4; }
+#sm-input { width: 100%; font-family: var(--th); font-size: 16px; font-weight: 400; color: var(--cocoa); background: #fffaf0; border: 2px solid var(--line-s); border-radius: 14px 12px 13px 11px; padding: 9px 12px; outline: none; box-shadow: inset 0 2px 0 rgba(107,62,42,.08); }
+#sm-input:focus { border-color: #b07a1c; box-shadow: 0 0 0 3px rgba(240,200,110,.45); }
+#sm-input::placeholder { color: #a8907c; font-size: 14px; }
+.sm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sm-chip { font-family: var(--th); font-weight: 400; font-size: 13px; line-height: 1.3; color: var(--cocoa); background: var(--grain), #f8e6c4; border: 1.5px solid var(--line-s); border-radius: 14px 11px 13px 10px; padding: 4px 10px 5px; cursor: pointer; pointer-events: auto; touch-action: manipulation; box-shadow: 0 2px 0 rgba(107,62,42,.22); }
+.sm-chip:active { transform: translateY(1px); box-shadow: none; }
+#sm-go { align-self: center; min-width: 190px; font-size: 18px; margin-top: 2px; }
+.sm-card { display: flex; flex-direction: column; gap: 8px; background: var(--grain), #fff8e8; border: 2px solid rgba(176,122,28,.55); border-radius: 18px 15px 17px 14px; padding: 10px 11px 12px; box-shadow: 0 3px 0 rgba(107,62,42,.18); }
+.sm-card.in { animation: bubbleIn .35s cubic-bezier(.3,1.7,.5,1); }
+.sm-order { display: flex; gap: 10px; align-items: center; }
+.sm-face { width: 62px; height: 62px; flex: none; border-radius: 50%; border: 2.5px solid #b07a1c; background: #f8e6c4; object-fit: cover; }
+.sm-ot { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sm-ot small { font-size: 11.5px; color: #8a6a3c; letter-spacing: .2px; }
+.sm-name { font-weight: 400; font-size: 19px; line-height: 1.35; color: #5a3a2e; overflow-wrap: anywhere; }
+.sm-quote { margin: 0; font-size: 13.5px; line-height: 1.5; color: #6b4a3a; overflow-wrap: anywhere; }
+.sm-quote span { color: #8a5a2b; }
+.sm-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.sm-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; line-height: 1.3; background: #fffdf6; border: 1.5px solid var(--line-s); border-radius: 12px 10px 11px 9px; padding: 3px 8px 3px 4px; white-space: nowrap; }
+.sm-pill img { width: 22px; height: 22px; object-fit: contain; }
+.sm-pill b { font-family: var(--en); font-size: 13px; }
+.sm-pill.sm-meta { background: #eef3e4; border-color: rgba(107,118,82,.5); color: #4f5c3a; padding-left: 5px; }
+.sm-pill .ri { width: 18px; height: 18px; }
+.sm-why { font-size: 12.5px; line-height: 1.5; color: #5f6b48; background: #f1f4e6; border-left: 3px solid #8b9f78; border-radius: 4px 10px 10px 4px; padding: 5px 8px; overflow-wrap: anywhere; }
+.sm-why b { font-weight: 400; color: #4f5c3a; }
+#sm-bake { align-self: center; min-width: 210px; font-size: 19px; }
+.sm-foot { flex: none; font-size: 11px; line-height: 1.45; color: #8a7262; text-align: center; padding-top: 7px; border-top: 1.5px dashed rgba(107,62,42,.22); margin-top: 6px; }
+#secret.has-card .sm-lab { display: none; }
+body.wide .sm-panel { width: min(860px, calc(100vw / var(--s) - 40px)); padding: 16px 20px 12px; }
+body.wide .sm-body { flex-direction: row; align-items: flex-start; gap: 18px; overflow: visible; }
+body.wide .sm-ask { flex: 1 1 0; min-width: 0; }
+body.wide .sm-card { flex: 1.1 1 0; min-width: 0; }
+body.wide #secret:not(.has-card) .sm-ask { flex: 1 1 auto; }
+body.wide .sm-ht b { font-size: 26px; }
+body.wide .sm-ht small { font-size: 15px; }
+body.wide .sm-chip { font-size: 14.5px; padding: 5px 12px 6px; }
+body.wide .sm-face { width: 76px; height: 76px; }
+body.wide .sm-name { font-size: 22px; }
+body.wide .sm-quote { font-size: 15px; }
+body.wide .sm-why { font-size: 13.5px; }
+.ai-secret-open { display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin: 2px 0 8px; background: var(--grain), linear-gradient(180deg, #fff2cf, #f6dfa6); border-color: rgba(138,90,43,.7); font-size: 14px; }
+.ai-secret-open small { font-size: 11px; color: #7a5a48; }
+#o-chips .sm-req em { white-space: nowrap; }
+/* result: heatmap toggle beside the plate + three measured pills + one verdict line */
+.ai-heat-tg { z-index: 3; font-family: var(--th); font-weight: 400; font-size: 13px; line-height: 1.2; color: var(--cocoa); background: var(--grain), #fff3dc; border: 2px solid rgba(107,62,42,.6); border-radius: 15px 12px 14px 11px; padding: 5px 10px 6px; box-shadow: 0 2px 0 rgba(107,62,42,.35); white-space: nowrap; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.ai-heat-tg em { font-style: normal; font-size: 11.5px; color: #8a7262; margin-left: 2px; }
+.ai-heat-tg.on { background: var(--grain), linear-gradient(180deg, #fff2cf, #f3d58f); border-color: #8a5a2b; }
+.ai-heat-tg.on em { color: #5f7a4a; }
+#r-break .ai-heat { flex: 1 1 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+#r-break .ai-heat-row { display: flex; flex-wrap: nowrap; justify-content: center; gap: 4px; }
+#r-break .ai-heat .hm { font-size: 12.5px; line-height: 1.45; padding: 1px 7px 2px 6px; white-space: nowrap; background: var(--grain), #fffaf0; }
+#r-break .ai-heat .hm b { font-size: 13px; margin-left: 1px; }
+#r-break .ai-heat .hm i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+#r-break .ai-heat .hb i { background: #e8aa44; } #r-break .ai-heat .hk i { background: #86a874; } #r-break .ai-heat .hf i { background: #d98a74; }
+#r-break .ai-verdict { font-size: 13px; line-height: 1.45; color: #5f6b48; text-align: center; max-width: 340px; }
+body.wide #r-break .ai-heat .hm { font-size: 14px; padding: 2px 9px 3px 7px; }
+body.wide #r-break .ai-heat .hm b { font-size: 14.5px; }
+body.wide #r-break .ai-verdict { font-size: 14.5px; }
+body.wide .ai-heat-tg { font-size: 14.5px; padding: 6px 13px 7px; }
+
+
+#r-break .ai-heat-row { gap: 3px; }
+#r-break .ai-heat .hm { font-size: 12px; padding: 1px 6px 2px 5px; gap: 3px; }
+#r-break .ai-heat .hm b { font-size: 12px; }
+#r-break .ai-heat .hm i { width: 7px; height: 7px; }
+body.wide #r-break .ai-heat-row { gap: 5px; }
+body.wide #r-break .ai-heat .hm { font-size: 14px; padding: 2px 9px 3px 7px; gap: 4px; }
+body.wide #r-break .ai-heat .hm b { font-size: 14.5px; }
+body.wide #r-break .ai-heat .hm i { width: 9px; height: 9px; }
+
+body.wide #r-break .ai-heat .hm { font-size: 13px; padding: 2px 7px 3px 6px; }
+body.wide #r-break .ai-heat .hm b { font-size: 13.5px; }
+#r-break .ai-heat-row { flex-wrap: wrap; max-width: 100%; }
+body.wide #r-break .ai-heat-row { gap: 4px; }
+body.wide #r-break .ai-heat .hm { font-size: 12.5px; padding: 2px 6px 3px 5px; gap: 3px; }
+body.wide #r-break .ai-heat .hm b { font-size: 13px; }
+body.wide #r-break .ai-heat-row { flex-wrap: nowrap; }
+body.wide #r-break .ai-heat .hm i { display: none; }
+body.wide #r-break .ai-heat .hm { padding: 2px 7px 3px 6px; border-left-width: 4px; }
+body.wide #r-break .ai-heat .hb { border-left-color: #e8aa44; } body.wide #r-break .ai-heat .hk { border-left-color: #86a874; } body.wide #r-break .ai-heat .hf { border-left-color: #d98a74; }
+body.wide #r-break .ai-heat-row { gap: 3px; }
+body.wide #r-break .ai-heat .hm { padding: 2px 5px 3px 5px; }
+body.wide #r-break .ai-verdict { max-width: none; font-size: 13.5px; }

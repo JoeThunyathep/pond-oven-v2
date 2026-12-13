@@ -1,19 +1,20 @@
-import { unglue } from "./textfix.js?v=20261211r10";
-import { PondAI } from "./pond-ai.js?v=20261211r10";
-import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261211r10";
-import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261211r10";
-import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261211r10";
-import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261211r10";
-import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261211r10";
-import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261211r10";
-import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261211r10";
-import { prepareTiers, composite } from "./cookbook.js?v=20261211r10";
-import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261211r10";
-import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261211r10";
-import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawSparkle, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261211r10";
-import { IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261211r10";
-import { Audio } from "./audio.js?v=20261211r10";
-import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261211r10";
+import { unglue } from "./textfix.js?v=20261211r11";
+import { PondAI } from "./pond-ai.js?v=20261211r11";
+import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261211r11";
+import { generateSecretOrder, SECRET_CHIPS } from "./secret-menu.js?v=20261211r11";
+import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261211r11";
+import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261211r11";
+import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261211r11";
+import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261211r11";
+import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261211r11";
+import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261211r11";
+import { prepareTiers, composite } from "./cookbook.js?v=20261211r11";
+import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261211r11";
+import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261211r11";
+import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawSparkle, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261211r11";
+import { IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261211r11";
+import { Audio } from "./audio.js?v=20261211r11";
+import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261211r11";
 
 const $ = (s) => document.querySelector(s);
 const cv = $("#cv");
@@ -1094,6 +1095,7 @@ function setInstr(key) {
   orderChips();
   let i = INSTR[key];
   if(G.order?.craving && key==='slice') i={th:'หั่นผ่านกลางให้เท่ากัน · เลือกจำนวนชิ้นได้',en:'Choose your cuts, then tap Done'};
+  if(G.order?.craving?.secret && key==='slice') i={th:`หั่น ${G.order.craving.slices} ชิ้นตามเมนูลับ · ผ่านกลางให้เท่ากัน`,en:`${G.order.craving.slices / 2} cuts through the middle, then tap Done`};
   if(G.order?.craving && key==='cheese') i={th:'โรยชีสตามใจ · เสร็จแล้วแตะปุ่ม',en:'Layer as much cheese as you like'};
   if (key === "dough" && hasReq("thin")) i = INSTR.doughThin;
   if (key === "cheese" && hasReq("cheese")) i = INSTR.cheeseX;
@@ -1130,7 +1132,10 @@ function reqIcon(r) {
 function orderChips() {
   if (!G.order) return;
   if(G.order.craving) {
-    $('#o-chips').innerHTML='<span class="ai-free">เลือกหน้าได้อิสระ · ชิมด้วย Taste & Craft</span>';
+    const S=G.order.craving;
+    if(S.secret) { const cnt=toppingCounts(), live=G.step>=3;
+      $('#o-chips').innerHTML=Object.entries(S.need).map(([t,n])=>{const have=cnt[t]||0;return `<span class="chip ${live?(have===n?'ok':have>n?'over':''):''}" data-t="${t}"><img src="${G.toppingIcons[t]}" alt="">${live?have+'/'+n:'×'+n}</span>`;}).join(''); }
+    else $('#o-chips').innerHTML='<span class="ai-free">เลือกหน้าได้อิสระ · ชิมด้วย Taste & Craft</span>';
     const oh=$('#order').offsetHeight; if(oh) $('#instr').style.top=Math.round(G.st+Math.max(58,oh)+8)+'px';
     return;
   }
@@ -1319,7 +1324,7 @@ function startCustomer() {
   G.pizza.dirty = true;
   // v5c memory quest: the armed decree turns this order into a memory order (preview → hide → place from memory)
   G.memory = null; G.memResult = null;
-  if (G.memArm) {
+  if (G.memArm && !G.day.secret) {
     const A = G.memArm; G.memArm = null; G.memLast = A;
     if (A.recipe && RECIPES[A.recipe] && Object.keys(RECIPES[A.recipe].need).every((t) => G.day.def.tops.includes(t))) {
       const o = buildOrder(G.day.def, order.cust, A.recipe, [], rng(7)); Object.assign(order, o); G.order = order;
@@ -1367,6 +1372,8 @@ function fillBubble(def, order) {
     $('#b-line').textContent=order.craving.text; $('#b-line-en').textContent='';
     $('#rc-th').textContent=order.craving.tag; $('#rc-en').textContent='แต่งรสและจัดหน้าได้ตามใจ';
     $('#rc-items').innerHTML=''; $('#rc-reqs').classList.add('hide');
+    if(order.craving.secret) { const S=order.craving; $('#rc-th').textContent=S.name; $('#rc-en').textContent=`✦ เมนูลับ AI · ${S.bakeTh} · ${S.slices} ชิ้น`;
+      $('#rc-items').innerHTML=Object.entries(S.need).map(([t,n])=>`<div class="rc-item"><img src="${G.toppingIcons[t]}" alt=""><b>×${n}</b><span>${TOPPINGS[t].th}</span></div>`).join(''); }
   }
   const mem = !!G.memory;
   $("#bubble").classList.toggle("memory", mem);
@@ -1842,10 +1849,11 @@ function drawCheeseBlock(c, x, y, a) {
 SCENES.toppings = {
   enter() {
     setInstr("toppings"); G.pizza.stage = "toppings"; G.pizza.shredA = 1; G.held = null; layoutTrays(); orderChips(); this.prog();
-    if(G.order.craving) { show('#ai-pantry'); $('#i-th').textContent='เลือกหน้าแล้วจัดวางตามใจเชฟ'; $('#i-en').textContent=G.aiAdaptation.hint; }
+    if(G.order.craving) { show('#ai-pantry'); $('#i-th').textContent=G.order.craving.secret?'วางหน้าตามการ์ดเมนูลับ':'เลือกหน้าแล้วจัดวางตามใจเชฟ'; $('#i-en').textContent=G.order.craving.secret?'กระจายให้ทั่ว · ใส่เพิ่มได้ตามใจ':G.aiAdaptation.hint; }
     if (G.memory) { show("#btn-peek"); $("#btn-peek small").textContent = G.memory.peeks ? "ครั้งต่อไป −5" : "ไม่เสียคะแนน 1 ครั้ง"; $("#i-th").textContent = "วางท็อปปิ้งจากความจำ ให้ครบและตรงที่"; $("#i-en").textContent = "Place the toppings from memory"; }
   },
   prog() {
+    if(G.order.craving?.secret) { const need=G.order.craving.need, cnt=toppingCounts(); let m=0,tot=0; for(const t in need){m+=Math.min(cnt[t]||0,need[t]);tot+=need[t];} G.pizza.topStats={m:1,tot:1,extra:0,wrong:0}; setProgress(m/tot,G.pizza.toppings.length>0); orderChips(); return; }
     if(G.order.craving) { G.pizza.topStats={m:1,tot:1,extra:0,wrong:0}; setProgress(Math.min(1,G.pizza.toppings.length/6),true); orderChips(); return; }
     const rec = G.order.need, cnt = toppingCounts();
     let m = 0, tot = 0, extra = 0, wrong = 0;
@@ -2431,7 +2439,7 @@ SCENES.serve = {
     const recId = G.order.recipe;
     const isNew = !craving && !save.done[recId];
     G.score = { parts: sub, total, stars, coins, pay, paidBefore: before, isNew, tier, happy: tier === "happy", burnt, scorched, complete, reqs, pen, peekPen, perkPts, tip, fast, time: Math.round(G.cookT || 0), limit: Math.round(limit), off: P.offRecipe || {}, memory: M, craving, critic };
-    G.day.results.push({ cust: G.order.cust, recipe: recId, dishName:craving?critic.dishName:null, total, stars, coins, pay, tier, parts: sub }); // loop r3: parts → day-end practice line
+    G.day.results.push({ cust: G.order.cust, recipe: recId, dishName:craving?(G.order.craving.name||critic.dishName):null, total, stars, coins, pay, tier, parts: sub }); // loop r3: parts → day-end practice line
     track("order_result", { level: D.n, order: G.day.i + 1, stars, total, burnt: !!burnt });
     if (pay > 0) track("coins_earned", { n: pay, src: "order" });
     if(!craving) save.done[recId] = true; save.coins += pay; save.served++; save.met[G.order.cust] = (save.met[G.order.cust] || 0) + 1;
@@ -2487,7 +2495,7 @@ function layoutResult() {
     const pd0 = Math.max(1, G.pizza?.dough || 1), k0 = 0.9 * pd0 * 1.25 * 1.04;
     G.L.resR = Math.round(Math.min(R0, (colBot - colTop) / 2 / k0));
     G.L.resY = Math.round((colTop + colBot) / 2 + 6);
-    return;
+    placeHeatToggle(); return;
   }
   G.L.resX = 195;
   rb.style.top="auto";
@@ -2500,6 +2508,7 @@ function layoutResult() {
   const base = layout0Res();
   G.L.resR = Math.max(G.order.craving ? 32 : G.wide ? 46 : 64, Math.min(base.R, Math.floor((bot - top) / 2 / k))); // round 3: wide windows (stage 640 tall) shrink the pizza rather than overlap the retry button
   G.L.resY = Math.round((top + bot) / 2);
+  placeHeatToggle();
 }
 // loop r1: freeze what the share card shows at the moment the result opens (finished sliced pizza on the plate,
 // score/stars/tier, customer, recipe), so the card always matches this result even if state moves on later
@@ -2560,9 +2569,12 @@ SCENES.result = {
     if (extra.length) html += `<div class="r-extra">${extra.join("")}</div>`;
     if(s.craving) {
       $('#r-rib').textContent='นักชิมริมบึง'; $('#r-rib-en').textContent='AI Pizza Critic';
-      $('#r-name').textContent=s.critic.dishName; $('#r-line').textContent=s.critic.review;
-      html=criticMarkup(s.critic);
+      $('#r-name').textContent=G.order.craving.secret?G.order.craving.name:s.critic.dishName; $('#r-line').textContent=s.critic.review;
+      if(G.order.craving.secret) $('#r-rib').textContent='✦ เมนูลับ AI';
+      html=G.wide?criticMarkup(s.critic):'';
     }
+    G.heatM=heatMetrics(); G.heatA=0; html=heatMarkup(G.heatM)+html;
+    $('#result').classList.toggle('heat-on',!!G.heatOn);
     G.shareQuote = s.craving ? s.critic.review : lth;
     $("#r-break").innerHTML = html;
     show("#btn-retry", s.stars <= 2);
@@ -2571,7 +2583,7 @@ SCENES.result = {
     // polish-1202: no toast over the result card — a finished decree is announced on the level-end card (#de-daily) and the map board dot
     if (G.questDone && G.questDone.length) { G.questKeep = [...(G.questKeep || []), ...G.questDone]; G.questDone = null; }
     const last = G.day.i + 1 >= G.day.orders.length;
-    $("#btn-next").innerHTML = last ? "สรุปด่าน<small>Day summary</small>" : "ถาดต่อไป<small>Next order</small>";
+    $("#btn-next").innerHTML = G.day.secret ? "กลับตำรา<small>Back to cookbook</small>" : last ? "สรุปด่าน<small>Day summary</small>" : "ถาดต่อไป<small>Next order</small>";
     layoutResult(); requestAnimationFrame(layoutResult);
     snapShare();
     G.resPop = 0;
@@ -2601,6 +2613,7 @@ SCENES.result = {
     drawPlate(c, X, L.resY + 4, pr, 1, true, plateKey());
     pizzaRender(); // re-paint after a resize (the pizza canvas is re-allocated on resize)
     drawSliced(c, X, L.resY, (L.resR * pk) / L.R, 1);
+    if (G.heatM) { G.heatA = clamp((G.heatA || 0) + (G.heatOn ? 1 : -1) * 0.06, 0, 1); if (G.heatA > 0.01) drawHeat(c, X, L.resY, L.resR * pk, G.heatA); }
     c.restore();
   },
 };
@@ -2652,7 +2665,8 @@ function renderCookbook(anim) {
   const coinHTML = `<div class="cb-coin${save.coins > 0 ? "" : " zero"}" style="top:${G.st}px"><img src="${UI("ui-coin")}" alt=""><b id="cb-coins">${save.coins}</b></div>`;
   let h = `<button class="cb-rb" id="cb-back" style="left:12px;top:${G.st + 4}px" aria-label="back"><img src="${UI("ui-back")}" alt=""></button>
     <button class="cb-rb" id="cb-tasks" style="right:64px;top:${G.st + 4}px" aria-label="royal decrees"><img src="${UI("ui-tasks")}" alt="">${questBadge()}</button>
-    <button class="cb-rb" id="cb-cog" style="right:12px;top:${G.st + 4}px" aria-label="settings"><img src="${UI("ui-cog")}" alt=""></button>${coinHTML}`;
+    <button class="cb-rb" id="cb-cog" style="right:12px;top:${G.st + 4}px" aria-label="settings"><img src="${UI("ui-cog")}" alt=""></button>${coinHTML}
+    <button class="cb-secret" id="cb-secret" style="top:${G.st + 7}px" aria-label="เมนูลับ AI · AI Secret Menu"><span>✦</span> เมนูลับ AI</button>`;
   h += `<div class="cb-page" style="left:${Lt.left}px;top:${Lt.pageTop}px;width:${Lt.pw}px;height:${Lt.ph}px"><canvas id="cb-cv"></canvas></div>`;
   h += `<button class="cb-head lab" id="cb-head" style="top:${Lt.pageTop + 6 * k}px;width:${Math.round(300 * k)}px;height:${Math.round(70 * k)}px;padding:${(6 * k).toFixed(1)}px ${(16 * k).toFixed(1)}px">
     <b class="ink" style="font-size:${(17 * k).toFixed(1)}px">ตำราพิซซ่าของราชาเป็ด</b>
@@ -2687,7 +2701,7 @@ function renderCookbook(anim) {
   h += `<div class="cb-selected-recipe" style="top:${B+66}px"><span>พิซซ่า${rec.th}</span><div>${Object.entries(rec.need).map(([t,n])=>`<span class="cb-ingredient"><img src="${G.toppingIcons[t]}" alt="">${TOPPINGS[t].th} ×${n}</span>`).join("") || '<span class="cb-ingredient">แป้ง · ซอส · ชีส</span>'}</div></div>`;
   h += `<button id="cb-play" class="btn plank cb-play" style="top:${B+150}px">เล่นด่าน ${selected}</button>`;
   // tile bar (icon set C)
-  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261211r10` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
+  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261211r11` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
   h += `<div class="tiles" style="top:${Lt.tilesTop}px">${tile("t-dress", "tile-dress", "แต่งตัวเชฟ", "")}${tile("t-tools", "tile-tools", "สกิลเชฟ", "Skills & tools")}${tile("t-ducks", "tile-ducks", "สมุดลูกค้า", "Customers")}${tile("t-rank", "tile-rank", "อันดับ", "Rankings")}</div>`;
   h += `<div class="cb-foot" style="top:${Lt.tilesTop + 92}px">${curN ? `ด่านที่เล่นอยู่: ด่าน ${curN} · ${LV(curN).th}` : "ผ่านครบทุกด่านแล้ว"} · หน้า ${page}/4</div></div>`;
   el.innerHTML = h;
@@ -2700,6 +2714,7 @@ function renderCookbook(anim) {
     $("#cb-head").style.left = Lt.left + Lt.pw / 2 + "px";
   }
   el.classList.toggle("cb-compact", !!Lt.compact);
+  if (!Lt.compact) { const t = $("#cb-tasks"), sb = $("#cb-secret"); if (t && sb) Object.assign(sb.style, { right: "auto", left: Math.round(t.offsetLeft - sb.offsetWidth - 14) + "px" }); } // r11: wide — the secret-menu pill sits left of the decree scroll
   if (Lt.compact) { // r8: one compact dock — level + recipe on the left, «เล่นด่าน X» on the right, the 4 tiles below
     const B = Lt.bannerTop, S = (sel, st) => { const n = el.querySelector(sel); if (n) Object.assign(n.style, st); };
     S(".cb-recipe-frame", { top: B + "px", height: Math.max(150, G.H - B - 4) + "px" });
@@ -2726,6 +2741,7 @@ function renderCookbook(anim) {
     G.cbSelected = n; renderCookbook(); openIntro(n); }));
   const W = (id, fn) => wireBtn(id, fn);
   W("#cb-back", () => goto("title")); W("#cb-cog", () => openSettings()); W("#cb-tasks", () => openQuests());
+  W("#cb-secret", () => openSecret());
   W("#cb-play", () => { if (selected > unlockedDay()) { toast("ผ่านด่านก่อนหน้าก่อนนะ", "", "warn"); return; } openIntro(selected); });
   W("#t-dress", () => { G.creatorBack = "cookbook"; goto("creator"); }); W("#t-rank", () => openRankings());
   W("#t-tools", () => { G.shopBack = "cookbook"; goto("shop"); }); W("#t-ducks", () => { G.albumBack = "cookbook"; goto("album"); });
@@ -3830,7 +3846,7 @@ function renderRankings() {
     : `${rkIco("star")}<span>ตามหลังอันดับ ${ahead.rank} (<span class="rk-nw">${esc(ahead.chef)}</span>) อยู่ <b>${fmtN(ahead.score - mine.score + (ahead.score === mine.score ? 1 : 0))}</b> คะแนน</span>`;
   $("#rk-me").innerHTML = `<div class="rk-me-top"><span class="rk-pic"><img src="${mine.av}" alt=""></span>
     <span class="rk-who"><b>${esc(mine.chef)}</b><span class="rk-shop">${esc(mine.shop)}</span><em>ลีกเชฟริมบึง${pl ? " · " + pl : ""}</em></span>
-    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261211r10" alt="">${fmtN(mine.score)}</span></span></div>
+    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261211r11" alt="">${fmtN(mine.score)}</span></span></div>
     <div class="rk-stats"><span>${rkIco("star")}<b>${fmtN(mine.stars)}</b><small>ดาวรวม</small></span><span>${rkIco("pizza")}<b>${fmtN(mine.pizzas)}</b><small>พิซซ่าที่อบ</small></span><span>${rkIco("coin")}<b>${fmtN(mine.coins)}</b><small>เหรียญสะสม</small></span></div>
     <div class="rk-chase">${chase}</div>`;
   const row = (r) => `<div class="rk-row${r.me ? " me" : ""}${r.rank <= 3 ? " top" + r.rank : ""}"><span class="rk-n">${r.rank <= 3 ? rkMedal(r.rank) : r.rank}</span>
@@ -3863,11 +3879,137 @@ function afterLevel(n) {
   if (G.cbAnim) G.cbAnim.then = unlockFlow || next; else G.cbThen = unlockFlow || next;
   goto("cookbook");
 }
+
+// ── r11: ✦ เมนูลับ AI (AI Secret Menu) — prompt → playable order, 100% on-device (js/secret-menu.js) ──
+let secretDraft = null, secretBack = false;
+const escH = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function secretTrays(S) { const t = Object.keys(S.need).filter((k) => TOP_ORDER.includes(k)); for (const k of TOP_ORDER) if (t.length < 5 && !t.includes(k)) t.push(k); return t; }
+function metCustomers() { const m = Object.keys(save.met || {}).filter((k) => CUSTOMERS[k] && save.met[k] > 0); return m.length ? m : ["na"]; }
+function openSecret() {
+  brain?.close(); secretBack = !document.querySelector("#settings").classList.contains("hide");
+  show("#secret"); G.paused = true; animIn($("#secret .sm-panel"));
+  $("#sm-chips").innerHTML = SECRET_CHIPS.map((c) => '<button class="sm-chip" data-p="' + escH(c) + '">' + escH(c) + "</button>").join("");
+  if (!secretDraft) { $("#sm-card").classList.add("hide"); $("#secret").classList.remove("has-card"); }
+  track("secret_menu_open", {});
+  setTimeout(() => { if (!matchMedia("(pointer: coarse)").matches) $("#sm-input").focus(); }, 80);
+}
+function closeSecret() { show("#secret", false); G.paused = false; }
+async function makeSecret(prompt) {
+  const S = generateSecretOrder(prompt, { available: TOP_ORDER, met: metCustomers() });
+  const def = custDef(S.cust) || custDef("na"); if (!custDef(S.cust)) S.cust = "na";
+  try { await loadLazy(["happy", "neutral", "meh"].map((m) => def.sprite + "-" + m)); } catch { /* portrait falls back to the ribbon */ }
+  secretDraft = S; renderSecretCard(S, def);
+  track("secret_menu_generate", { fallback: S.fallback, themes: S.themes.join(",") });
+}
+function renderSecretCard(S, def) {
+  const face = faceURL(S.cust);
+  const pills = Object.entries(S.need).map(([t, n]) => '<span class="sm-pill"><img src="' + G.toppingIcons[t] + '" alt="">' + TOPPINGS[t].th + " <b>×" + n + "</b></span>").join("");
+  const bake = '<span class="sm-pill sm-meta">' + reqIcon({ type: "crisp" }) + S.bakeTh + "</span>", sl = '<span class="sm-pill sm-meta">' + reqIcon({ type: "slices", n: S.slices }) + S.slices + " ชิ้น</span>";
+  $("#sm-card").innerHTML = '<div class="sm-order">' + (face ? '<img class="sm-face" src="' + face + '" alt="">' : "") + '<div class="sm-ot"><small>ออเดอร์จาก AI ในเครื่อง</small><b class="sm-name">' + escH(S.name) + '</b><p class="sm-quote"><span>' + escH(def.th) + ":</span> “" + escH(S.quote) + "”</p></div></div>" +
+    '<div class="sm-pills">' + pills + bake + sl + "</div>" +
+    '<div class="sm-why"><b>เหตุผล AI:</b> ' + escH(S.reason) + "</div>" +
+    '<button id="sm-bake" class="btn plank">อบเมนูนี้เลย! 🍕</button>';
+  $("#sm-card").classList.remove("hide"); $("#secret").classList.add("has-card"); animIn($("#sm-card"));
+  wireBtn("#sm-bake", () => startSecret(secretDraft));
+}
+async function startSecret(S) {
+  if (!S) return;
+  const n = curLevel(), base = dayDef(n);
+  const def = { ...base, id: "ai-secret", time: 0, orders: 1, reqs: [], royal: false };
+  const o0 = dayOrders(n).find((o) => !o.guest) || dayOrders(1)[0];
+  const order = { ...o0, cust: S.cust, guest: false, festival: null };
+  delete order.classic;
+  await loadLazy(["bg-table", "bg-oven", ...["happy", "neutral", "meh"].map((m) => custDef(S.cust).sprite + "-" + m)]);
+  order.craving = { ...S }; order.need = {}; order.reqs = []; order.pantryPage = 0; order.trays = secretTrays(S);
+  closeSecret(); if (secretBack) closeSettings?.();
+  secretDraft = null; G.memArm = G.memArm || null;
+  G.day = { n, def, orders: [order], i: 0, results: [], replay: false, replayPaid: {}, diff: withPerks(difficulty(def)), secret: true };
+  track("secret_menu_bake", { themes: S.themes.join(",") });
+  goto("order");
+}
+// ── r11: ✦ แผนที่วิเคราะห์พิซซ่า AI (watercolor heatmap + 3 measured metrics) ──
+let heatOnDefault = true; G.heatOn = heatOnDefault;
+function heatMetrics() {
+  const P = G.pizza, s = G.score, c = s.critic, C = G.order.craving, R0 = Math.max(0.1, P.dough || 1);
+  const dots = P.toppings.map((t) => ({ u: t.x / R0, v: t.y / R0 }));
+  const balance = dots.length ? c.spatial.score : 0;
+  const z = C ? [C.bakeTarget - 0.05, C.bakeTarget + 0.05] : [bakeZone().lo, bakeZone().hi], b = P.bake || 0, mid = (z[0] + z[1]) / 2, half = (z[1] - z[0]) / 2;
+  const bake = b > BAKE.burnt ? clamp(0.4 - (b - BAKE.burnt) * 2) : b >= z[0] && b <= z[1] ? 1 - 0.1 * Math.abs(b - mid) / Math.max(0.01, half) : clamp(0.88 - (Math.abs(b - mid) - half) / 0.3);
+  const need = C?.secret ? C.need : C ? null : G.order.need;
+  let match;
+  if (need && Object.keys(need).length) {
+    const cnt = toppingCounts(), tot = Object.values(need).reduce((a, v) => a + v, 0); let got = 0, extra = 0;
+    for (const t in need) got += Math.min(cnt[t] || 0, need[t]);
+    for (const t in cnt) extra += t in need ? Math.max(0, cnt[t] - need[t]) : cnt[t];
+    match = clamp(got / tot - extra * 0.04);
+  } else match = c.alignment / 100;
+  if (!C && s.reqs.length) match = match * 0.8 + 0.2 * s.reqs.filter((q) => q.ok).length / s.reqs.length;
+  const want = C?.secret ? C.slices : (G.order.reqs.find((r) => r.type === "slices")?.n || 0), even = (c.breakdown.find((d) => d.id === "slice")?.score || 0) / 100;
+  const slice = P.cuts.length ? (want ? (P.cuts.length * 2 === want ? 1 : 0.55) : 1) * (0.5 + 0.5 * even) : 0;
+  const mood = clamp(0.6 * match + 0.4 * slice);
+  // sparse zones: sample three rings; a spot far from every topping gets a rose wash
+  const bare = [];
+  [[0.22, 5], [0.5, 9], [0.76, 13]].forEach(([q, n], ri) => { for (let i = 0; i < n; i++) { const a = (i / n) * TAU + ri * 0.4, u = Math.cos(a) * q, v = Math.sin(a) * q;
+    const d = dots.length ? Math.min(...dots.map((o) => Math.hypot(o.u - u, o.v - v))) : 1; const k = clamp((d - 0.3) / 0.3); if (k > 0.05) bare.push([u, v, k]); } });
+  const M = { balance: Math.round(balance), bake: Math.round(bake * 100), mood: Math.round(mood * 100), side: c.spatial.side, over: b > z[1], under: b < z[0], burnt: b > BAKE.burnt, crisp: b >= 1, n: dots.length, dots, bare };
+  const p1 = !M.n ? "ถาดยังโล่ง ลองวางท็อปปิ้งให้ทั่ว" : M.side && M.balance < 80 ? "ท็อปปิ้งเอนไปทาง" + M.side + " ลองเกลี่ยให้ทั่ว" : M.balance >= 80 ? "ท็อปปิ้งกระจายสมดุลทั้ง 4 ด้าน" : M.balance >= 60 ? "หน้ากระจายดี ยังเกาะกลุ่มนิดหน่อย" : "หน้ายังเกาะกลุ่ม ลองเว้นระยะให้เท่ากัน";
+  const p2 = M.burnt ? "ขอบเกรียมไปหน่อย" : M.bake >= 85 ? (M.crisp ? "ขอบกรอบกำลังดี" : C?.bake === "soft" ? "ขอบนุ่มกำลังดี" : "ขอบเหลืองกรอบกำลังดี") : M.under ? "ขอบยังอ่อนไปนิด" : "อบเกินไปนิด";
+  M.verdict = M.mood < 60 ? p1 + " · ลองตามสูตรและหั่นให้ครบ" : p1 + " " + p2 + "!";
+  return M;
+}
+function heatMarkup(m) {
+  return '<div class="ai-heat"><div class="ai-heat-row"><span class="hm hb"><i></i>กระจายหน้า <b>' + m.balance + '%</b></span><span class="hm hk"><i></i>ความสุกขอบ <b>' + m.bake + '%</b></span><span class="hm hf"><i></i>ความฟินเป็ด <b>' + m.mood + '%</b></span></div><div class="ai-verdict">' + escH(m.verdict) + "</div></div>";
+}
+function heatBlob(c, x, y, r, rgb, a) { const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(" + rgb + "," + a + ")"); gr.addColorStop(0.55, "rgba(" + rgb + "," + (a * 0.55).toFixed(3) + ")"); gr.addColorStop(1, "rgba(" + rgb + ",0)"); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+function drawHeat(c, X, Y, R0, A) {
+  const m = G.heatM, rr = R0 * Math.max(0.5, G.pizza.dough || 1), R = rng(97);
+  c.save(); c.globalAlpha = A;
+  c.beginPath(); c.arc(X, Y, rr * 1.05, 0, TAU); c.clip();
+  c.globalCompositeOperation = "multiply"; // watercolor glaze: pigment darkens the paper, never neon
+  if (!m.n) heatBlob(c, X, Y, rr, "214,128,104", 0.62);
+  m.bare.forEach(([u, v, k]) => heatBlob(c, X + u * rr + (R() - 0.5) * rr * 0.06, Y + v * rr + (R() - 0.5) * rr * 0.06, rr * 0.32, "220,128,104", 0.7 * k));
+  m.dots.forEach((d) => { const j = (R() - 0.5) * rr * 0.05; heatBlob(c, X + d.u * rr + j, Y + d.v * rr - j, rr * 0.3, "236,160,52", 0.72); });
+  c.globalCompositeOperation = "source-over";
+  m.bare.forEach(([u, v, k]) => heatBlob(c, X + u * rr, Y + v * rr, rr * 0.26, "226,140,116", 0.34 * k));
+  m.dots.forEach((d) => heatBlob(c, X + d.u * rr, Y + d.v * rr, rr * 0.24, "242,184,84", 0.34));
+  m.dots.forEach((d) => heatBlob(c, X + d.u * rr, Y + d.v * rr, rr * 0.1, "255,230,160", 0.3));
+  const ring = m.burnt || m.over && m.bake < 85 ? "200,108,86" : m.bake >= 80 ? "120,160,104" : "214,170,96";
+  for (let i = 0; i < 4; i++) { c.strokeStyle = "rgba(" + ring + "," + (0.34 - i * 0.07).toFixed(2) + ")"; c.lineWidth = rr * (0.06 + i * 0.045); c.beginPath(); c.arc(X + (R() - 0.5) * 2, Y + (R() - 0.5) * 2, rr * (0.94 - i * 0.012), 0, TAU); c.stroke(); }
+  c.restore();
+  // reticle: radial rings + quadrant ticks (measurement guides, ink-brown, very light)
+  c.save(); c.globalAlpha = A * 0.8; c.strokeStyle = "rgba(90,58,46,.42)"; c.lineWidth = 1.1; c.setLineDash([3, 5]);
+  c.beginPath(); c.arc(X, Y, rr * 0.5, 0, TAU); c.stroke(); c.setLineDash([]);
+  c.lineWidth = 1.6; c.strokeStyle = "rgba(90,58,46,.5)";
+  for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2 + Math.PI / 4; c.beginPath(); c.arc(X, Y, rr * 1.1, a - 0.32, a + 0.32); c.stroke();
+    const t = q * Math.PI / 2; c.beginPath(); c.moveTo(X + Math.cos(t) * rr * 1.04, Y + Math.sin(t) * rr * 1.04); c.lineTo(X + Math.cos(t) * rr * 1.14, Y + Math.sin(t) * rr * 1.14); c.stroke(); }
+  c.restore();
+}
+function placeHeatToggle() {
+  const b = $("#ai-heat-toggle"); if (!b || !G.pizza || G.scene !== "result") return;
+  const pd = Math.max(1, G.pizza.dough || 1), pr = G.L.resR * 0.9 * pd * 1.25, X = G.L.resX ?? 195, w = b.offsetWidth || 110;
+  const left = G.wide ? X - w / 2 : Math.min(390 - 8 - w, X + pr * 0.58); let top = G.wide ? G.L.resY + pr * 1.07 : G.L.resY + pr * 0.52;
+  if (!G.wide) { // short phones (e.g. 375x667): keep the toggle clear of the result stars
+    const stars = $("#r-stars");
+    if (stars && stars.offsetHeight) { const lim = stars.offsetTop + (stars.offsetParent === b.offsetParent ? 0 : stars.offsetParent.offsetTop) - 6 - b.offsetHeight; if (top > lim) top = lim; }
+  }
+  b.style.left = Math.round(left) + "px"; b.style.top = Math.round(top) + "px";
+  b.classList.toggle("on", !!G.heatOn); b.setAttribute("aria-pressed", String(!!G.heatOn)); b.innerHTML = "✦ แผนที่ AI <em>" + (G.heatOn ? "เปิด" : "ปิด") + "</em>";
+}
+function wireSecret() {
+  wireBtn("#sm-x", closeSecret);
+  wireBtn("#sm-go", () => makeSecret($("#sm-input").value));
+  const inp = $("#sm-input");
+  inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); makeSecret(inp.value); } if (e.key === "Escape") closeSecret(); });
+  $("#sm-chips").addEventListener("click", (e) => { const b = e.target.closest(".sm-chip"); if (!b) return; audio.tap(); inp.value = b.dataset.p; makeSecret(b.dataset.p); });
+  document.addEventListener("pond:secret", () => openSecret());
+  wireBtn("#ai-heat-toggle", () => { G.heatOn = !G.heatOn; heatOnDefault = G.heatOn; $("#result").classList.toggle("heat-on", G.heatOn); placeHeatToggle(); track("heatmap_toggle", { on: G.heatOn }); });
+}
 function wireUI() {
   brain=createBrain(aiState,forceCraving);
+  wireSecret();
   wireBtn('#ai-pantry',()=>{
     if(G.scene!=='toppings'||!G.order.craving)return;
-    G.order.pantryPage=G.order.pantryPage?0:1; G.order.trays=TOP_ORDER.slice(G.order.pantryPage*5,G.order.pantryPage*5+5); G.held=null; layoutTrays();
+    G.order.pantryPage=G.order.pantryPage?0:1; G.order.trays=G.order.craving.secret&&!G.order.pantryPage?secretTrays(G.order.craving):TOP_ORDER.slice(G.order.pantryPage*5,G.order.pantryPage*5+5); G.held=null; layoutTrays();
   });
   wireBtn("#btn-start", () => { audio.unlock(); goto("cookbook"); });
   wireBtn("#btn-sound", () => { save.muted = !save.muted; persist(); applySettings(); if (!save.muted) audio.plink(); });
@@ -3875,7 +4017,7 @@ function wireUI() {
   wireBtn("#btn-done", () => { const S = SCENES[G.scene]; if (S && S.finish) S.finish(); });
   wireBtn("#btn-pull", () => SCENES.oven.pull());
   wireBtn("#btn-peek", () => peekMemory());
-  wireBtn("#btn-next", () => { if (G.day.i + 1 < G.day.orders.length) { G.day.i++; goto("order"); } else goto("dayend"); });
+  wireBtn("#btn-next", () => { if (G.day.secret) { G.day = null; goto("cookbook"); return; } if (G.day.i + 1 < G.day.orders.length) { G.day.i++; goto("order"); } else goto("dayend"); });
   wireBtn("#btn-share", () => { track("share_tap", { step: "open" }); openShare(); });
   wireBtn("#btn-share-close", () => show("#sharebox", false));
   wireBtn("#btn-share-go", () => { track("share_tap", { step: "send" }); doShare(); });
@@ -4131,7 +4273,7 @@ function exposeHook() {
     looks: () => LOOKS.map((i) => ({ id: i.id, kind: i.kind, price: i.price, tile: i.tile, shown: !i.tile || !!IMG[tileKey(i)] })),
     get lookTab() { return lookTab; },
     goto: (sc) => goto(sc),
-    openIntro: (n) => openIntro(n), startDay: (n) => startDay(n), // batch 13 QA
+    openSecret: () => openSecret(), makeSecret: (p) => makeSecret(p), heat: () => G.heatM, openIntro: (n) => openIntro(n), startDay: (n) => startDay(n), // batch 13 QA
     toOrder(i) { if (G.day) { G.day.i = i; goto("order"); } return G.day && G.day.orders.map((o) => o.cust + (o.guest ? "*" : "")); },
     unlockDays(n) { for (let k = 1; k < n; k++) save.days[k] = Math.max(save.days[k] || 0, 1); persist(); },
     reactionTier,
