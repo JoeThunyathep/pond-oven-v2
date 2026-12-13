@@ -1,0 +1,96 @@
+# build all customer frames + js/rig-data.js
+"""Build every customer frame and js/rig-data.js from the painted art.
+
+    uv run --with Pillow --with numpy --with scipy python tools/art/build_frames.py
+
+Base moods come from git (commit b0c5c1d), Granny Sali and all gesture frames from art-src/sheets/. Frames are scaled by the eye-to-feet distance
+and lined up on the feet, so hello and cheer sit on the same spot as the standing pose. Look at tools/out/frames.png after a run."""
+import os, json, math, pathlib
+from lib import *
+W=str(pathlib.Path(__file__).resolve().parents[2])+'/'; D=W+'art-src/sheets/'; A=W+'assets/img/'; OUT=W+'tools/out/'; os.makedirs(OUT,exist_ok=True)
+import subprocess,io
+def orig(name): # the untouched art from git, so this script can run again and again
+    return np.array(Image.open(io.BytesIO(subprocess.check_output(['git','-C',W,'show','b0c5c1d:assets/img/'+name]))).convert('RGBA'))
+def glints(a,e): # four-point star highlights → one round highlight + a small dot
+    a=a.copy(); H,Wd=a.shape[:2]; yy,xx=np.mgrid[0:H,0:Wd]
+    for q in e:
+        rx,ry=q['rx'],q['ry']; d=((xx-q['x'])/(rx*.98))**2+((yy-q['y'])/(ry*.98))**2; ins=d<1
+        L=a[...,:3]@np.array([.3,.59,.11]); dark=ins&(L<95)
+        if dark.sum()<30: continue
+        hi=ins&(L>105); lab,n=nd.label(nd.binary_dilation(hi,iterations=1)); core=np.zeros_like(hi)
+        for i in range(1,n+1): # only islands inside the iris (the white of the eye touches the rim)
+            m=lab==i
+            if d[m].max()<.80: core|=m
+        core=nd.binary_dilation(core,iterations=2)&ins
+        if core.any():
+            idx=nd.distance_transform_edt(~(dark&~core),return_indices=True)[1]; fill=a[idx[0],idx[1],:3].astype(float); fill=nd.gaussian_filter(np.where(core[...,None],fill,a[...,:3]).astype(float),(1.6,1.6,0)); a[...,:3]=np.where(core[...,None],fill,a[...,:3])
+        def dot(cx,cy,r,al):
+            g=np.clip(r+.5-np.hypot(xx-cx,yy-cy),0,1)[...,None]*al*ins[...,None]; a[...,:3]=a[...,:3]*(1-g)+np.array([255,252,244])*g
+        r=min(rx,ry); dot(q['x']-.22*rx,q['y']-.30*ry,r*.30,1); dot(q['x']+.28*rx,q['y']+.34*ry,r*.13,.85)
+    return a.clip(0,255).astype('uint8')
+def lid(a,q): # feather colour right around the eye (no brow, no white of the eye)
+    H,Wd=a.shape[:2]; yy,xx=np.mgrid[0:H,0:Wd]; d=np.hypot((xx-q['x'])/q['rx'],(yy-q['y'])/q['ry']); m=(d>1.55)&(d<2.05)&(yy<q['y']+q['ry']*.7)&(a[...,3]>220); p=a[m][:,:3].astype(float)
+    if len(p)<20: return [.8,.7,.6]
+    c=np.median(p,0); k=np.abs(p-c).sum(1); p=p[k<=np.percentile(k,50)]; return [round(float(v)/255,3) for v in p.mean(0)]
+rig={}
+def put(key,fn,a,e,ax=None,u=720,wings=None,wr=None,save=True):
+    h,w=a.shape[:2]; r=dict(u=u,ax=round(ax if ax is not None else w/2,1),fy=round(h-6,1))
+    if e: r['e']=[[round(q['x'],1),round(q['y'],1),round(q['rx'],1),round(q['ry'],1)] for q in e]; r['lid']=[lid(a,q) for q in e]; ey=(e[0]['y']+e[1]['y'])/2
+    else: ey=None
+    rig[key]=(r,ey,a,wings,wr)
+    if save: Image.fromarray(a).save(A+fn,quality=90,method=6)
+def resize(a,k,kx=None): # premultiplied; kx widens or narrows on its own
+    kx=kx or k
+    f=a.astype(float); f[...,:3]*=f[...,3:]/255; im=[Image.fromarray(f[...,i].astype('float32')).resize((round(a.shape[1]*kx),round(a.shape[0]*k)),Image.LANCZOS) for i in range(4)]
+    o=np.dstack([np.array(i) for i in im]); al=o[...,3:].clip(0,255); o[...,:3]=np.where(al>0,o[...,:3]*255/np.maximum(al,1e-3),0); o[...,3:]=al; return o.clip(0,255).astype('uint8')
+NECK=dict(na=236,foo=300,hoi=232,klah=268,mali=235,sali=285) # px row where the head turns, 720-high art
+def neck(key,r,ey,name,gd):
+    y=NECK.get(name,352 if gd else 250); e=r.get('e'); x=(e[0][0]+e[1][0])/2 if e else r['ax']; r['nk']=[round(x,1),y+(r['fy']-714 if True else 0),46 if gd else 34]
+def build(name,gd=False):
+    base={}
+    if name=='sali':
+        fr=dict(zip(['neutral','happy','meh'],frames(D+'mood-sali.webp'))); H0=fr['neutral'].shape[0]; k=712/H0
+        n=resize(fr['neutral'],k); cx,_,_,_=feet(n); half=max(cx,n.shape[1]-cx)+4; cw=int(math.ceil(half*2))
+        for m,a in fr.items():
+            a=resize(a,k); c,_,_,_=feet(a); o=np.zeros((720,cw,4),'uint8'); x=int(round(cw/2-c)); y=720-a.shape[0]-4; x0=max(0,x); o[y:y+a.shape[0],x0:x0+min(a.shape[1]-(x0-x),cw-x0)]=a[:,x0-x:x0-x+cw-x0]; base[m]=o
+    elif gd: base['neutral']=orig(f'cust-{name}.webp')
+    else:
+        for m in ['neutral','happy','meh']: base[m]=orig(f'cust-{name}-{m}.webp')
+    bn=base['neutral']; be=eyes(bn); bf=feet(bn); bw=bn.shape[1]
+    for m,a in base.items():
+        e=eyes(a); a=glints(a,e) if not gd and name!='sali' else a
+        put(f'{name}-{m}',(f'cust-{name}.webp' if gd else f'cust-{name}-{m}.webp'),a,e,save=not gd)
+    sh=D+f'wave-{name}.webp'
+    if os.path.exists(sh):
+        fs=frames(sh); es=[eyes(a,minr=5) for a in fs]; by=bf[2]-(be[0]['y']+be[1]['y'])/2; ks=[]
+        for a,e in zip(fs[:2],es[:2]):
+            if e: ks.append(by/(feet(a)[2]-(e[0]['y']+e[1]['y'])/2))
+        kh=bf[3]/feet(fs[0])[3]; ks=[q for q in ks if abs(q/kh-1)<.07]; k=sum(ks)/len(ks) if ks else kh
+        # the small guests came out slimmer than their standing pose: match the width of the head at eye height (hat, bow and headphones sit higher or lower)
+        def headw(a,y): r=np.where(a[int(y)-3:int(y)+4,:,3].min(0)>60)[0]; return r.max()-r.min() if len(r) else 1
+        kx=k
+        if gd:
+            r=[headw(bn,be[0]['y']-34)/(headw(a,e[0]['y']-34/k)*k) for a,e in zip(fs[:1],es[:1]) if e]; kx=k*min(1.24,max(1,sum(r)/len(r))) if r else k; print('   width x',round(kx/k,3))
+        for m,a in zip(['wave1','wave2','cheer'],fs):
+            a=resize(a,k,kx); p=np.zeros((a.shape[0]+6,a.shape[1]+4,4),'uint8'); p[2:-4,2:-2]=a; a=p; e=eyes(a) if m!='cheer' else None
+            if e: a=glints(a,e)
+            f=feet(a); ax=f[0]-(bf[0]-bw/2); put(f'{name}-{m}',f'cust-{name}-{m}.webp',a,e,ax=ax)
+        print(name,'k',round(k,3),[ (round(x,3)) for x in ks],[a.shape for a in fs])
+    for key,(r,ey,a,w,wr) in list(rig.items()):
+        if key.startswith(name+'-') and 'nk' not in r: r['fy']=round(feet(a)[2]-2.0,1); neck(key,r,ey,name,gd)
+names=['na','sali','klah','mali','foo','hoi']; g=['g-'+k for k in 'sunny berry moss momo bobby snowy ash avocado biscuit plum puddle rosie'.split()]
+for n in names: build(n)
+for n in g: build(n,True)
+out={}
+for k,(r,*_) in rig.items():
+    if k.startswith('g-') and k.endswith('neutral'):
+        x=r['ax']; r['w']=[[round(x-104),430,round(x-150),520],[round(x+104),430,round(x+150),520]]; r['wr']=34
+    out[k]=r
+open(W+'js/rig-data.js','w').write('// Generated from the art (eye centres + radii, lid colours, neck and feet per frame, art pixels). r20\nexport const RIG = {\n'+',\n'.join(f'  {json.dumps(k)}: {json.dumps(v,separators=(",",":"))}' for k,v in out.items())+'\n};\n')
+fs=[f'{n}-{m}' for n in names for m in ['neutral','wave1','wave2','cheer'] if f'{n}-{m}' in rig]; cell=250
+sh=Image.new('RGB',(8*cell,-(-len(fs)//8)*cell),(205,220,205)); dd=ImageDraw.Draw(sh)
+for i,k in enumerate(fs):
+    r,_,a,*_=rig[k]; im=Image.fromarray(a); s=230/760; im=im.resize((round(im.width*s),round(im.height*s))); x=i%8*cell+125-round(r['ax']*s); y=i//8*cell+240-round(r['fy']*s); sh.paste(im,(x,y),im)
+    for e in r.get('e',[]): dd.ellipse((x+(e[0]-e[2])*s,y+(e[1]-e[3])*s,x+(e[0]+e[2])*s,y+(e[1]+e[3])*s),outline=(255,0,0))
+    dd.line((i%8*cell+125,i//8*cell+236,i%8*cell+125,i//8*cell+248),fill=(0,0,255)); dd.text((i%8*cell+3,i//8*cell+2),k,fill=(0,0,0))
+sh.save(OUT+'frames.png')

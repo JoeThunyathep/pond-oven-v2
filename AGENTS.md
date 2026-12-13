@@ -1,0 +1,29 @@
+# AGENTS.md
+
+Pond Oven, the web game. Static site, no build step for the game itself. Live at <https://pondoven.aspire-haus.com/> (Cloudflare Worker
+`pondoven-web`). `README.md` explains the game and the modules, `CHANGELOG.md` every release.
+
+## Rules from the owner
+- No four-point sparkle (the glyph or drawn) anywhere. `deploy/build.sh` refuses to build when the glyph comes back.
+- Every page has back and home. Leaving a level that is under way asks first.
+- It must look like a game, not a web page, and fit every window: nothing overlaps, nothing is cut.
+
+## Where things are
+- `js/rig.js` moves the painted characters (blink, gaze, head, breath, wings) and holds the acting (`play(actor, "wave" | "cheer")`, `talk`, `lookAt`).
+  `js/rig-data.js` is generated. `js/pizza3d.js` draws the pizza at an angle. `css/r20.css` loads after `style.css`: put new styles there.
+- Wide layouts are drawn for at least `WIDE_MIN` design px across (`resize()` in `js/game.js`). Place things from `--wx0` / `--wx1`, not fixed numbers.
+- The cache version `?v=YYYYMMDDrNN` is one string in every file. Change it only with `tools/bump.sh`.
+
+## Characters
+- Sheets: `art-src/sheets/` (three figures on flat magenta). Prompt: `art-src/prompt-gesture-sheet.md`. Made with Codex (Granny Sali, icons) and Grok (the others).
+- A new or redrawn character: save its sheet as `wave-<id>.webp`, run `tools/art/build_frames.py`, look at `tools/out/frames.png`, then run the checks.
+
+## Checks before a release
+`cd tools/qa && npm i && npx playwright install chromium webkit`, then (add `WK=1` for the Safari engine):
+- `node tour.mjs ../out/shots 1258x1000,390x844,1000x864,1920x1080,360x640` photographs every page and lists overlaps, cut text and covered buttons. It must say `issues 0`.
+- `node play.mjs` plays a level with real drags in both engines. It must say `failures 0`.
+- `node cast.mjs ../out/cast`, `smooth.mjs`, `hats.mjs`, `popups.mjs ../out/popups`, `fps.mjs`, `fallbacks.mjs`, `unlock.mjs` cover the rest. Look at the pictures too.
+
+## Release
+Bump the version, add a CHANGELOG entry, run the checks, then `./deploy/build.sh && (cd deploy && npx wrangler@latest deploy)`.
+Roll back with `npx wrangler@latest rollback <version id>` in `deploy/`.

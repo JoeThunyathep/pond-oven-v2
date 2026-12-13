@@ -1,8 +1,8 @@
 // Pizza, fire and FX are painted in code; ducks, toppings, bowls and backgrounds are
 // hand-drawn sprite images (see assets.js). Colours follow the −15%-orange palette.
-import { PAL } from "./config.js?v=20261214r21";
-import { TAU, clamp, mix, rng, makeCanvas } from "./util.js?v=20261214r21";
-import { IMG, TOP, CHEESE } from "./assets.js?v=20261214r21";
+import { PAL } from "./config.js?v=20261214r22";
+import { TAU, clamp, mix, rng, makeCanvas } from "./util.js?v=20261214r22";
+import { IMG, TOP, CHEESE } from "./assets.js?v=20261214r22";
 
 const OUT = PAL.outline;
 const OUT_SOFT = "rgba(107,62,42,.62)";

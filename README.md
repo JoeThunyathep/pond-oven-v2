@@ -2,7 +2,7 @@
 
 ร้านพิซซ่าริมบึง ของเพื่อน ๆ เป็ด · Dress your chef and bake pizzas for the ducks by the pond (mobile web, portrait)
 
-Art made with AI image tools (Codex CLI image_generation), hand-drawn style, adjusted −15% orange.
+Art made with AI image tools (Codex CLI image_generation; since r20 also Grok for the gesture frames), hand-drawn style, adjusted −15% orange.
 
 ## ไทย
 เกมทำพิซซ่าน่ารักบนมือถือแนวตั้ง กด “เริ่มเลย!” → เลือกด่านในตำราพิซซ่าของราชาเป็ด → ลูกค้าเป็ดเดินเข้ามาสั่ง → ทำตาม 6 ขั้น

@@ -2,6 +2,14 @@
 Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-haus.github.io/pond-oven-v2/. Development stays on the web; the latest web version is the reference for a future native app port (P'Joe). All times are ICT (UTC+7).
 
 
+## 20261214r22 · Smoother gestures, lighter oven, tools in the repo · 14 Dec 2026
+- Hello and cheer frames melt into each other instead of popping, and the twelve small guests keep their round shape while waving.
+- The baking pizza is re-composed only when its shade changes and reuses its canvases (phones keep their memory).
+- Going home from the level-end page no longer loses the royal unlock.
+- Without WebGL2 the drawn hello and cheer frames still play.
+- Corner cards, chef and shop names, the daily close button and the volume row tidied.
+- `tools/` holds the checks and the art pipeline, `art-src/` the sprite sheets and prompt, `AGENTS.md` the guide. Nothing there is deployed.
+
 ## 20261214r21 · Waddle in, steam, hats and hair · 14 Dec 2026
 - Guests waddle in from the pond side with real steps and little dust puffs, then wave.
 - Steam is soft puffs instead of ribbons; the pizza rests fully inside the oven with a crisp crust; the served pizza sits on the counter at a believable size.

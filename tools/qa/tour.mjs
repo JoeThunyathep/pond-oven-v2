@@ -1,0 +1,33 @@
+import { serve, open, idle, audit } from './lib.mjs'; import fs from 'fs';
+const out = process.argv[2], sizes = (process.argv[3] || '1258x1000').split(',').map(s => s.split('x').map(Number)), only = process.argv[4] ? process.argv[4].split(',') : null;
+fs.mkdirSync(out, { recursive: true }); const { s, url } = await serve(); let bad = 0;
+async function tour([vw, vh]) { const tag = `${vw}x${vh}`, { b, p, errs } = await open(url, vw, vh, { dpr: vw < 500 ? 2 : 1, webkit: !!process.env.WK }); const log = [];
+  const want = (n) => !only || only.includes(n);
+  const shot = async (n) => { if (!want(n)) return; await p.screenshot({ path: `${out}/${tag}-${n}.png` }); const a = await audit(p); if (a.length) { bad += a.length; log.push(`  ${n}: ` + a.join(' | ')); } };
+  const go = async (sc, n = sc, ms = 700) => { await idle(p, 50); await p.evaluate(x => window.__game.goto(x), sc); await p.waitForFunction(x => window.__game.scene === x, sc, { timeout: 15000 }); await idle(p, ms); await shot(n); };
+  const hideAll = async () => { for (let i = 0; i < 4; i++) { const n = await p.evaluate(() => { const ov = [...document.querySelectorAll('.modal:not(.hide), #intro:not(.hide)')].pop(); if (!ov) return 0; const x = ov.querySelector("#btn-in-back,#sup-x,#btn-sh-close,#btn-q-close,#btn-close,#btn-nc-skip,[id$='-close'],[id$='-x']"); if (x) x.click(); else ov.classList.add('hide'); return 1; }); if (!n) break; await p.waitForTimeout(250); } };
+  try { await p.waitForTimeout(600); await hideAll(); await p.evaluate(() => { const g = window.__game; g.seedCoins(130); g.unlockDays(8); g.setMet('na', 3); g.setMet('sali', 2); g.setMet('klah', 1); });
+    await p.waitForTimeout(400); await shot('title');
+    for (const [sel, n] of [['#btn-gear', 'settings'], ['#btn-quests', 'quests']]) if (want(n)) { await p.click(sel); await p.waitForTimeout(600); await shot(n); await hideAll(); await idle(p, 200); }
+    for (const [sel, n] of [['#t-daily button,#t-daily', 'daily'], ['#t-rank-home,.t-tiles .tile:nth-child(4)', 'rankings']]) if (want(n)) { const h = await p.$(sel); if (h) { await p.evaluate(q => { const b = document.querySelector(q.split(',')[0]) || document.querySelector(q.split(',').pop()); b.click(); }, sel); await p.waitForTimeout(700); await shot(n); await hideAll(); await idle(p, 200); } }
+    if (want('support')) { await go('shop', 'shop', 500); await p.click('#btn-support'); await p.waitForTimeout(600); await shot('support'); await hideAll(); await idle(p, 200); }
+    await go('shop', 'shop', 900); if (want('shop2')) { await p.evaluate(() => { const g = document.querySelector('.shop-grid'); for (let a = g; a; a = a.parentElement) if (a.scrollHeight > a.clientHeight + 4) { a.scrollTop = 230; break; } }); await p.waitForTimeout(300); await shot('shop2'); }
+    await go('creator', 'creator', 900); await go('album', 'album', 800); await go('cookbook', 'cookbook', 900);
+    await p.evaluate(() => window.__game.openIntro(2)); await p.waitForTimeout(700); await shot('intro'); await p.evaluate(() => document.querySelector('#intro')?.classList.add('hide'));
+    await p.evaluate(() => window.__game.startDay(6)); await p.waitForFunction(() => window.__game.scene === 'order', null, { timeout: 15000 }); await p.waitForTimeout(2200); await shot('order1');
+    if (process.env.CUST) { await p.evaluate(() => window.__game.forceCraving(true)); }
+    await p.evaluate(() => { window.__game.toOrder(1); }); await idle(p, 900); await p.evaluate(() => window.__game.forceCraving(true)); await p.waitForTimeout(1500); await shot('order');
+    await p.click('#btn-take', { force: true }); await p.waitForFunction(() => window.__game.scene === 'dough', null, { timeout: 15000 }); await idle(p, 500);
+    for (const st of ['dough', 'sauce', 'cheese', 'toppings', 'oven', 'slice']) { await p.waitForFunction(x => window.__game.scene === x, st, { timeout: 20000 }); await idle(p, 700); await shot(st + '0');
+      if (process.env.TUT !== '1') await p.evaluate(() => { const c = document.querySelector('#tut:not(.hide) button'); c && c.click(); }); await p.waitForTimeout(250);
+      await p.evaluate(() => window.__game.autoStep()); await p.waitForTimeout(st === 'oven' ? 900 : 500); if ((await p.evaluate(() => window.__game.scene)) === st) await shot(st);
+      for (let i = 0; i < 40 && (await p.evaluate(() => window.__game.scene)) === st; i++) { await p.evaluate(() => { const d = document.querySelector('#btn-done'), q = document.querySelector('#btn-pull'); if (d && d.offsetParent && !d.disabled) d.click(); else if (q && q.offsetParent && window.__game.state().bake > .7) q.click(); window.__game.autoStep?.(); }); await p.waitForTimeout(350); } }
+    await p.waitForFunction(() => window.__game.scene === 'serve', null, { timeout: 15000 }); await p.waitForTimeout(1500); await shot('serve');
+    await p.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 30000 }); await p.waitForTimeout(3500); await shot('result');
+    if (want('leave')) { await p.click('#nav-home'); await p.waitForTimeout(500); await shot('leave'); await p.click('#leave-x'); await p.waitForTimeout(300); }
+    if (want('dayend')) { for (let t = 0; t < 2 && (await p.evaluate(() => window.__game.scene)) !== 'dayend'; t++) { await p.click('#btn-next', { force: true }); await p.waitForTimeout(1200); if ((await p.evaluate(() => window.__game.scene)) === 'dayend') break; await p.waitForFunction(() => window.__game.scene === 'order', null, { timeout: 15000 }); await idle(p, 2600); await p.evaluate(() => window.__game.forceCraving(true)); await p.waitForTimeout(300); await p.click('#btn-take', { force: true });
+      for (let i = 0; i < 160 && (await p.evaluate(() => window.__game.scene)) !== 'result'; i++) { await p.evaluate(() => { const c = document.querySelector('#tut:not(.hide) button'); c && c.click(); if (!window.__game.busy) window.__game.autoStep(); }); await p.waitForTimeout(250); } await p.waitForTimeout(3200); }
+      await p.waitForFunction(() => window.__game.scene === 'dayend', null, { timeout: 15000 }); await p.waitForTimeout(2600); await shot('dayend'); }
+  } catch (e) { log.push('  FAIL ' + e.message.split('\n')[0] + ' scene=' + await p.evaluate(() => JSON.stringify([window.__game.scene, window.__game.state().stepId])).catch(() => '?')); await p.screenshot({ path: `${out}/${tag}-FAIL.png` }); bad++; }
+  if (errs.length) { bad += errs.length; log.push('  ERR ' + [...new Set(errs)].slice(0, 6).join(' | ')); } await b.close(); console.log(`== ${tag} ${log.length ? '' : 'clean'}\n${log.join('\n')}`); }
+for (let i = 0; i < sizes.length; i += 3) await Promise.all(sizes.slice(i, i + 3).map(tour)); console.log('issues', bad); s.close();
