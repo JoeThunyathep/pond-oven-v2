@@ -1,8 +1,8 @@
 // Pizza, fire and FX are painted in code; ducks, toppings, bowls and backgrounds are
 // hand-drawn sprite images (see assets.js). Colours follow the −15%-orange palette.
-import { PAL } from "./config.js?v=20261211r11";
-import { TAU, clamp, mix, rng, makeCanvas } from "./util.js?v=20261211r11";
-import { IMG, TOP, CHEESE } from "./assets.js?v=20261211r11";
+import { PAL } from "./config.js?v=20261211r12";
+import { TAU, clamp, mix, rng, makeCanvas } from "./util.js?v=20261211r12";
+import { IMG, TOP, CHEESE } from "./assets.js?v=20261211r12";
 
 const OUT = PAL.outline;
 const OUT_SOFT = "rgba(107,62,42,.62)";
@@ -60,10 +60,10 @@ export function drawDuckSprite(c, img, o) {
   c.translate(o.x, o.y);
   if (o.shadow !== false) {
     // v5c push2: soft contact shadow (radial, no hard edge) right under the feet; it shrinks/fades as the duck lifts
-    const up = Math.max(0, o.lift || 0), k = 1 / (1 + up / 40), rx = w * .46 * k * (1 + (o.sq || 0) * .6), ry = h * .06 * k;
+    const up = Math.max(0, o.lift || 0), k = 1 / (1 + up / 40), rx = w * .54 * k * (1 + (o.sq || 0) * .6), ry = h * .072 * k; // r12: wider watercolor ground ellipse
     c.save(); c.translate(0, -3); c.scale(1, ry / rx);
     const gr = c.createRadialGradient(0, 0, 0, 0, 0, rx);
-    gr.addColorStop(0, `rgba(70,34,18,${0.42 * k})`); gr.addColorStop(0.5, `rgba(70,34,18,${0.26 * k})`); gr.addColorStop(1, "rgba(80,40,22,0)");
+    gr.addColorStop(0, `rgba(70,34,18,${0.5 * k})`); gr.addColorStop(0.5, `rgba(70,34,18,${0.32 * k})`); gr.addColorStop(0.82, `rgba(80,40,22,${0.1 * k})`); gr.addColorStop(1, "rgba(80,40,22,0)");
     c.fillStyle = gr; c.beginPath(); c.arc(0, 0, rx, 0, Math.PI * 2); c.fill(); c.restore();
   }
   c.translate(0, -(o.lift || 0));

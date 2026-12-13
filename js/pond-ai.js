@@ -39,7 +39,7 @@ export function generateCravingOrder(ctx = {}) {
   return {kind:'craving', mood:mood.id, moodName:mood.name, vector, bakeTarget:bake==='crisp'?1.04:.89,
     constraints, forbidden:constraints.includes('nospicy')?['chili']:[],
     text:`${mood.lines[Math.floor(R()*mood.lines.length)]} ${mood.desire} ${constraints.map(k=>fragments[k]).join(' ')}ก๊าบ`,
-    tag:'✨ ออเดอร์ตามอารมณ์'};
+    tag:'✦ ออเดอร์ตามอารมณ์'};
 }
 export function pizzaVector(P) {
   const sum = Array(7).fill(0); let weight = 0;

@@ -1,5 +1,5 @@
 /* KabKab Rounded (= Mali by Cadson Demak, renamed; SIL OFL 1.1, see assets/fonts/OFL-KabKabRounded.txt) */
-@font-face { font-family: "KabKab Rounded"; src: url("../assets/fonts/KabKabRounded-Regular.woff2?v=20261211r11") format("woff2"); font-weight: 100 599; font-display: swap; }
+@font-face { font-family: "KabKab Rounded"; src: url("../assets/fonts/KabKabRounded-Regular.woff2?v=20261211r12") format("woff2"); font-weight: 100 599; font-display: swap; }
 /* polish-1202: thin app-wide — text sets weight 400; number pills and prices also use the regular cut */
 b, strong, h1, h2, h3, h4, h5, h6, th, optgroup { font-weight: 400; } /* Keep the regular cut for semantic emphasis */
 
@@ -1794,3 +1794,52 @@ body.wide #r-break .ai-heat .hb { border-left-color: #e8aa44; } body.wide #r-bre
 body.wide #r-break .ai-heat-row { gap: 3px; }
 body.wide #r-break .ai-heat .hm { padding: 2px 5px 3px 5px; }
 body.wide #r-break .ai-verdict { max-width: none; font-size: 13.5px; }
+/* ═══ r12 · Living Watercolor + projector-legible result + clearer AI map ═══ */
+.smi { width: 1.12em; height: 1.12em; vertical-align: -.2em; margin-left: .15em; flex: none; display: inline-block; }
+.smi-b { width: 1.2em; height: 1.2em; margin-left: .25em; }
+.sm-pill .smi { width: 18px; height: 18px; margin: 0; vertical-align: middle; }
+#sm-go .smi, #sm-bake .smi { width: 24px; height: 24px; vertical-align: -.35em; }
+#ai-craving-toggle .smi, .ai-quiet .smi { width: 15px; height: 15px; vertical-align: -.2em; margin: 0 2px 0 0; }
+/* result duck: grounded breathing + soft floor shadow */
+#result-duck { transform-origin: 50% 100%; animation: duckBreath 3.4s ease-in-out infinite; }
+@keyframes duckBreath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.014, .985); } }
+#result-duck-sh { position: absolute; left: 22px; width: 100px; height: 15px; border-radius: 50%; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(70,34,18,.42) 0%, rgba(70,34,18,.24) 48%, rgba(80,40,22,.08) 78%, rgba(80,40,22,0) 100%); }
+body.wide #result-duck-sh { left: -270px !important; top: calc(var(--st) + 130px + 260px - 16px) !important; width: 168px !important; height: 22px !important; }
+@media (prefers-reduced-motion: reduce) { #result-duck { animation: none; } }
+/* AI map legend: one compact line, never wraps */
+#r-break .ai-legend { display: flex; justify-content: center; align-items: center; gap: 0; font-size: 11.5px; line-height: 1.3; color: #6a4a38; white-space: nowrap; max-width: 100%; }
+#r-break .ai-legend span { display: inline-flex; align-items: center; gap: 4px; }
+#r-break .ai-legend span + span::before { content: "·"; margin: 0 6px; color: #a8907c; }
+#r-break .ai-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; border: 1px solid rgba(107,62,42,.45); }
+#r-break .ai-legend .lg-d i { background: #E3A63F; } #r-break .ai-legend .lg-r i { background: #D98A74; } #r-break .ai-legend .lg-s i { background: #86A874; }
+#result:not(.heat-on) #r-break .ai-legend { visibility: hidden; }
+body.wide #r-break .ai-legend { font-size: 13px; }
+body.wide #r-break .ai-legend i { width: 9px; height: 9px; }
+/* projector legibility: the desktop result breakdown sits on a cream parchment card */
+body.wide #result .r-bottom { background: rgba(255,249,236,.84); border: 1.5px solid rgba(107,62,42,.22); border-radius: 18px 16px 17px 15px; box-shadow: 0 6px 18px rgba(90,50,24,.16), inset 0 0 0 1px rgba(255,255,255,.4); padding: 8px 10px 10px; box-sizing: border-box; }
+
+#r-break .ai-legend span, #r-break .ai-legend span + span { background: none; border: 0; border-radius: 0; padding: 0; font-size: inherit; line-height: inherit; }
+body.wide #result.ai-result .r-bottom { padding: 3px 8px 5px; gap: 1px; }
+body.wide #result.ai-result .ai-taste-bars { gap: 2px; padding: 0 6px; }
+body.wide #result.ai-result .ai-taste-bars > div { font-size: 13px; line-height: 1.25; }
+body.wide #result.ai-result .ai-taste-title { margin: 0 0 3px; font-size: 12.5px; }
+body.wide #result.ai-result #r-stars .rs { width: 46px; height: 46px; }
+body.wide #result.ai-result .r-score { font-size: 18px; } body.wide #result.ai-result .r-score b { font-size: 28px; }
+body.wide #result .r-bottom { box-sizing: border-box; overflow: visible; }
+
+body.wide #result:not(.ai-result) #r-stars .rs { width: 58px; height: 58px; }
+body.wide #result:not(.ai-result) .r-bottom { padding: 3px 8px 5px; gap: 1px; }
+body.wide #result:not(.ai-result) .r-score { font-size: 18px; } body.wide #result:not(.ai-result) .r-score b { font-size: 28px; }
+.node .st { z-index: 2; filter: drop-shadow(0 1px 0 rgba(107,62,42,.45)); pointer-events: none; }
+.node .royal-seal { left: -28px; top: -10px; }
+body.wide #result.ai-result .r-bottom, body.wide #result:not(.ai-result) .r-bottom { padding-left: 3px; padding-right: 3px; }
+body.wide #result #r-break .ai-heat .hm { font-size: 12px; padding: 2px 5px 3px 5px; }
+body.wide #result #r-break .ai-heat .hm b { font-size: 12.5px; }
+body.wide #result #r-break .ai-heat-row { gap: 3px; }
+@media (max-height: 720px) {
+  body:not(.wide) #r-break .ai-heat-row { flex-wrap: nowrap; gap: 2px; }
+  body:not(.wide) #r-break .ai-heat .hm { font-size: 11px; padding: 1px 5px 2px 4px; gap: 2px; }
+  body:not(.wide) #r-break .ai-heat .hm b { font-size: 11px; }
+  body:not(.wide) #r-break .ai-heat .hm i { width: 6px; height: 6px; }
+}
+@media (max-height: 720px) { body:not(.wide) #result #r-stars .rs, body:not(.wide) #result.ai-result #r-stars .rs { width: 40px; height: 40px; } }

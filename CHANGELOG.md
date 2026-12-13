@@ -1,6 +1,15 @@
 # Pond Oven: Changelog
 Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-haus.github.io/pond-oven-v2/. Development stays on the web; the latest web version is the reference for a future native app port (P'Joe). All times are ICT (UTC+7).
 
+
+## 20261211r12 · Visual polish for the stage · 13 Dec 2026
+- Living watercolor: slow cream steam curls off a fresh pizza (after the oven and on the result), soft diagonal pond-window sunbeams + golden dust motes on title / order / result, a gentle oven-light pulse behind the result, and the ducks breathe a little more (feet stay planted). Canvas only, no blur filters; reduced-motion = still.
+- Secret Menu: no OS emoji anywhere (✨ 🍕 🔥 and the slice wheel are now thin-stroke cocoa / amber / sage SVG icons).
+- Result: desktop breakdown sits on a cream parchment card for projector contrast; soft watercolor shadows under the plate and every duck's feet.
+- AI check: the toggle now reads «AI ตรวจหน้า · เปิด/ปิด», hand-drawn watercolor contours (topping clusters, empty gaps, crust line), a one-time scan sweep, and a one-line legend (หน้าแน่น · ช่องว่าง · ขอบสุก).
+- Cookbook map: earned stars sit in one tight centred row on top of each level node.
+- Fix: guest ducks (e.g. เป็ดเบอร์รี่) showed a broken-image box on the result screen because only a neutral pose exists; missing mood poses now fall back to the neutral pose. On phones the customer now stands beside the plate instead of on it.
+
 ## 20261211r9 · Nadda iPhone fixes · 11 Dec 2026
 - Phone title: the painted shop is framed higher so เชฟปิ๊ง and ลุงนา stand on the stone floor in front of the counter (not on the cloth), with firmer contact shadows.
 - Chalkboard: the player's shop name is now the big line 1 (tap to rename, auto-shrinks for long names); "Pond Oven" is a quiet line 2; the English tagline is gone from the board.
