@@ -2,6 +2,14 @@
 Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-haus.github.io/pond-oven-v2/. Development stays on the web; the latest web version is the reference for a future native app port (P'Joe). All times are ICT (UTC+7).
 
 
+## 20261211r19 · Memory + Speed Challenge for ✦ ออเดอร์พิเศษประจำวัน · 13 Dec 2026
+- Daily challenge trays only (Normal Mode untouched: recipe visible, no timer): the order screen shows the full recipe plus a cozy note "จำสูตรให้ดีนะก๊าบ! ตอนทำจะซ่อนสูตรและเริ่มจับเวลา".
+- While cooking the recipe is hidden. The top-left card shows the duck customer, ✦ ออเดอร์พิเศษ, a live count-up stopwatch (00:00) and a "แอบดูโพย (1)" button: one peek per tray reveals toppings, bake and slice count for 4 s (countdown) and costs -5.
+- Hidden means hidden: slice guides, slice count text, bowl order (shuffled) and topping progress no longer leak the recipe.
+- Scoring: accuracy + speed bonus (<=45 s +5, <=75 s +3, <=105 s +1) - 5 if peeked, clamped 0..100. Result screen shows score, time pill (เวลา 00:42) and a bonus / peek badge. Daily time = sum of tray times.
+- Inline thin-stroke SVG icons only (no OS emoji), no visible AI wording.
+
+
 ## 20261211r14 · Floor-anchored characters + centred CTA + minimal cookbook labels · 13 Dec 2026
 - Root cause: the painted room is cover-fitted (and, since r13, overscaled 1.035 for parallax) but the ducks were placed by viewport % — so on wide laptop windows (1440×800) the duck's feet landed on the counter planks / tablecloth, floating in front of the wood. Characters are now placed from the rendered image rows of the stone floor (incl. the r13 overscale), so feet stay on the floor at every window shape.
 - Order + serve on wide windows now use the same painted room as the title (stone floor in view); phones keep the portrait counter room with a guaranteed floor row for the feet. Title ducks (Chef Ping + Uncle Na) share one floor row on every size. Vertical parallax moves ducks with the floor (feet never slide on it); horizontal depth is kept.

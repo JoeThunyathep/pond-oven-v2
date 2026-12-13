@@ -1,5 +1,5 @@
 /* KabKab Rounded (= Mali by Cadson Demak, renamed; SIL OFL 1.1, see assets/fonts/OFL-KabKabRounded.txt) */
-@font-face { font-family: "KabKab Rounded"; src: url("../assets/fonts/KabKabRounded-Regular.woff2?v=20261211r18") format("woff2"); font-weight: 100 599; font-display: swap; }
+@font-face { font-family: "KabKab Rounded"; src: url("../assets/fonts/KabKabRounded-Regular.woff2?v=20261211r19") format("woff2"); font-weight: 100 599; font-display: swap; }
 /* polish-1202: thin app-wide — text sets weight 400; number pills and prices also use the regular cut */
 b, strong, h1, h2, h3, h4, h5, h6, th, optgroup { font-weight: 400; } /* Keep the regular cut for semantic emphasis */
 
@@ -1889,7 +1889,6 @@ body.wide #result #r-break .ai-heat-row { gap: 3px; }
 #result:not(.heat-on) #r-break .ai-heat { display:none; }
 #result #btn-next { width:auto; max-width:calc(100% - 24px); padding-left:20px; padding-right:20px; white-space:nowrap; font-size:18px; }
 #bubble.hide::after { visibility:hidden; }
-#bubble.daily-hidden .recipe-card { visibility:hidden; }
 
 .booth-board { max-height: 120px; overflow-y: auto; margin: 8px auto; text-align: left; border: 1px solid #d3b990; border-radius: 10px; background: #fff9ec; }
 .booth-board > div { display: flex; gap: 8px; padding: 4px 8px; }
@@ -1935,11 +1934,6 @@ body.wide #result #r-break .ai-heat-row { gap: 3px; }
 .booth-qr-frame p { font-size:13px; }
 .rk-list { mask-image:none; -webkit-mask-image:none; }
 .rk-list.swap { animation:none; }
-.daily-memory-note { display:none; }
-#bubble.daily-hidden .recipe-card, #bubble.daily-hidden .b-line, #bubble.daily-hidden .b-line-en { display:none; }
-#bubble.daily-hidden .daily-memory-note { display:block; font-size:16px; line-height:1.5; }
-#daily-peek { font:inherit; font-size:13px; color:#785642; border:0; background:none; text-decoration:underline; cursor:pointer; }
-#daily-peek:disabled { opacity:.5; }
 @media(max-width:700px) { .daily-panel { padding:14px; } .daily-columns { grid-template-columns:1fr; gap:12px; } .daily-story,.daily-book { padding:12px; } .daily-guest img { width:72px; height:85px; } .daily-guest { margin:8px 0; } .daily-slot { min-height:38px; } }
 body:has(#daily:not(.hide)) #btn-next { visibility:hidden; }
 #daily-content > h3 { font-size:28px; color:#9a6326; margin:18px 0 4px; }
@@ -1976,3 +1970,29 @@ body.wide #title-duck { left: -175px; }
 
 /* r17 (Nadda): no visible AI UI in normal play */
 #ai-brain-button, #ai-brain, #ai-heat-toggle, #ai-craving-toggle, #result .ai-heat, .ai-taste-title, .ai-taste-bars { display: none !important; }
+
+/* ═══ r19 · Memory + Speed Challenge (✦ ออเดอร์พิเศษประจำวัน only) ═══ */
+.dq-note { display:none; }
+#bubble.dq .dq-note { display:flex; align-items:center; gap:7px; margin:8px 2px 0; padding:5px 10px 5px 7px; background:#FFF3DC; border:1.5px dashed rgba(200,138,46,.75); border-radius:13px 11px 12px 10px; font-family:var(--th); font-size:13px; line-height:1.4; color:#6B3E2A; text-align:left; }
+#bubble.dq .dq-note svg { width:20px; height:20px; flex:none; }
+.dq-row { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.dq-time { display:inline-flex; align-items:center; gap:3px; background:#FFF3DC; border:1.5px solid rgba(200,138,46,.8); border-radius:11px; padding:0 7px 0 4px; font-family:var(--en); font-size:13px; line-height:21px; color:#6B3E2A; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.dq-time b { font-weight:400; min-width:2.6em; text-align:left; }
+.dq-time.dq-left { background:#E6F2E0; border-color:rgba(95,122,74,.8); }
+.dq-time.dq-left b { min-width:0; font-family:var(--th); }
+.dqi { width:16px; height:16px; flex:none; }
+.dq-peek { display:inline-flex; align-items:center; gap:3px; cursor:pointer; pointer-events:auto; background:#F8E6C4; border:1.5px solid rgba(107,62,42,.55); border-radius:11px; padding:0 8px 0 4px; font-family:var(--th); font-size:12.5px; line-height:21px; color:#6B3E2A; white-space:nowrap; }
+.dq-peek:not(:disabled):active { transform:scale(.96); }
+.dq-peek:disabled { opacity:.6; cursor:default; }
+.dq-recipe { display:flex; flex-wrap:wrap; gap:3px; margin-top:4px; max-width:100%; }
+.chip.dqb { gap:2px; padding:0 6px 0 3px; font-family:var(--th); font-size:12px; }
+.chip.dqb .smi { width:16px; height:16px; }
+body.wsteps #order .dq-time, body.wsteps #order .dq-peek { font-size:14px; line-height:26px; }
+body.wsteps #order .dqi { width:19px; height:19px; }
+body.wsteps #order .chip.dqb { font-size:14px; }
+.dq-res { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; margin:2px 0 4px; }
+.dq-res.hide { display:none; }
+.dq-res .dq-time { font-size:14px; line-height:24px; padding:0 9px 0 6px; }
+.dq-badge { display:inline-flex; align-items:center; gap:3px; border-radius:11px; padding:0 9px 0 6px; font-family:var(--th); font-size:13px; line-height:24px; white-space:nowrap; }
+.dq-badge.ok { background:#E6F2E0; border:1.5px solid rgba(95,122,74,.8); color:#3F5B2F; }
+.dq-badge.bad { background:#FCE3D6; border:1.5px solid rgba(200,67,47,.6); color:var(--deep-coral); }
