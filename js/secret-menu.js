@@ -1,6 +1,6 @@
 // r11 · AI Secret Menu — on-device prompt-to-order engine. No network, no model service, no API key.
 // Transparent keyword/theme matching (Thai + English) + seeded fallback; output is always a valid playable order.
-import { PondAI } from './pond-ai.js?v=20261211r17';
+import { PondAI } from './pond-ai.js?v=20261211r18';
 const ALL = ['pepper','corn','tomato','mushroom','basil','olive','onion','chili','shrimp','pineapple'];
 const NAMES = {pepper:'พริกหยวก',corn:'ข้าวโพด',tomato:'มะเขือเทศ',mushroom:'เห็ด',basil:'โหระพา',olive:'มะกอก',onion:'หอมแดง',chili:'พริก',shrimp:'กุ้ง',pineapple:'สับปะรด'};
 export const BAKES = {soft:{th:'ขอบนุ่ม',target:.89},golden:{th:'เหลืองกรอบกำลังดี',target:.97},crisp:{th:'กรอบพิเศษ',target:1.04}};
@@ -68,7 +68,7 @@ export function generateSecretOrder(prompt, ctx = {}) {
   return {kind:'craving', secret:true, prompt:raw, themes:used.map(h => h.t.id), fallback, mood:'secret', moodName:main.tag,
     name, quote, cust, need, bake, bakeTh:BAKES[bake].th, bakeTarget:BAKES[bake].target, slices, cheesy, reason, vector,
     constraints, forbidden:/ไม่เผ็ด|mild|not spicy/.test(low) ? ['chili'] : [], want:need,
-    text:quote, tag:'✦ เมนูลับ AI'};
+    text:quote, tag:'✦ ออเดอร์พิเศษ'};
 }
 export const SECRET_CHIPS = ['เป็ดอกหักตอนฝนตก', 'สายเฮลตี้กินดึก', 'ปาร์ตี้ชีสเยิ้มเผ็ดร้อน', 'อบอุ่นใจวันอาทิตย์', 'Super Crispy Comfort'];
 export const TOPPING_TH = NAMES;
