@@ -11,8 +11,8 @@
 <meta name="description" content="Pond Oven — ร้านพิซซ่าริมบึง ของเพื่อน ๆ เป็ด เกมทำพิซซ่าน่ารัก ๆ บนมือถือ · Dress your chef and bake pizzas for the ducks by the pond.">
 <title>Pond Oven — เกมทำพิซซ่าริมบึงของเพื่อน ๆ เป็ด | Cozy Pizza Game</title>
 <link rel="canonical" href="https://natlada-haus.github.io/pond-oven-v2/">
-<link rel="manifest" href="manifest.json?v=20261211r15">
-<link rel="icon" href="favicon.ico?v=20261211r15" sizes="any">
+<link rel="manifest" href="manifest.json?v=20261211r16">
+<link rel="icon" href="favicon.ico?v=20261211r16" sizes="any">
 <link rel="apple-touch-icon" href="assets/meta/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/meta/icon-192.png">
 <meta property="og:type" content="website">
@@ -31,8 +31,8 @@
 <meta name="twitter:description" content="เกมทำพิซซ่าน่ารัก ๆ ให้ลูกค้าเป็ดริมบึง · Dress your chef and bake pizzas for the ducks by the pond.">
 <meta name="twitter:image" content="https://natlada-haus.github.io/pond-oven-v2/assets/meta/og-1200x630.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Pond Oven","alternateName":"ร้านพิซซ่าริมบึง ของเพื่อน ๆ เป็ด","url":"https://natlada-haus.github.io/pond-oven-v2/","image":"https://natlada-haus.github.io/pond-oven-v2/assets/meta/og-1200x630.jpg","description":"เกมทำพิซซ่าน่ารัก ๆ ให้ลูกค้าเป็ดริมบึง แผ่แป้ง ทาซอส ขูดชีส อบ หั่น แล้วเสิร์ฟให้ลูกค้าเป็ด 20 ด่านในตำราเล่ม 1","inLanguage":["th","en"],"genre":["Casual","Cooking"],"gamePlatform":["Web browser","iOS Safari","Android Chrome"],"applicationCategory":"Game","operatingSystem":"Any","playMode":"SinglePlayer"}</script>
-<link rel="preload" href="assets/fonts/KabKabRounded-Regular.woff2?v=20261211r15" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261211r15">
+<link rel="preload" href="assets/fonts/KabKabRounded-Regular.woff2?v=20261211r16" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=20261211r16">
 </head>
 <body>
 <noscript>เปิด JavaScript เพื่ออบพิซซ่าให้เพื่อนเป็ด · Please enable JavaScript to play Pond Oven.</noscript>
@@ -48,6 +48,7 @@
     <div class="hud-r">
       <div id="timer" class="pill small hide"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="13" r="8" fill="#FFF9EC" stroke="#6B3E2A" stroke-width="2.2"/><path d="M12 13V9M10 3h4" stroke="#6B3E2A" stroke-width="2.2" stroke-linecap="round"/></svg><span id="timer-n">0</span></div>
       <button id="coins" class="pill" aria-label="shop"><i class="coin"></i><span id="coin-n">0</span></button>
+      <button id="btn-quests" class="cb-rb hide" aria-label="royal decrees"><img src="assets/img/ui/ui-tasks.webp" alt=""></button>
       <button id="btn-gear" class="cb-rb" aria-label="settings"><img src="assets/img/ui/ui-cog.webp" alt=""></button>
     </div>
   </div>
@@ -86,14 +87,15 @@
       </div>
     </div>
     <button id="btn-start" class="btn plank big">เริ่มเลย!<small>Start</small></button>
+    <div id="t-daily" class="t-daily"><div class="td-ic"><img src="assets/img/ui/tile-daily.webp" alt=""></div><div class="td-mid"><b id="t-daily-name">✦ ออเดอร์พิเศษประจำวัน</b><span id="t-daily-rule"></span><span class="td-meta"><i><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><em id="t-daily-time">--:--:--</em></i><i><img src="assets/img/ui/ui-coin.webp" alt="">150–800</i></span></div><button id="t-daily-play" class="td-play"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>เล่น</button></div>
     <button id="btn-sound" class="btn round cream hide" aria-label="sound">
       <svg id="ico-snd" viewBox="0 0 24 24" width="26" height="26"><path fill="#6B3E2A" d="M4 9h4l5-4v14l-5-4H4z"/><path id="snd-waves" fill="none" stroke="#6B3E2A" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path id="snd-x" fill="none" stroke="#C8432F" stroke-width="2.4" stroke-linecap="round" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg>
     </button>
     <div class="tiles t-tiles">
-      <button class="tile" id="btn-creator-t"><img src="assets/img/ui/tile-dress.webp?v=20261211r15" alt=""><b>แต่งตัวเชฟ</b><small>Dress up</small></button>
+      <button class="tile" id="btn-creator-t"><img src="assets/img/ui/tile-dress.webp?v=20261211r16" alt=""><b>แต่งตัวเชฟ</b><small>Dress up</small></button>
       <button class="tile" id="btn-shop-t"><img src="assets/img/ui/tile-tools.webp" alt=""><b>สกิลเชฟ</b><small>Skills</small></button>
       <button class="tile" id="btn-album-t"><img src="assets/img/ui/tile-ducks.webp" alt=""><b>สมุดลูกค้า</b><small>Customers</small></button>
-      <button class="tile" id="btn-rank-t"><img src="assets/img/ui/tile-rank.webp?v=20261211r15" alt=""><b>อันดับ</b><small>Rankings</small></button>
+      <button class="tile" id="btn-rank-t"><img src="assets/img/ui/tile-rank.webp?v=20261211r16" alt=""><b>อันดับ</b><small>Rankings</small></button>
     </div>
     <div id="chef-say" class="hide"><b class="cn">เชฟปิ๊ง</b><span id="chef-th"></span><small id="chef-en"></small></div>
   </div>
@@ -268,17 +270,17 @@
 
 <!-- r9: Rankings (Duckling Sort leaderboard structure, Pond Oven parchment look). 100% on-device: the pond league rivals are fixed in-game chefs -->
 <div id="rankings" class="modal hide"><div class="rk-panel" role="dialog" aria-modal="true" aria-labelledby="rk-title">
-  <div class="rk-head"><img class="rk-tro" src="assets/img/ui/tile-rank.webp?v=20261211r15" alt=""><div class="rk-ht"><b id="rk-title">อันดับ</b><small>ใครอบพิซซ่าเก่งและร้านดังที่สุด</small></div>
+  <div class="rk-head"><img class="rk-tro" src="assets/img/ui/tile-rank.webp?v=20261211r16" alt=""><div class="rk-ht"><b id="rk-title">อันดับ</b><small>ใครอบพิซซ่าเก่งและร้านดังที่สุด</small></div>
     <button id="rk-x" class="set-x rk-x" aria-label="ปิด · Close"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6 6 18" stroke="#6B3E2A" stroke-width="3" stroke-linecap="round"/></svg></button></div>
-  <div class="rk-tabs" role="tablist"><button role="tab" data-p="day">วันนี้</button><button role="tab" data-p="week">สัปดาห์นี้</button><button role="tab" data-p="all" class="on">ตลอดกาล</button><button role="tab" data-p="challenge">ท้าดวล</button></div>
+  <div class="rk-tabs" role="tablist"><button role="tab" data-p="day">วันนี้</button><button role="tab" data-p="week">สัปดาห์นี้</button><button role="tab" data-p="all" class="on">ตลอดกาล</button><button role="tab" data-p="challenge">ออเดอร์พิเศษ</button></div>
   <div class="rk-me" id="rk-me"></div>
   <div class="rk-list" id="rk-list"></div>
   <div class="rk-foot" id="rk-foot"></div>
   <button id="rk-ok" class="btn mint">ตกลง<small>OK</small></button>
 </div></div>
 
-<div id="daily" class="modal hide"><div class="daily-panel" role="dialog" aria-modal="true" aria-labelledby="daily-title"><div class="daily-head"><h2 id="daily-title">✦ ท้าดวลประจำวัน</h2><button id="daily-x" class="set-x" aria-label="ปิด">×</button></div><div id="daily-content"></div></div></div>
-<script src="js/qr.js?v=20261211r15"></script>
+<div id="daily" class="modal hide"><div class="daily-panel" role="dialog" aria-modal="true" aria-labelledby="daily-title"><div class="daily-head"><h2 id="daily-title">✦ ออเดอร์พิเศษประจำวัน</h2><button id="daily-x" class="set-x" aria-label="ปิด">×</button></div><div id="daily-content"></div></div></div>
+<script src="js/qr.js?v=20261211r16"></script>
 <!-- r11: ✦ เมนูลับ AI — prompt → playable order, computed on this device only (js/secret-menu.js) -->
 <div id="secret" class="modal hide"><div class="sm-panel" role="dialog" aria-modal="true" aria-labelledby="sm-title">
   <div class="sm-head"><div class="sm-ht"><b id="sm-title">✦ เมนูลับ AI</b><small>พิมพ์โจทย์อะไรก็ได้ AI ในเครื่องจัดสูตรให้อบสดทันที</small></div>
@@ -407,6 +409,6 @@
 
 <div id="rotate" class="hide"><div class="rot-card"><div class="rot-ico"></div><div>กรุณาหมุนจอเป็นแนวตั้งนะ</div><small>Please rotate to portrait</small></div></div>
 
-<script type="module" src="js/main.js?v=20261211r15"></script>
+<script type="module" src="js/main.js?v=20261211r16"></script>
 </body>
 </html>
