@@ -33,6 +33,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Pond Oven","alternateName":"ร้านพิซซ่าริมบึง ของเพื่อน ๆ เป็ด","url":"https://natlada-haus.github.io/pond-oven-v2/","image":"https://natlada-haus.github.io/pond-oven-v2/assets/meta/og-1200x630.jpg","description":"เกมทำพิซซ่าน่ารัก ๆ ให้ลูกค้าเป็ดริมบึง แผ่แป้ง ทาซอส ขูดชีส อบ หั่น แล้วเสิร์ฟให้ลูกค้าเป็ด 20 ด่านในตำราเล่ม 1","inLanguage":["th","en"],"genre":["Casual","Cooking"],"gamePlatform":["Web browser","iOS Safari","Android Chrome"],"applicationCategory":"Game","operatingSystem":"Any","playMode":"SinglePlayer"}</script>
 <link rel="preload" href="assets/fonts/KabKabRounded-Regular.woff2?v=20261211r19" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=20261211r19">
+<link rel="stylesheet" href="css/r20.css?v=20261211r19">
 </head>
 <body>
 <noscript>เปิด JavaScript เพื่ออบพิซซ่าให้เพื่อนเป็ด · Please enable JavaScript to play Pond Oven.</noscript>
@@ -45,10 +46,12 @@
   <!-- HUD -->
   <div id="hud">
     <div id="order" class="panel hide"><canvas id="face" width="132" height="132"></canvas><div class="o-txt"><div class="o-name" id="o-name"></div><div class="o-chips" id="o-chips"></div></div></div>
+    <div id="nav-l" class="nav-l hide"><button id="nav-back" class="cb-rb" aria-label="กลับ · Back"><img src="assets/img/ui/ui-back.webp" alt=""></button><button id="nav-home" class="cb-rb" aria-label="หน้าหลัก · Home"><img src="assets/img/ui/ui-home.webp" alt=""></button></div>
     <div class="hud-r">
       <div id="timer" class="pill small hide"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="13" r="8" fill="#FFF9EC" stroke="#6B3E2A" stroke-width="2.2"/><path d="M12 13V9M10 3h4" stroke="#6B3E2A" stroke-width="2.2" stroke-linecap="round"/></svg><span id="timer-n">0</span></div>
       <button id="coins" class="pill" aria-label="shop"><i class="coin"></i><span id="coin-n">0</span></button>
       <button id="btn-quests" class="cb-rb hide" aria-label="royal decrees"><img src="assets/img/ui/ui-tasks.webp" alt=""></button>
+      <button id="nav-home2" class="cb-rb hide" aria-label="หน้าหลัก · Home"><img src="assets/img/ui/ui-home.webp" alt=""></button>
       <button id="btn-gear" class="cb-rb" aria-label="settings"><img src="assets/img/ui/ui-cog.webp" alt=""></button>
     </div>
   </div>
@@ -78,7 +81,7 @@
 
   <!-- Title -->
   <div id="title-ui" class="hide">
-    <div id="title-duck" aria-label="ลุงนายิ้มต้อนรับ"><img src="assets/img/cust-na-happy.webp" alt="ลุงนา เพื่อนเป็ดริมบึง"></div>
+    <div id="title-duck" class="duckbox" role="img" aria-label="ลุงนา เพื่อนเป็ดริมบึง ยิ้มต้อนรับ"><canvas></canvas></div>
     <div class="logo">
       <div class="logo-panel">
         <button class="t-th" id="t-th" aria-label="เปลี่ยนชื่อร้าน"><span id="t-shopname"></span><svg class="t-pen" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.8 6.8l3.4 3.4" stroke="currentColor" stroke-width="1.8"/></svg></button>
@@ -87,7 +90,7 @@
       </div>
     </div>
     <button id="btn-start" class="btn plank big">เริ่มเลย!<small>Start</small></button>
-    <div id="t-daily" class="t-daily"><div class="td-ic"><img src="assets/img/ui/tile-daily.webp" alt=""></div><div class="td-mid"><b id="t-daily-name">✦ ออเดอร์พิเศษประจำวัน</b><span id="t-daily-rule"></span><span class="td-meta"><i><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><em id="t-daily-time">--:--:--</em></i><i><img src="assets/img/ui/ui-coin.webp" alt="">150–800</i></span></div><button id="t-daily-play" class="td-play"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>เล่น</button></div>
+    <div id="t-daily" class="t-daily"><div class="td-ic"><img src="assets/img/ui/tile-daily.webp" alt=""></div><div class="td-mid"><b id="t-daily-name">ออเดอร์พิเศษประจำวัน</b><span id="t-daily-rule"></span><span class="td-meta"><i><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><em id="t-daily-time">--:--:--</em></i><i><img src="assets/img/ui/ui-coin.webp" alt="">150–800</i></span></div><button id="t-daily-play" class="td-play"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>เล่น</button></div>
     <button id="btn-sound" class="btn round cream hide" aria-label="sound">
       <svg id="ico-snd" viewBox="0 0 24 24" width="26" height="26"><path fill="#6B3E2A" d="M4 9h4l5-4v14l-5-4H4z"/><path id="snd-waves" fill="none" stroke="#6B3E2A" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path id="snd-x" fill="none" stroke="#C8432F" stroke-width="2.4" stroke-linecap="round" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg>
     </button>
@@ -141,7 +144,7 @@
   <!-- Result popup -->
   <div id="result" class="hide">
     <i id="result-duck-sh" aria-hidden="true"></i>
-    <img id="result-duck" alt="ลูกค้าเป็ดกับความรู้สึกหลังชิม">
+    <div id="result-duck" class="duckbox" role="img" aria-label="ลูกค้าเป็ดกับความรู้สึกหลังชิม"><canvas></canvas></div>
     <div class="r-bubble">
       <div class="r-ribbon"><span id="r-rib"></span><small id="r-rib-en"></small></div>
       <div class="r-name" id="r-name"></div>
@@ -157,7 +160,7 @@
     </div>
     <button id="btn-share" class="btn cream share-btn"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12" fill="none" stroke="#6B3E2A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>แชร์<small>Share</small></span></button>
     <button id="btn-next" class="btn plank big">ต่อไป<small>Next</small></button>
-    <button id="ai-heat-toggle" class="ai-heat-tg on" aria-pressed="true" aria-label="AI ตรวจหน้าพิซซ่า · เปิด/ปิด">✦ AI ตรวจหน้า · <em>เปิด</em></button>
+    <button id="ai-heat-toggle" class="ai-heat-tg on" aria-pressed="true" aria-label="AI ตรวจหน้าพิซซ่า · เปิด/ปิด">AI ตรวจหน้า · <em>เปิด</em></button>
   </div>
 
   <!-- Day complete -->
@@ -194,9 +197,9 @@
       </div>
       <div class="shop-grid scroll" id="shop-grid"></div>
       <div id="shop-more" class="shop-more hide"></div>
-      <div class="shop-foot"><button id="btn-support" class="sup-link">สนับสนุนทีมทำเกม ›</button></div>
     </div>
     <div id="shop-preview-caption" aria-live="polite"></div>
+    <button id="btn-support" class="sup-jar" aria-label="สนับสนุนทีมทำเกม"><img src="assets/img/ui/ui-tipjar.webp" alt=""><span><b>เลี้ยงขนมทีมเชฟ</b><small>สนับสนุนทีมทำเกม</small></span></button>
     <button id="btn-shop-back" class="btn plank shop-back">กลับ<small>Back</small></button>
   </div>
 
@@ -281,11 +284,11 @@
   <button id="rk-ok" class="btn mint">ตกลง<small>OK</small></button>
 </div></div>
 
-<div id="daily" class="modal hide"><div class="daily-panel" role="dialog" aria-modal="true" aria-labelledby="daily-title"><div class="daily-head"><h2 id="daily-title">✦ ออเดอร์พิเศษประจำวัน</h2><button id="daily-x" class="set-x" aria-label="ปิด">×</button></div><div id="daily-content"></div></div></div>
+<div id="daily" class="modal hide"><div class="daily-panel" role="dialog" aria-modal="true" aria-labelledby="daily-title"><div class="daily-head"><h2 id="daily-title">ออเดอร์พิเศษประจำวัน</h2><button id="daily-x" class="set-x" aria-label="ปิด">×</button></div><div id="daily-content"></div></div></div>
 <script src="js/qr.js?v=20261211r19"></script>
-<!-- r11: ✦ เมนูลับ AI — prompt → playable order, computed on this device only (js/secret-menu.js) -->
+<!-- r11: เมนูลับ AI — prompt → playable order, computed on this device only (js/secret-menu.js) -->
 <div id="secret" class="modal hide"><div class="sm-panel" role="dialog" aria-modal="true" aria-labelledby="sm-title">
-  <div class="sm-head"><div class="sm-ht"><b id="sm-title">✦ ออเดอร์พิเศษ</b><small>พิมพ์โจทย์อะไรก็ได้ AI ในเครื่องจัดสูตรให้อบสดทันที</small></div>
+  <div class="sm-head"><div class="sm-ht"><b id="sm-title">ออเดอร์พิเศษ</b><small>พิมพ์โจทย์อะไรก็ได้ AI ในเครื่องจัดสูตรให้อบสดทันที</small></div>
     <button id="sm-x" class="set-x rk-x" aria-label="ปิด · Close"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6 6 18" stroke="#6B3E2A" stroke-width="3" stroke-linecap="round"/></svg></button></div>
   <div class="sm-body">
     <div class="sm-ask">
@@ -367,6 +370,13 @@
     <p class="buy-have" id="buy-have"></p>
   </div>
   <div class="buy-btns"><button id="btn-buy-x" class="btn cream" type="button"></button><button id="btn-buy-ok" class="btn mint" type="button"></button></div>
+</div></div>
+<!-- r20: leaving in the middle of a level always asks first (trays of this round are not kept) -->
+<div id="leave" class="modal hide"><div class="buy-card lv-card" role="alertdialog" aria-modal="true" aria-labelledby="lv-title" data-noglue>
+  <div class="set-ribbon" id="lv-title">พักครัวก่อนไหม?</div>
+  <div class="lv-row"><img src="assets/img/ui/ui-home.webp" alt=""><p>ถ้าออกตอนนี้ ถาดที่ทำอยู่ในด่านนี้จะเริ่มใหม่ เหรียญกับดาวที่ได้แล้วยังอยู่ครบ</p></div>
+  <button id="leave-x" class="btn mint" type="button">ทำพิซซ่าต่อ</button>
+  <div class="buy-btns"><button id="leave-map" class="btn cream" type="button">เลือกด่าน</button><button id="leave-home" class="btn cream" type="button">หน้าหลัก</button></div>
 </div></div>
 <div id="demo" class="modal hide"><div class="dm-card"><b id="demo-th"></b><small id="demo-en"></small><button id="btn-dm-ok" class="btn mint">ตกลง<small>OK</small></button></div></div>
 <!-- v5c: King duck praise + unlock card (P0-1) -->

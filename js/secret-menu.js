@@ -68,7 +68,7 @@ export function generateSecretOrder(prompt, ctx = {}) {
   return {kind:'craving', secret:true, prompt:raw, themes:used.map(h => h.t.id), fallback, mood:'secret', moodName:main.tag,
     name, quote, cust, need, bake, bakeTh:BAKES[bake].th, bakeTarget:BAKES[bake].target, slices, cheesy, reason, vector,
     constraints, forbidden:/ไม่เผ็ด|mild|not spicy/.test(low) ? ['chili'] : [], want:need,
-    text:quote, tag:'✦ ออเดอร์พิเศษ'};
+    text:quote, tag:'ออเดอร์พิเศษ'};
 }
 export const SECRET_CHIPS = ['เป็ดอกหักตอนฝนตก', 'สายเฮลตี้กินดึก', 'ปาร์ตี้ชีสเยิ้มเผ็ดร้อน', 'อบอุ่นใจวันอาทิตย์', 'Super Crispy Comfort'];
 export const TOPPING_TH = NAMES;

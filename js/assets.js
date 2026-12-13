@@ -41,6 +41,9 @@ LOOK_TABS.forEach((t) => { LAZY["chef/t-ico-" + t.k] = `chef/t-${({ hair: "hair"
 SPECIALS.forEach((d) => { LAZY["album/" + d.id] = `album/${d.id}.webp`; });
 // batch 13: special-guest customer sprites (one pose each), fetched when a level with a guest is opened
 SPECIALS.forEach((d) => { if (d.guest) LAZY[`g-${d.id}-neutral`] = `cust-g-${d.id}.webp`; });
+// r20: drawn gesture frames (hello ×2, cheer), fetched with the customer who needs them
+export const POSES = ["wave1", "wave2", "cheer"];
+[...Object.values(CUSTOMERS).map((c) => c.sprite), ...SPECIALS.filter((d) => d.guest).map((d) => "g-" + d.id)].forEach((k) => POSES.forEach((m) => { LAZY[`${k}-${m}`] = `cust-${k}-${m}.webp`; }));
 
 export const IMG = {};
 export const TOP = {}; // type → { img: canvas (sprite, max side = TOP_PX), sh: shadow canvas, w, h }

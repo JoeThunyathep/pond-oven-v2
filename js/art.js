@@ -74,7 +74,8 @@ export function drawDuckSprite(c, img, o) {
   c.imageSmoothingQuality = "high";
   // v5c push5: a shop hat is drawn BEHIND Chef Ping's head (like the built-in white hat), then the hat-free chef on top,
   // so the head dome + tuft overlap the band, the hat sits on the crown and the brows always stay visible.
-  if (o.hat) { drawHatOn(c, o.hat, w, h); c.drawImage(IMG["chef-nohat"] || img, -w / 2, -h, w, h); }
+  if (o.paint && o.paint(c, h)) { /* r20: the living version (rig.js) */ }
+  else if (o.hat) { drawHatOn(c, o.hat, w, h); c.drawImage(IMG["chef-nohat"] || img, -w / 2, -h, w, h); }
   else c.drawImage(img, -w / 2, -h, w, h);
   c.restore();
 }
@@ -211,7 +212,8 @@ function rimSpots(P) {
 }
 
 /** Render the pizza into canvas cv (covers [-1.3,1.3] in dough units). */
-export function renderPizza(cv, P, t) {
+/** part (r20, tilted pizza): "base" = crust + sauce, "cheese", "top" = toppings only; nothing = the whole flat pizza. */
+export function renderPizza(cv, P, t, part = "") {
   const g = cv.getContext("2d"), S = cv.width, U = S / 2.6;
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
   g.clearRect(0, 0, S, S);
@@ -241,6 +243,7 @@ export function renderPizza(cv, P, t) {
     } else g.arc(0, 0, d * k, 0, TAU);
   };
 
+  if (part === "" || part === "base") {
   const cc = raw ? crustColor(b) : b > 1.08 ? mix("#D69A4D", "#663018", clamp((b-1.08)/.55)) : mix("#F3D7A0", "#D99440", clamp(b)); // warm golden crust once stretched
   // soft drop shadow
   g.save(); g.shadowColor = "rgba(80,40,20,.35)"; g.shadowBlur = U * 0.07; g.shadowOffsetY = U * 0.035;
@@ -326,9 +329,11 @@ export function renderPizza(cv, P, t) {
     if (!raw) { shape(0.845); g.clip(); }
     g.drawImage(tc, -S / 2, -S / 2); g.restore();
   }
+  }
   // cheese — v4: painted mozzarella patches stamped at the activated csites (random rotation/scale), clipped to
   // the bed. Pre-tinted variants crossfade raw → gold (golden spots at perfect) → burnt; nothing uses ctx.filter.
-  if (P.cheeseAmt > 0 && P.csites && CHEESE.length) {
+  let gr;
+  if ((part === "" || part === "cheese") && P.cheeseAmt > 0 && P.csites && CHEESE.length) {
     g.save(); if (!raw) { shape(0.845); g.clip(); }
     const gold = clamp((b - 0.15) / 0.75), burnt = clamp((b - 1.05) / 0.45), grow = 1 + 0.08 * clamp(b / 0.9);
     const on = P.csites.filter((st) => st.on);
@@ -350,14 +355,14 @@ export function renderPizza(cv, P, t) {
     g.restore();
   }
   // gentle inner shadow where the bed meets the rim
-  if (!raw) {
+  if (!raw && (part === "" || part === "base")) {
     gr = g.createRadialGradient(0, 0, d * 0.845 * 0.8, 0, 0, d * 0.845 * 1.01);
     gr.addColorStop(0, "rgba(90,32,12,0)"); gr.addColorStop(0.75, "rgba(90,32,12,.1)"); gr.addColorStop(1, "rgba(90,32,12,.38)");
     shape(0.845 * 1.01); g.fillStyle = gr; g.fill();
   }
   // toppings
   const tr = P.topR * U;
-  P.toppings.forEach((p) => {
+  if (part === "" || part === "top") P.toppings.forEach((p) => {
     const sc = p.s == null ? 1 : p.s;
     g.save(); g.globalAlpha = 1;
     drawToppingSprite(g, p.type, p.x * U, p.y * U, tr * sc * (p.k || 1), p.rot);
@@ -371,7 +376,7 @@ export function renderPizza(cv, P, t) {
     g.restore();
   }
   // leopard char spots on rim
-  if (b > 0.6) {
+  if (b > 0.6 && (part === "" || part === "base")) {
     const a = clamp((b - 0.6) / 0.6) * 0.85;
     P.char.forEach(([ang, q, s]) => {
       g.fillStyle = `rgba(92,52,28,${a})`;
@@ -383,6 +388,7 @@ export function renderPizza(cv, P, t) {
   const gk = S / 520; g.scale(gk, gk); g.globalAlpha = 0.7;
   g.fillStyle = grainPattern(g); g.fillRect(0, 0, S / gk, S / gk);
   g.restore();
+  if (part === "cheese" || part === "top") return;
   // soft warm-brown hand-drawn outline
   shape(); g.strokeStyle = OUT_SOFT; g.lineWidth = Math.max(1.5, U * 0.016); g.stroke();
   g.save(); g.globalAlpha = 0.35; g.lineWidth = Math.max(1, U * 0.008);
@@ -418,10 +424,12 @@ export function drawHeart(c, x, y, s, col = PAL.heart) {
   c.fillStyle = "rgba(255,255,255,.7)"; ell(c, -4, -5, 2.2, 1.4, -0.6); c.fill();
   c.restore();
 }
-export function drawSparkle(c, x, y, s, col = "#FBF3D2") {
+/** r20: a warm round glint (Joe: no four-point sparkle anywhere in the game). */
+export function drawGlint(c, x, y, s, col = "#FBF3D2") {
+  if (s <= 0.02) return;
   c.save(); c.translate(x, y); c.scale(s, s);
-  c.fillStyle = col;
-  c.beginPath(); c.moveTo(0, -10); c.quadraticCurveTo(1.5, -1.5, 10, 0); c.quadraticCurveTo(1.5, 1.5, 0, 10); c.quadraticCurveTo(-1.5, 1.5, -10, 0); c.quadraticCurveTo(-1.5, -1.5, 0, -10); c.fill();
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, 9); g.addColorStop(0, "rgba(255,252,238,.95)"); g.addColorStop(0.35, col); g.addColorStop(1, "rgba(255,240,190,0)");
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 9, 0, TAU); c.fill();
   c.restore();
 }
 /** v4: soft painted light rays — tapered wedges in translucent warm gold instead of hard sticks. */

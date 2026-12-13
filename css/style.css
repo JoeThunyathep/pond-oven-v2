@@ -1699,7 +1699,7 @@ body.wide #btn-tomap.hide + #btn-home { grid-row: 5; }
   .ld-bar { height: 16px; margin-top: 16px; border-radius: 10px; }
 }
 
-/* ── r11: ✦ เมนูลับ AI (AI Secret Menu) + ✦ แผนที่วิเคราะห์พิซซ่า AI ── */
+/* ── r11: เมนูลับ AI (AI Secret Menu) + แผนที่วิเคราะห์พิซซ่า AI ── */
 .cb-secret { right: 122px; height: 40px; padding: 0 14px 1px; border-radius: 20px 17px 19px 16px; border: 2px solid #8a5a2b; background: var(--grain), linear-gradient(180deg, #fff2cf, #f3d58f); box-shadow: 0 3px 0 #6b3e2a, inset 0 1px 0 #fffaf0; color: var(--cocoa); font-family: var(--th); font-weight: 400; font-size: 15px; line-height: 1; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
 .cb-secret span { color: #b07a1c; font-size: 14px; }
 .cb-secret:active { transform: translateY(2px); box-shadow: 0 1px 0 #6b3e2a; }
@@ -1971,7 +1971,7 @@ body.wide #title-duck { left: -175px; }
 /* r17 (Nadda): no visible AI UI in normal play */
 #ai-brain-button, #ai-brain, #ai-heat-toggle, #ai-craving-toggle, #result .ai-heat, .ai-taste-title, .ai-taste-bars { display: none !important; }
 
-/* ═══ r19 · Memory + Speed Challenge (✦ ออเดอร์พิเศษประจำวัน only) ═══ */
+/* ═══ r19 · Memory + Speed Challenge (ออเดอร์พิเศษประจำวัน only) ═══ */
 .dq-note { display:none; }
 #bubble.dq .dq-note { display:flex; align-items:center; gap:7px; margin:8px 2px 0; padding:5px 10px 5px 7px; background:#FFF3DC; border:1.5px dashed rgba(200,138,46,.75); border-radius:13px 11px 12px 10px; font-family:var(--th); font-size:13px; line-height:1.4; color:#6B3E2A; text-align:left; }
 #bubble.dq .dq-note svg { width:20px; height:20px; flex:none; }
