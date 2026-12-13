@@ -2,7 +2,7 @@
 // One pooled list drawn on the main canvas with drawImage only: no blur / filters per frame,
 // transform + opacity only. Hard cap shared with the old particle list (≤ 40 on screen).
 // Reduced motion → half the particles, no confetti, simple fades.
-import { TAU, clamp, lerp, easeInOutCubic } from "./util.js?v=20261211r13";
+import { TAU, clamp, lerp, easeInOutCubic } from "./util.js?v=20261211r14";
 export const FX_MAX = 40;
 const pool = [];
 let IMG = {}, reduced = false, budget = () => 0, scale = 1;

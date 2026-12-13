@@ -1,5 +1,5 @@
 /* KabKab Rounded (= Mali by Cadson Demak, renamed; SIL OFL 1.1, see assets/fonts/OFL-KabKabRounded.txt) */
-@font-face { font-family: "KabKab Rounded"; src: url("../assets/fonts/KabKabRounded-Regular.woff2?v=20261211r13") format("woff2"); font-weight: 100 599; font-display: swap; }
+@font-face { font-family: "KabKab Rounded"; src: url("../assets/fonts/KabKabRounded-Regular.woff2?v=20261211r14") format("woff2"); font-weight: 100 599; font-display: swap; }
 /* polish-1202: thin app-wide — text sets weight 400; number pills and prices also use the regular cut */
 b, strong, h1, h2, h3, h4, h5, h6, th, optgroup { font-weight: 400; } /* Keep the regular cut for semantic emphasis */
 
@@ -170,7 +170,7 @@ button.pill { cursor: default; }
 .rc-item img { width: 46px; height: 46px; display: block; margin: 0 auto -2px; filter: drop-shadow(0 2px 0 rgba(107,62,42,.25)); }
 .rc-item b { font-family: var(--en); font-size: 18px; display: block; line-height: 1.1; }
 .rc-item span { font-size: 13px; line-height: 1.5; display: block; }
-#btn-take { right: 20px; bottom: var(--sb); }
+#btn-take { left: 0; right: 0; margin-left: auto; margin-right: auto; width: max-content; bottom: var(--sb); } /* r14: centred on every window (was right: 20px of the 390 stage → off-centre on desktop) */
 
 /* ── result ── */
 #result { left: 0; right: 0; top: 0; bottom: 0; }
@@ -1555,7 +1555,11 @@ body.wide .set-panel > .set-header { grid-column:1 / -1; top:-20px; }
 .modal.hide *, #tut.hide *, #bubble.hide *, #chef-say.hide * { pointer-events:none !important; }
 .buy.buyp,.buy.use,.buy.buyp.poor { border-image:none; border-radius:12px; box-shadow:0 2px 0 #194a3e; }
 
-body:not(.wide) #cookbook .node:not(.selected) .nm { display:none; }
+/* r14 (Nadda, Option C — minimal focus): level names show ONLY on the selected circle, on desktop and phone; one petite parchment tag, zero clutter */
+#cookbook .node:not(.selected) .nm { display:none; }
+#cookbook .node .nm.bs { transform:translateX(-4%) rotate(-1deg); } #cookbook .node .nm.ls { transform:translateX(-96%) rotate(-1deg); }
+#cookbook .node .nm.ab { top:auto; bottom:calc(100% + 9px); } #cookbook .node .nm.ar { top:auto; bottom:calc(100% + 9px); transform:translateX(-18%) rotate(-1deg); } #cookbook .node .nm.al { top:auto; bottom:calc(100% + 9px); transform:translateX(-82%) rotate(-1deg); }
+#cookbook .node.selected .nm { min-width:0; font-size:12.5px; padding:1px 11px 2px; border:1px solid #9b775b; border-radius:9px; background:linear-gradient(180deg,#fff7e4,#f7e4c2); box-shadow:0 1.5px 0 rgba(107,62,42,.38), inset 0 0 0 1px rgba(255,255,255,.55); }
 
 .prow { grid-template-columns:40px minmax(0,1fr) 44px 68px; }
 .try-hat { min-width:44px; min-height:44px; }
@@ -1858,3 +1862,5 @@ body.wide #result #r-break .ai-heat-row { gap: 3px; }
 @media (prefers-reduced-motion: reduce) { #cookbook > .cb-leaf, #cookbook > .cb-under { display: none; } }
 
 #cookbook.cb-turning > .cb-rb, #cookbook.cb-turning > .cb-coin, #cookbook.cb-turning > .cb-secret, #cookbook.cb-turning > .cb-head { z-index: 3; }
+
+#cookbook.cb-compact .node.selected .nm { font-size:12px; padding:1px 9px 2px; }

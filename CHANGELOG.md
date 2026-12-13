@@ -2,6 +2,13 @@
 Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-haus.github.io/pond-oven-v2/. Development stays on the web; the latest web version is the reference for a future native app port (P'Joe). All times are ICT (UTC+7).
 
 
+## 20261211r14 · Floor-anchored characters + centred CTA + minimal cookbook labels · 13 Dec 2026
+- Root cause: the painted room is cover-fitted (and, since r13, overscaled 1.035 for parallax) but the ducks were placed by viewport % — so on wide laptop windows (1440×800) the duck's feet landed on the counter planks / tablecloth, floating in front of the wood. Characters are now placed from the rendered image rows of the stone floor (incl. the r13 overscale), so feet stay on the floor at every window shape.
+- Order + serve on wide windows now use the same painted room as the title (stone floor in view); phones keep the portrait counter room with a guaranteed floor row for the feet. Title ducks (Chef Ping + Uncle Na) share one floor row on every size. Vertical parallax moves ducks with the floor (feet never slide on it); horizontal depth is kept.
+- «ทำเลย!» is truly centred on every window (it was pinned 20 px from the right edge of the 390-wide stage → off-centre on desktop). The phone chef badge is slimmer so it never touches the button.
+- Cookbook: level names now show ONLY on the selected circle (desktop + phone) as one petite parchment tag that avoids the chef and neighbouring circles.
+- Wide order/serve do not draw the optional shop decor props (they are placed in the portrait-counter art); phones unchanged.
+
 ## 20261211r13 · 2.5D storybook diorama · 13 Dec 2026
 - Depth: title, order and result are now three paper layers. The painted backdrop (very slightly overscaled so no edge ever shows) drifts up to ±5 px against the pointer, a touch drag or optional device tilt, while the ducks and the plate drift ±7 px the other way. Spring-damped; reduced motion = flat and still.
 - Cookbook: the page arrows turn the page like a real watercolor storybook (~320 ms 3D page lift from the spine, warm moving fold shadow, level circles ink in after the turn). No layout shift; buttons stay instant.
