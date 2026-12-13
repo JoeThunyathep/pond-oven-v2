@@ -1,5 +1,5 @@
 /* KabKab Rounded (= Mali by Cadson Demak, renamed; SIL OFL 1.1, see assets/fonts/OFL-KabKabRounded.txt) */
-@font-face { font-family: "KabKab Rounded"; src: url("../assets/fonts/KabKabRounded-Regular.woff2?v=20261211r14") format("woff2"); font-weight: 100 599; font-display: swap; }
+@font-face { font-family: "KabKab Rounded"; src: url("../assets/fonts/KabKabRounded-Regular.woff2?v=20261211r15") format("woff2"); font-weight: 100 599; font-display: swap; }
 /* polish-1202: thin app-wide — text sets weight 400; number pills and prices also use the regular cut */
 b, strong, h1, h2, h3, h4, h5, h6, th, optgroup { font-weight: 400; } /* Keep the regular cut for semantic emphasis */
 
@@ -1864,3 +1864,85 @@ body.wide #result #r-break .ai-heat-row { gap: 3px; }
 #cookbook.cb-turning > .cb-rb, #cookbook.cb-turning > .cb-coin, #cookbook.cb-turning > .cb-secret, #cookbook.cb-turning > .cb-head { z-index: 3; }
 
 #cookbook.cb-compact .node.selected .nm { font-size:12px; padding:1px 9px 2px; }
+/* r15: daily challenge */
+#daily { z-index: 55; }
+.daily-panel { position:relative; width:min(520px, calc(100vw - 28px)); max-height:calc(100dvh - 28px); overflow:auto; box-sizing:border-box; padding:18px; border:3px solid #805537; border-radius:24px; color:var(--cocoa); background:var(--grain), #fff3d9; box-shadow:0 6px 0 #6b3e2a; text-align:center; }
+.daily-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.daily-head h2 { margin:0; font-size:22px; }
+.daily-head .set-x { position:static; float:none; margin:0; flex:none; }
+#daily-content p { margin:8px 0; line-height:1.4; }
+#daily-content h3 { margin:14px 0 4px; }
+.daily-pill { display:inline-block; margin-top:10px; padding:5px 14px; border-radius:20px; background:#f6dda1; border:1px solid #aa7d4d; }
+.daily-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+.daily-slot { position:relative; min-height:38px; border:1px solid #d3b990; border-radius:8px; background:#fff9ec; }
+.daily-slot span { position:absolute; top:2px; left:4px; font-size:11px; }
+.daily-slot svg { width:30px; height:30px; fill:none; stroke:#a45f43; stroke-width:1.4; }
+.daily-slot.today { border:2px solid #bf8b42; }
+.daily-milestones { font-size:13px; }
+.daily-link { display:block; margin:10px auto; border:0; background:none; color:#785642; text-decoration:underline; cursor:pointer; font:inherit; }
+#booth-name { display:block; box-sizing:border-box; margin:12px auto; width:90%; padding:10px; font:inherit; border:2px solid #b89470; border-radius:12px; }
+#booth-qr svg { width:150px; max-width:60%; display:block; margin:10px auto 0; }
+.rk-tabs button { min-width:0; font-size:13px; white-space:nowrap; }
+.rk-pill small { display:block; font-size:10px; }
+.cb-compact .cb-secret { width:auto; min-width:130px; left:158px; font-size:12px; }
+#result.heat-on #r-break .classic-break { display:none; }
+#result:not(.heat-on) #r-break .ai-heat { display:none; }
+#result #btn-next { width:auto; max-width:calc(100% - 24px); padding-left:20px; padding-right:20px; white-space:nowrap; font-size:18px; }
+#bubble.hide::after { visibility:hidden; }
+#bubble.daily-hidden .recipe-card { visibility:hidden; }
+
+.booth-board { max-height: 120px; overflow-y: auto; margin: 8px auto; text-align: left; border: 1px solid #d3b990; border-radius: 10px; background: #fff9ec; }
+.booth-board > div { display: flex; gap: 8px; padding: 4px 8px; }
+.booth-board > div.me { background: #f7e1a8; }
+.booth-board > div span:first-of-type { flex: 1; overflow-wrap: anywhere; }
+
+/* Daily challenge storybook polish */
+.daily-panel { width:min(840px, calc(100vw - 28px)); padding:20px 24px 24px; }
+.daily-head { padding:0 2px 12px; border-bottom:1px solid #d6bc95; text-align:left; }
+.daily-head h2 { flex:1; }
+.daily-head .set-x { position:static; inset:auto; transform:none; }
+.daily-columns { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:16px; text-align:left; }
+.daily-story,.daily-book { min-width:0; padding:16px; border:1px solid #d4b68b; border-radius:18px; background:linear-gradient(145deg,#fffaf0,#f8e8c8); }
+.daily-pill { margin:0; font-size:14px; }
+.daily-guest { display:flex; align-items:center; gap:12px; margin:14px 0; }
+.daily-guest img { width:95px; height:115px; object-fit:contain; flex:none; }
+.daily-guest small,.daily-recipe small { color:#967350; }
+.daily-guest h3 { margin:0!important; font-size:21px; }
+.daily-guest p { font-size:15px; }
+.daily-recipe { padding:12px; border:1px dashed #c6a477; border-radius:12px; background:#fff9ed; }
+.daily-recipe b { display:block; font-size:19px; }
+.daily-ingredients { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+.daily-ingredients span { border-radius:20px; background:#e8efd6; color:#506641; padding:3px 9px; font-size:13px; }
+#daily .daily-cta { display:block; width:100%; min-width:0; min-height:58px; margin:16px auto 2px; padding:14px 28px 14px 40px; font-size:20px; line-height:1.3; white-space:normal; }
+.daily-book h3 { margin:0!important; font-size:20px; }
+.daily-book p { font-size:14px; }
+.daily-slot { min-height:42px; background:linear-gradient(145deg,#fffdf5,#f6e9ce); }
+.daily-slot.today { background:#fff1c9; }
+.daily-slot small { position:absolute; bottom:1px; right:2px; font-size:9px; color:#9e602d; }
+.daily-slot svg { display:block; margin:auto; }
+.daily-milestones { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
+.daily-milestones span { text-align:center; padding:5px 2px; border:1px solid #d5bc97; border-radius:10px; background:#fff9ed; }
+.daily-milestones span.reached { background:#e3edce; border-color:#88a56b; }
+.daily-milestones b,.daily-milestones small { display:block; font-size:12px; }
+.booth-welcome { max-width:420px; margin:18px auto 4px; padding:20px; border:1px solid #d4b68b; border-radius:18px; background:#fff9eb; }
+.booth-welcome h3 { font-size:24px; }
+#booth-name { width:100%; padding:14px; font-size:20px; background:#fffdf5; }
+.booth-rank { display:flex; align-items:baseline; justify-content:center; gap:10px; }
+.booth-rank b { font-size:40px; color:#a86d24; }
+.booth-board { max-height:160px; }
+.booth-qr-frame { display:inline-block; padding:8px 20px; border:1px solid #d4b68b; border-radius:14px; background:#fff9eb; }
+#booth-qr svg { max-width:none; width:125px; }
+.booth-qr-frame p { font-size:13px; }
+.rk-list { mask-image:none; -webkit-mask-image:none; }
+.rk-list.swap { animation:none; }
+.daily-memory-note { display:none; }
+#bubble.daily-hidden .recipe-card, #bubble.daily-hidden .b-line, #bubble.daily-hidden .b-line-en { display:none; }
+#bubble.daily-hidden .daily-memory-note { display:block; font-size:16px; line-height:1.5; }
+#daily-peek { font:inherit; font-size:13px; color:#785642; border:0; background:none; text-decoration:underline; cursor:pointer; }
+#daily-peek:disabled { opacity:.5; }
+@media(max-width:700px) { .daily-panel { padding:14px; } .daily-columns { grid-template-columns:1fr; gap:12px; } .daily-story,.daily-book { padding:12px; } .daily-guest img { width:72px; height:85px; } .daily-guest { margin:8px 0; } .daily-slot { min-height:38px; } }
+body:has(#daily:not(.hide)) #btn-next { visibility:hidden; }
+#daily-content > h3 { font-size:28px; color:#9a6326; margin:18px 0 4px; }
+body:has(#daily:not(.hide)) #cb-secret { visibility:hidden; }
+.daily-panel:has(.booth-welcome), .daily-panel:has(.booth-rank), .daily-panel:has(#daily-retry) { width:min(520px, calc(100vw - 28px)); }
+#daily .daily-cta { max-width:400px; }

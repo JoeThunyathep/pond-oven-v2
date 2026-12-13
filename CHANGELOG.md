@@ -298,3 +298,7 @@ Why: playtesters found v5 too easy (a good player scored 98 every time) and new 
 
 ## Round 4 (wide windows)
 - Desktop layouts for cookbook, dress-up, tools, customers, settings, intro, result, day-end (chef beside the card); oven/serve pizza ~1.7x, bigger starting dough; title chef feet on counter; bigger HUD text, readable Done; chef avatar always bottom-right; ultrawide table fills width; unsharp mask on up-scaled backgrounds. Phone portrait untouched (all rules gated on body.wide).
+
+## r15 — Daily Challenge
+
+Bangkok-date daily challenges with rotating memory, special-order and three-tray formats; monthly stamps and milestone coins; four complete, scrollable leaderboards; and local booth play with a self-contained QR code. Result breakdowns no longer overlap, the next button fits its label, and the speech-bubble tail enters with its panel. Daily runs use a consistent starting difficulty and the requested slice count.

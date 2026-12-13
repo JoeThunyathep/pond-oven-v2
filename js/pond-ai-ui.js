@@ -1,15 +1,14 @@
-import { PondAI } from './pond-ai.js?v=20261211r14';
+import { PondAI } from './pond-ai.js?v=20261211r15';
 // Native viewport drawer: independent of the game's scaled 390px stage.
 export function createBrain(read, force) {
   const button=document.createElement('button');button.id='ai-brain-button';button.className='ai-quiet hide';button.textContent='✦ AI Brain';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','ai-brain');
   const drawer=document.createElement('aside');drawer.id='ai-brain';drawer.className='hide';drawer.setAttribute('aria-label','AI Brain · สมุดชิมริมบึง');
-  drawer.innerHTML=`<div class="ai-brain-head"><span>✦ AI Brain <small>สมุดชิมริมบึง · on-device</small></span><button id="ai-brain-close" aria-label="ปิด AI Brain">×</button></div><button id="ai-secret-open" class="ai-quiet ai-secret-open">✦ เปิดเมนูลับ AI <small>สั่งตามใจกรรมการ</small></button><div class="ai-legend">ความอยาก <i></i> · พิซซ่าจริง <i></i> <span id="ai-alignment"></span></div><div id="ai-vectors"></div><div class="ai-spatial"><svg id="ai-dotmap" viewBox="-1.1 -1.1 2.2 2.2" aria-label="ตำแหน่งหน้าพิซซ่าจริง"></svg><span>จัดวางสวย <span id="ai-spatial-score"></span><small id="ai-spatial-note"></small></span></div><div id="ai-director"></div><footer>AI Disclosure · on-device Flavor & Spatial Taste Engine + Adaptive Player Director<br>คำนวณในเบราว์เซอร์ · ไม่ใช้อินเทอร์เน็ตหรือโมเดลภายนอก<br>ทีมใช้ AI ช่วยผลิต: code · Claude Code; art · Codex/ChatGPT image gen และทีมปรับแก้</footer>`;
+  drawer.innerHTML=`<div class="ai-brain-head"><span>✦ AI Brain <small>สมุดชิมริมบึง · on-device</small></span><button id="ai-brain-close" aria-label="ปิด AI Brain">×</button></div><div class="ai-legend">ความอยาก <i></i> · พิซซ่าจริง <i></i> <span id="ai-alignment"></span></div><div id="ai-vectors"></div><div class="ai-spatial"><svg id="ai-dotmap" viewBox="-1.1 -1.1 2.2 2.2" aria-label="ตำแหน่งหน้าพิซซ่าจริง"></svg><span>จัดวางสวย <span id="ai-spatial-score"></span><small id="ai-spatial-note"></small></span></div><div id="ai-director"></div><footer>AI Disclosure · on-device Flavor & Spatial Taste Engine + Adaptive Player Director<br>คำนวณในเบราว์เซอร์ · ไม่ใช้อินเทอร์เน็ตหรือโมเดลภายนอก<br>ทีมใช้ AI ช่วยผลิต: code · Claude Code; art · Codex/ChatGPT image gen และทีมปรับแก้</footer>`;
   document.body.append(button,drawer);
   let opened=false,last='',lastMode,lastScene,lastTop;
   const close=()=>{if(!opened)return;opened=false;drawer.classList.add('hide');button.setAttribute('aria-expanded','false');button.focus();};
   button.onclick=()=>{opened=!opened;drawer.classList.toggle('hide',!opened);button.setAttribute('aria-expanded',String(opened));last='';update();if(opened)drawer.querySelector('button').focus();};
   drawer.querySelector('button').onclick=close;
-  drawer.querySelector('#ai-secret-open').onclick=()=>{close();document.dispatchEvent(new CustomEvent('pond:secret'));};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.stopPropagation();close();}});
   const toggle=document.querySelector('#ai-craving-toggle');toggle.onclick=()=>force(toggle.getAttribute('aria-pressed')!=='true');
   function update(){const data=read(opened), active=['dough','sauce','cheese','toppings','oven','slice','result'].includes(data.scene) && !document.body.classList.contains('tut-on');
