@@ -1,0 +1,9 @@
+{
+  "name": "pondoven-web",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  "observability": { "enabled": false },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "pondoven.aspire-haus.com", "custom_domain": true }]
+}
