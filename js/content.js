@@ -1,7 +1,7 @@
 // v5 game content: toppings, recipes, customers (voices), special requests, days, shop.
 // Everything Thai-first; English is the small second line.
-import { rng } from "./util.js?v=20261214r20";
-import { BOOK } from "./levels/book01.js?v=20261214r20";
+import { rng } from "./util.js?v=20261214r21";
+import { BOOK } from "./levels/book01.js?v=20261214r21";
 
 // sprite = image file under assets/img (checked by eye). spicy marks the chili.
 export const TOPPINGS = {
@@ -70,7 +70,7 @@ export const CUSTOMERS = {
     spicy: [["โอ๊ย เผ็ดจ้า!", "Ouch, spicy!"]],
   },
   sali: {
-    th: "ยายสาลี", en: "Granny Sali", roleTh: "คุณยายนักอบ", roleEn: "Baker granny", sprite: "sali", face: [322, 140, 300], pitch: 1.05,
+    th: "ยายสาลี", en: "Granny Sali", roleTh: "คุณยายนักอบ", roleEn: "Baker granny", sprite: "sali", face: [345, 196, 330], pitch: 1.05,
     fav: ["margherita", "mushroom"],
     hello: [["หลานจ๋า ขอ{r}แบบสมัยก่อนนะ", "A classic {R}, dear."],
             ["ยายอยากกิน{r}หอม ๆ อุ่น ๆ จ้ะหลาน", "A warm {R}, dear."],
@@ -122,7 +122,7 @@ export const CUSTOMERS = {
     spicy: [["เผ็ดไปสำหรับเจ้าหญิงค่ะ!", "Too spicy for a princess!"]],
   },
   foo: {
-    th: "พ่อมดฟู", en: "Wizard Foo", roleTh: "พ่อมด", roleEn: "Wizard", sprite: "foo", face: [228, 178, 290], pitch: 0.95,
+    th: "พ่อมดฟู", en: "Wizard Foo", roleTh: "พ่อมด", roleEn: "Wizard", sprite: "foo", face: [300, 205, 350], pitch: 0.95,
     fav: ["wizard", "olive"],
     hello: [["ฮึ ฮึ… ขอ{r}ที่ร้อนแรงดั่งเวทไฟ!", "Heh heh… a {R} hot as fire magic!"],
             ["ลูกแก้วบอกว่าคืนนี้ข้าต้องกิน{r}", "My crystal ball says: {R} tonight."],
@@ -375,7 +375,7 @@ export const CORNERS = [
 // ── v6 creator: layered chef (body + hair + top + bottom + shoes + hat + held item). ALL cosmetic by default; coins buy looks only.
 // Kept OUT of SHOP; ownership lives in save.owned["c-…"]. Rows come from looks-data.js (generated with the art):
 // [kind, slug, th, en, price, hasLayer]. layer art = assets/img/chef/l-<kind>-<slug>.webp, tile = t-<kind>-<slug>.webp.
-import { LOOK_ROWS, CHEF_SPR } from "./looks-data.js?v=20261214r20";
+import { LOOK_ROWS, CHEF_SPR } from "./looks-data.js?v=20261214r21";
 export { CHEF_SPR };
 export const LOOK_TABS = [
   { k: "hair", kind: "c-hair", th: "ทรงผม", en: "Hair", ico: "bob" },

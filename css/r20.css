@@ -101,3 +101,13 @@ body.wide .sup-panel.set-panel { display: block; width: 460px; } .sup-panel .set
 /* level end (wide): room for a dish name next to its stars */
 body.wide .de-card { width: 660px; } body.wide .de-btns { width: 660px; } body.wide .de-row { font-size: 14.5px; } body.wide .de-row .mstar { width: 15px; height: 15px; }
 body:not(.wide) .cr-names { width: 138px; }
+/* timed levels: the clock takes the purse's place while cooking, in the same row as home and gear */
+body.wsteps #timer { position: static; font-size: 18px; padding: 5px 12px 5px 7px; } body.wsteps #timer:not(.hide) ~ #coins { display: none; }
+body.wsteps #tut { top: var(--tutt, calc(var(--st) + 96px)) !important; }
+/* take-out button: the jade plank in hot red enamel; the progress bar carries a slice */
+#btn-pull.btn { background: none; border: 0 solid transparent; border-radius: 0; box-shadow: none; border-image: url("../assets/img/ui/btn-pull.webp") 100 60 50 175 fill / 26px 16px 13px 44px / 0 stretch; color: #fff8ea; min-height: 62px; min-width: 214px; padding: 10px 26px 10px 30px; font-size: 25px;
+  text-shadow: -1.4px -1.4px 0 #7b1f12, 1.4px -1.4px 0 #7b1f12, -1.4px 1.4px 0 #7b1f12, 1.4px 1.4px 0 #7b1f12, 0 3px 4px rgba(70,10,4,.45); filter: drop-shadow(0 3px 0 rgba(110,30,16,.5)) drop-shadow(0 6px 8px rgba(40,15,5,.22)); }
+.bar { overflow: visible; position: relative; border: 2px solid #b98a55; background: linear-gradient(#e2c798, #f2deb9); box-shadow: inset 0 2px 2px rgba(90,50,20,.18); }
+.bar i { position: relative; min-width: 8px; background: repeating-linear-gradient(115deg, #f6c65c 0 9px, #f0b441 9px 18px); border-radius: 8px; box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -2px 0 rgba(150,84,20,.25); }
+.bar i::after { content: ""; position: absolute; right: -15px; top: 50%; width: 30px; height: 30px; margin-top: -16px; background: url("../assets/img/ui/ico-slice.webp") center / contain no-repeat; filter: drop-shadow(0 2px 1px rgba(90,50,20,.35)); }
+.prog { gap: 18px; }

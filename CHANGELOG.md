@@ -2,6 +2,14 @@
 Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-haus.github.io/pond-oven-v2/. Development stays on the web; the latest web version is the reference for a future native app port (P'Joe). All times are ICT (UTC+7).
 
 
+## 20261214r21 · Waddle in, steam, hats and hair · 14 Dec 2026
+- Guests waddle in from the pond side with real steps and little dust puffs, then wave.
+- Steam is soft puffs instead of ribbons; the pizza rests fully inside the oven with a crisp crust; the served pizza sits on the counter at a believable size.
+- Red enamel take-out button, progress bar with a pizza slice.
+- Hats: the ponytail swings out from behind every hat, hair falls in front of the straw brim, shirt remnants removed from the long hair and braids.
+- Timed levels: the clock has its own place on wide screens (it hid behind the speech bubble). The tutorial card sits under the order card however tall it is. Granny Sali's and Wizard Foo's small portraits are centred.
+- Fixed a faint hairline around characters.
+
 ## 20261214r20 · Living characters + home everywhere + fits every window · 14 Dec 2026
 - Characters are alive (`js/rig.js`, WebGL2 warp over the painted art; plain sprites when WebGL2 or motion is off): they breathe, blink, look around, follow the pointer, turn their heads and talk. Guests wave hello when they arrive and throw both wings up when the pizza is great, on their own drawn frames (`cust-<id>-wave1/wave2/cheer.webp`). Chef Ping waves and cheers with her own bending arms in any outfit. Eye positions per frame: `js/rig-data.js` (generated).
 - Granny Sali redrawn: white curls, low reading glasses with a bead chain, bushy brows, rosy droopy cheeks.

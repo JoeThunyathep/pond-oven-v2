@@ -1,22 +1,22 @@
-import { unglue } from "./textfix.js?v=20261214r20";
-import { PondAI } from "./pond-ai.js?v=20261214r20";
-import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r20";
-import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r20";
-import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r20";
-import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r20";
-import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r20";
-import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r20";
-import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r20";
-import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r20";
-import { prepareTiers, composite } from "./cookbook.js?v=20261214r20";
-import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r20";
-import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r20";
-import { drawRig, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r20";
-import { drawTiltedPizza } from "./pizza3d.js?v=20261214r20";
-import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r20";
-import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r20";
-import { Audio } from "./audio.js?v=20261214r20";
-import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r20";
+import { unglue } from "./textfix.js?v=20261214r21";
+import { PondAI } from "./pond-ai.js?v=20261214r21";
+import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r21";
+import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r21";
+import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r21";
+import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r21";
+import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r21";
+import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r21";
+import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r21";
+import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r21";
+import { prepareTiers, composite } from "./cookbook.js?v=20261214r21";
+import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r21";
+import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r21";
+import { drawRig, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r21";
+import { drawTiltedPizza } from "./pizza3d.js?v=20261214r21";
+import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r21";
+import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r21";
+import { Audio } from "./audio.js?v=20261214r21";
+import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r21";
 
 const $ = (s) => document.querySelector(s);
 const cv = $("#cv");
@@ -276,7 +276,7 @@ function resize() {
   L.ovenC = { x: bo.toX(O.x), archY: bo.toY(O.archY), r: O.r * bo.k, fireY: bo.toY(O.fireY) };
   L.ovenC.mw = L.ovenC.r * 2; L.ovenC.mh = bo.toY(O.floorY) - (L.ovenC.archY - L.ovenC.r);
   L.ovenBase = bo.toY(O.floorY);
-  L.mouthY = lerp(L.ovenC.fireY, L.ovenBase, 0.5);
+  L.mouthY = Math.min(lerp(L.ovenC.fireY, L.ovenBase, 0.5), L.ovenBase - L.R * (G.wide ? 0.952 : 0.56) * 0.55 * 1.1 - 8); // r20: the whole crust rests inside, never cut by the ledge
   L.gaugeY = Math.round(bo.toY(O.ledgeY)); if (G.wide) L.gaugeY = Math.min(L.gaugeY, Math.round(H - sb - 112)); // round 3: never behind the Take-out button on very wide windows
   L.peelY = Math.min(H - sb - 126, Math.max(L.gaugeY + 150, L.ovenBase + 160)); if (G.wide) L.peelY = Math.min(L.peelY, Math.round(H - sb - 168)); // round 4: the big pizza on the peel stays fully on screen
   // result
@@ -603,10 +603,12 @@ function updateDuck(d, dt) {
   [d.sq, d.sqv] = spring(d.sq, d.sqv, 0, 260, 11, dt);
   [d.flap, d.flapV] = spring(d.flap, d.flapV, 0, 120, 7, dt);
   if (d.walking) {
-    d.x += (d.tx - d.x) * (1 - Math.exp(-6 * dt));
-    d.walk += dt * 7;
-    d.tilt = reduced() ? 0 : Math.sin(d.walk) * .025 * Math.min(1, Math.abs(d.tx - d.x) / 30);
-    if (Math.abs(d.tx - d.x) < 0.5) { d.walking = false; d.tilt = 0; d.sqv -= 2; }
+    const left = d.tx - d.x, v = clamp(Math.abs(left) * 4.6, 46, 350), was = Math.floor(d.walk / Math.PI); // r20: a real waddle — steady steps, easing in at the counter
+    d.x = Math.abs(left) <= v * dt ? d.tx : d.x + Math.sign(left) * v * dt;
+    d.walk += dt * (5.5 + v * 0.026);
+    d.tilt = reduced() ? 0 : Math.sin(d.walk) * .06 * Math.min(1, Math.abs(left) / 24);
+    if (Math.floor(d.walk / Math.PI) !== was && !reduced()) { d.sqv += 0.9; if (Math.abs(left) > 20) fx("puff", d.x - 10, d.y - 4, { n: 1, sp: 14, size: 0.34 }); }
+    if (Math.abs(d.tx - d.x) < 0.5) { d.x = d.tx; d.walking = false; d.tilt = 0; d.sqv -= 2; }
   } else d.tilt *= 1 - dt * 8;
   d.hop = Math.max(0, d.hop - dt);
 }
@@ -695,7 +697,7 @@ function drawDuckS(c, d, shadow = true) {
   // waddle bob while walking, slow idle breathing otherwise; hop arc on happy
   // v5c push2: idle breathing is squash-only (feet stay planted); only walking/hops lift the body
   // Breathing changes the silhouette around planted feet; walking and happy hops use smooth arcs.
-  const rm = reduced(), bob = !rm && d.walking ? (1 - Math.cos(d.walk * 2)) * 1.2 : 0;
+  const rm = reduced(), bob = !rm && d.walking ? Math.abs(Math.sin(d.walk)) * 8 : 0;
   const hopY = !rm && d.hop > 0 ? Math.sin((1 - d.hop / 0.45) * Math.PI) * 26 : 0;
   // fake blink = tiny vertical squash; quack = flap spring drives a quick stretch + wiggle
   const sq = rm ? 0 : d.sq + (d.walking || rm ? 0 : Math.sin(d.t * TAU / 3.1) * 0.026) + d.blink * 0.018 - d.flap * 0.006 + (d.mood === "meh" ? 0.02 : 0);
@@ -941,9 +943,16 @@ function chefArt(look, toolHat = null) {
         g.globalCompositeOperation = "destination-out"; g.drawImage(mc, 0, 0); g.globalCompositeOperation = "source-over"; }
     } catch (e) { /* ignore */ }
   }
-  let under = null; lowG.drawImage(c, 0, 0);
+  let under = null, overHat = null; lowG.drawImage(c, 0, 0);
   keys.forEach((k, i) => {
     if (k === "-") return;
+    if (LAYER_ORDER[i] === "hair" && /straw/.test(hatK)) { // r20: the wide brim sits behind the face; the hair beside it belongs in front of the brim, starting right under its front edge
+      try { const hc = makeCanvas(W, H), hg = hc.getContext("2d", { willReadFrequently: true }); hg.drawImage(IMG[hatK], 0, 0, W, H); const hd = hg.getImageData(0, 0, W, 320).data, edge = new Float32Array(W).fill(-1);
+        for (let x = 0; x < W; x++) { let on = false; for (let y = 40; y < 300; y++) { const o = hd[(y * W + x) * 4 + 3] > 60; if (o) on = true; else if (on) { if (y > 120 && y < 230) edge[x] = y; break; } } }
+        let l = -1, r = -1; for (let x = 273; x >= 0 && edge[x] > 0; x--) l = x; for (let x = 273; x < W && edge[x] > 0; x++) r = x;
+        if (l >= 0) { const fc = makeCanvas(W, H), fg = fc.getContext("2d"); fg.drawImage(srcs[i], 0, 0, W, H); fg.globalCompositeOperation = "destination-out"; fg.beginPath(); fg.moveTo(0, 0); fg.lineTo(W, 0); fg.lineTo(W, edge[r] + 6); for (let x = r; x >= l; x -= 3) fg.lineTo(x, edge[x] - 3); fg.lineTo(0, edge[l] + 6); fg.closePath(); fg.fill(); overHat = fc; return; }
+      } catch (e) { /* fall through to the plain cut */ }
+    }
     if (LAYER_ORDER[i] === "hair" && hatK !== "-" && !/bandana/.test(hatK) && !/afro/.test(k)) { // a big afro keeps its full volume: the hat sits in it (no notch) // hair under a hat: nothing of it above the hat's crown line
       const hc = makeCanvas(W, H), hg = hc.getContext("2d", { willReadFrequently: true }); hg.drawImage(srcs[i], 0, 0, W, H);
       try {
@@ -954,8 +963,9 @@ function chefArt(look, toolHat = null) {
         for (let x = 0; x < W; x++) for (let y = 0; y < YM; y++) if (hd[(y * W + x) * 4 + 3] > 40) { top[x] = y + 2; break; }
         let x0 = -1, x1 = -1; for (let x = 0; x < W; x++) if (top[x] > 0) { if (x0 < 0) x0 = x; x1 = x; }
         if (x0 >= 0) {
-          const T = (x1 - x0) * 0.22, F = 7, depth = new Float32Array(W);
+          const T = /pony/.test(k) ? 1 : (x1 - x0) * 0.22, F = 7, depth = new Float32Array(W);
           for (let x = 0; x < W; x++) {
+            if (/pony/.test(k) && x > 310) { const u = Math.min(1, (x - 310) / 48); depth[x] = 122 * (1 - Math.sqrt(1 - (1 - u) ** 2)); continue; } // r20: a ponytail keeps its root and swings out from behind the hat
             if (top[x] > 0) depth[x] = top[x];
             else { const d = x < x0 ? x0 - x : x > x1 ? x - x1 : 0, e = x < x0 ? top[x0] : top[x1]; depth[x] = d && d < T ? e * Math.sqrt(1 - (d / T) ** 2) * (1 - d / T * 0.35) : 0; }
           }
@@ -971,12 +981,12 @@ function chefArt(look, toolHat = null) {
             sizes.push(n); touched.push(t); big = Math.max(big, n); }
           // a cut-off island (touched by the cut, not reaching down into the visible hair, small) is dropped with its faint fringe
           const reach = new Uint8Array(sizes.length); for (let x = 0; x < W; x++) { const l = lab[(YM - 1) * W + x]; if (l >= 0) reach[l] = 1; }
-          const drop = sizes.map((n, l) => touched[l] && !reach[l] && n < big * 0.3);
+          const drop = sizes.map((n, l) => !/pony/.test(k) && touched[l] && !reach[l] && n < big * 0.3);
           if (drop.some(Boolean)) for (let p0 = 0; p0 < N; p0++) { const l = lab[p0];
             if (l >= 0) { if (drop[l]) d[p0 * 4 + 3] = 0; }
             else if (d[p0 * 4 + 3] > 0) { const qx = p0 % W, qy = (p0 - qx) / W; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const nx = qx + dx, ny = qy + dy; if (nx >= 0 && ny >= 0 && nx < W && ny < YM) { const m = lab[ny * W + nx]; if (m >= 0 && drop[m]) { d[p0 * 4 + 3] = 0; dy = 9; break; } } } } }
           hg.putImageData(id, 0, 0);
-          if (/bun|pony/.test(k)) { // polish-1202: a bun / tail under a hat peeks out below the brim (behind the head) instead of vanishing
+          if (/bun/.test(k)) { // polish-1202: a bun / tail under a hat peeks out below the brim (behind the head) instead of vanishing
             const oc = makeCanvas(W, YM), og = oc.getContext("2d", { willReadFrequently: true }); og.drawImage(srcs[i], 0, 0, W, H);
             const od = og.getImageData(0, 0, W, YM), o = od.data;
             let hx0 = W, hx1 = -1; for (let y = 0; y < YM; y++) for (let x = 0; x < W; x++) if (o[(y * W + x) * 4 + 3] > 30) { if (x < hx0) hx0 = x; if (x > hx1) hx1 = x; }
@@ -1028,6 +1038,7 @@ function chefArt(look, toolHat = null) {
       g.drawImage(hc, 0, 0); keep(hc, i); return;
     }
     draw(k, i);
+    if (LAYER_ORDER[i] === "hat" && overHat) { g.drawImage(overHat, 0, 0); keep(overHat, i); }
   });
   if (under) { g.globalCompositeOperation = "destination-over"; g.drawImage(under.c, 0, under.dy); g.globalCompositeOperation = "source-over"; }
   parts.under = under; c.parts = parts;
@@ -1462,7 +1473,7 @@ function startCustomer() {
   const def = custDef(order.cust);
   G.order = order;
   G.dq = G.day?.daily && order.craving?.secret ? { peeked: false, peekLeft: 0 } : null; // r19: Memory + Speed Challenge state (daily trays only)
-  G.cust = makeDuck({ sprite: def.sprite, pitch: def.pitch }, 470, orderFoot(), def.guest ? 0.94 : 1.12); // batch 13: ducklings stand a little smaller than the grown-up regulars
+  G.cust = makeDuck({ sprite: def.sprite, pitch: def.pitch }, extents().x0 - 70 /* r20: in from the pond side, the way the guests face */, orderFoot(), def.guest ? 0.94 : 1.12); // batch 13: ducklings stand a little smaller than the grown-up regulars
   G.cust.def = def;
   G.cust.tx = CUST_X; G.cust.walking = true; loadPoses(def.sprite);
   G.pizza = newPizza(save.served * 7 + 3);
@@ -2877,7 +2888,7 @@ function renderCookbook(anim) {
   h += `<div class="cb-selected-recipe" style="top:${B+66}px"><span>พิซซ่า${rec.th}</span><div>${Object.entries(rec.need).map(([t,n])=>`<span class="cb-ingredient"><img src="${G.toppingIcons[t]}" alt="">${TOPPINGS[t].th} ×${n}</span>`).join("") || '<span class="cb-ingredient">แป้ง · ซอส · ชีส</span>'}</div></div>`;
   h += `<button id="cb-play" class="btn plank cb-play" style="top:${B+150}px">เล่นด่าน ${selected}</button>`;
   // tile bar (icon set C)
-  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r20` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
+  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r21` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
   h += Lt.compact ? `</div>` : `<div class="cb-foot" style="top:${Lt.tilesTop}px">${curN ? `ด่านที่เล่นอยู่: ด่าน ${curN} · ${LV(curN).th}` : "ผ่านครบทุกด่านแล้ว"} · หน้า ${page}/4</div></div>`;
   // r16 (Nadda): the 4-button dock uses the SAME geometry as the homepage (.t-tiles, bottom-centre)
   h += `<div class="tiles t-tiles cb-dock">${tile("t-dress", "tile-dress", "แต่งตัวเชฟ", "Dress up")}${tile("t-tools", "tile-tools", "สกิลเชฟ", "Skills")}${tile("t-ducks", "tile-ducks", "สมุดลูกค้า", "Customers")}${tile("t-rank", "tile-rank", "อันดับ", "Rankings")}</div>`;
@@ -3651,6 +3662,7 @@ function tutShow(key) {
   const L = G.L, h = el.offsetHeight, below = L.py + L.R * 1.12, barTop = G.H - G.sb - 64;
   if (["toppings", "oven", "oven2", "crisptip"].includes(key) || barTop - below < h) el.style.top = Math.round(ins.offsetTop + ins.offsetHeight + 30) + "px";
   else el.style.top = Math.round(Math.max(below, barTop - h - 6)) + "px";
+  if (document.body.classList.contains("wsteps")) { const o = $("#order"); el.style.setProperty("--tutt", Math.round(Math.max(G.st + 96, (o.offsetHeight || 0) + G.st + 22)) + "px"); } // r20: wide: right under the order card, however many rows it has
   animIn(el);
 }
 function tutHide() { G.tut = null; show("#tut", false); document.body.classList.remove("tut-on"); }
@@ -3803,18 +3815,16 @@ function drawAtmos(c, sc) { // diagonal pond-window sunbeams + golden dust motes
   }
   c.restore();
 }
+let steamBlob = null;
 function drawWisps(c, x, y, R, A) { // 4-5 translucent cream steam curls rising slowly off a fresh pizza
   if (reduced() || A < 0.03 || R < 20) return;
   const t = G.t, n = G.fps && G.fps < 40 ? 3 : 5;
   c.save(); c.lineCap = c.lineJoin = "round";
-  for (let i = 0; i < n; i++) {
-    const ph = (t * 0.19 + i / n + (i % 2) * 0.06) % 1, f = Math.pow(Math.sin(ph * Math.PI), 1.3) * A, bx = x + (i - (n - 1) / 2) * R * 0.36, by = y - R * 0.5 - ph * R * 0.5, len = R * 0.8, P = [];
-    for (let k = 0; k <= 7; k++) { const h = k / 7; P.push([bx + Math.sin(h * 4.4 + t * 0.8 + i * 1.9) * R * 0.075 * (0.4 + h), by - h * len]); }
-    for (const [lw, al, col] of [[R * 0.15, 0.17, "214,158,116"], [R * 0.085, 0.36, "255,247,230"], [R * 0.032, 0.46, "255,253,246"]]) {
-      c.strokeStyle = "rgba(" + col + "," + (al * f).toFixed(3) + ")"; c.lineWidth = lw; c.beginPath(); c.moveTo(P[0][0], P[0][1]);
-      for (let k = 1; k < 7; k++) c.quadraticCurveTo(P[k][0], P[k][1], (P[k][0] + P[k + 1][0]) / 2, (P[k][1] + P[k + 1][1]) / 2);
-      c.lineTo(P[7][0], P[7][1]); c.stroke();
-    }
+  if (!steamBlob) { steamBlob = makeCanvas(96, 96); const g = steamBlob.getContext("2d"), gr = g.createRadialGradient(48, 48, 0, 48, 48, 47); gr.addColorStop(0, "rgba(255,250,240,.85)"); gr.addColorStop(0.4, "rgba(255,248,234,.42)"); gr.addColorStop(1, "rgba(255,246,228,0)"); g.fillStyle = gr; g.fillRect(0, 0, 96, 96); }
+  for (let i = 0; i < n; i++) { // r20: each curl is a string of soft puffs that swell, swirl and thin out (no ribbon edges)
+    const ph = (t * 0.16 + i / n + (i % 2) * 0.06) % 1, f = Math.pow(Math.sin(ph * Math.PI), 1.2) * A, bx = x + (i - (n - 1) / 2) * R * 0.36, by = y - R * 0.28 - ph * R * 0.6, len = R * 0.85;
+    for (let k = 0; k < 13; k++) { const h = k / 12, sw = Math.sin(h * 4.6 + t * 1.1 + i * 1.9) * R * 0.1 * (0.25 + h), r = R * (0.075 + 0.13 * h), al = f * (0.30 - 0.22 * h) * Math.min(1, h * 5 + 0.25);
+      if (al > 0.01) { c.globalAlpha = al; c.drawImage(steamBlob, bx + sw - r, by - h * len - r, r * 2, r * 2); } }
   }
   c.restore();
 }
@@ -4205,7 +4215,7 @@ function renderRankings() {
     : `${rkIco("star")}<span>ตามหลังอันดับ ${ahead.rank} (<span class="rk-nw">${esc(ahead.chef)}</span>) อยู่ <b>${fmtN(ahead.score - mine.score + (ahead.score === mine.score ? 1 : 0))}</b> คะแนน</span>`;
   $("#rk-me").innerHTML = `<div class="rk-me-top"><span class="rk-pic"><img src="${mine.av}" alt=""></span>
     <span class="rk-who"><b>${esc(mine.chef)}</b><span class="rk-shop">${esc(mine.shop)}</span><em>ลีกเชฟริมบึง${pl ? " · " + pl : ""}</em></span>
-    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r20" alt="">${fmtN(mine.score)}</span></span></div>
+    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r21" alt="">${fmtN(mine.score)}</span></span></div>
     <div class="rk-stats">${rkTab === "challenge" ? `<span>${rkIco("star")}<b>${mine.score}/100</b><small>คะแนนดีที่สุด</small></span><span>${rkIco("flag")}<b>${mine.seconds === 9999 ? "—" : mine.seconds + " วิ"}</b><small>เวลา</small></span><span>${rkIco("coin")}<b>${mine.rank===1?500:mine.rank===2?300:mine.rank===3?150:mine.rank<=10?50:0}</b><small>รางวัลเหรียญ</small></span>` : `<span>${rkIco("star")}<b>${fmtN(mine.stars)}</b><small>ดาวรวม</small></span><span>${rkIco("pizza")}<b>${fmtN(mine.pizzas)}</b><small>พิซซ่าที่อบ</small></span><span>${rkIco("coin")}<b>${fmtN(mine.coins)}</b><small>เหรียญสะสม</small></span>`}</div>
     <div class="rk-chase">${chase}</div>`;
   const row = (r) => `<div data-rank="${r.rank}" class="rk-row${r.me ? " me" : ""}${r.rank <= 3 ? " top" + r.rank : ""}"><span class="rk-n">${r.rank <= 3 ? rkMedal(r.rank) : r.rank}</span>

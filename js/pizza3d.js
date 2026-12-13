@@ -1,8 +1,8 @@
 // r20: the pizza seen at an angle (on the peel, in the oven, served at the counter). The flat painting is split into crust + sauce, cheese and
 // toppings; each layer is laid on the tilted plane at its own height, so the crust has a baked side wall, the bed sits inside the rim and the
 // toppings stand up from the cheese. The result is cached per pizza version: only a change of the pizza itself re-composes it.
-import { TAU, clamp, mix, rng, makeCanvas } from "./util.js?v=20261214r20";
-import { renderPizza } from "./art.js?v=20261214r20";
+import { TAU, clamp, mix, rng, makeCanvas } from "./util.js?v=20261214r21";
+import { renderPizza } from "./art.js?v=20261214r21";
 
 const SPAN = 2.6, CRUST_H = 0.125, BED = 0.845; // flat canvas = 2.6 dough units wide; heights in dough units
 let cache = null;
@@ -56,7 +56,7 @@ function compose(P, size, sy, t, cut) {
   ellipse(d * BED * 1.01, T); const sh = g.createLinearGradient(0, cy - T - d * BED * sy, 0, cy - T + d * BED * sy); // the rim's shade falls on the far bed, light pools in front
   sh.addColorStop(0, "rgba(70,24,8,.42)"); sh.addColorStop(0.16, "rgba(70,24,8,.08)"); sh.addColorStop(0.55, "rgba(255,226,168,.10)"); sh.addColorStop(1, "rgba(70,24,8,.10)"); g.fillStyle = sh; g.fill();
   g.restore();
-  const tz = bedZ + ch, th = U * 0.052 * up, tn = Math.max(3, Math.round(th / 1.3)), tSide = tinted(top, "rgba(104,44,16,.42)"), tSoft = tinted(top, "rgba(60,22,8,1)");
+  const tz = bedZ + ch, th = U * 0.052 * up, tn = Math.max(3, Math.round(th / 1.3)), tSide = tinted(top, "rgba(116,52,20,.32)"), tSoft = tinted(top, "rgba(60,22,8,1)");
   lay(tSoft, tz - U * 0.02, 1.004, 0.22); for (let i = 0; i < tn; i++) lay(tSide, tz + (th * i) / tn); lay(top, tz + th);
   // one light for everything: warm from the fire behind, cooler brown towards the viewer, a soft sheen along the far rim
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-atop";

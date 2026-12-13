@@ -1,8 +1,8 @@
 // r20: living characters. Every painted sprite is drawn through a small WebGL2 warp: it breathes, leans, turns its head, looks around, blinks and
 // moves its wings, while the painting itself stays the painting. Big gestures (hello, cheer) swap to their own drawn frames (cust-<id>-wave1/wave2/cheer).
 // Eye positions per frame come from rig-data.js (measured on the art). No WebGL2, or reduced motion: the caller draws the plain sprite.
-import { clamp, makeCanvas, TAU } from "./util.js?v=20261214r20";
-import { RIG } from "./rig-data.js?v=20261214r20";
+import { clamp, makeCanvas, TAU } from "./util.js?v=20261214r21";
+import { RIG } from "./rig-data.js?v=20261214r21";
 
 const VS = `#version 300 es
 in vec2 a; out vec2 v; void main(){ v = a; gl_Position = vec4(a * 2. - 1., 0., 1.); }`;
@@ -31,9 +31,10 @@ void main(){
   p = wing(p, W0, WA.x, WA.z); p = wing(p, W1, WA.y, WA.z);
   vec2 q = p;
   if (E0.z > 0.) { vec2 d = (p - E0.xy) / (E0.zw * 1.25); q -= GZ * E0.z * max(0., 1. - dot(d, d)); d = (p - E1.xy) / (E1.zw * 1.25); q -= GZ * E1.z * max(0., 1. - dot(d, d)); }
-  vec2 t = q / S; if (t.x < 0. || t.y < 0. || t.x > 1. || t.y > 1.) { o = vec4(0.); return; }
-  vec4 c = texture(T, t); if (c.a > .5) { vec4 r = vec4(c.rgb / c.a, c.a); r = eye(r, p, E0, LID0); r = eye(r, p, E1, LID1); c = vec4(r.rgb * r.a, r.a); }
-  vec2 b = min(q, S - q); o = c * smoothstep(.6, 3., min(b.x, b.y));
+  vec2 t = q / S, b = min(q, S - q); float px = max(fwidth(q.x), fwidth(q.y)); vec4 c = texture(T, clamp(t, 0., 1.)); // sampled before any branch: a lookup inside one picks a wrong mip level and drew a hairline around the sprite
+  if (b.x < 0. || b.y < 0.) { o = vec4(0.); return; }
+  if (c.a > .5) { vec4 r = vec4(c.rgb / c.a, c.a); r = eye(r, p, E0, LID0); r = eye(r, p, E1, LID1); c = vec4(r.rgb * r.a, r.a); }
+  o = c * smoothstep(0., px + 1., min(b.x, b.y)) * smoothstep(.02, .07, c.a);
 }`;
 let gl = null, prog = null, L = {}, cv = null, dead = false;
 const texs = new Map(); let tick = 0;

@@ -1,8 +1,8 @@
 // Pizza, fire and FX are painted in code; ducks, toppings, bowls and backgrounds are
 // hand-drawn sprite images (see assets.js). Colours follow the −15%-orange palette.
-import { PAL } from "./config.js?v=20261214r20";
-import { TAU, clamp, mix, rng, makeCanvas } from "./util.js?v=20261214r20";
-import { IMG, TOP, CHEESE } from "./assets.js?v=20261214r20";
+import { PAL } from "./config.js?v=20261214r21";
+import { TAU, clamp, mix, rng, makeCanvas } from "./util.js?v=20261214r21";
+import { IMG, TOP, CHEESE } from "./assets.js?v=20261214r21";
 
 const OUT = PAL.outline;
 const OUT_SOFT = "rgba(107,62,42,.62)";
@@ -246,7 +246,7 @@ export function renderPizza(cv, P, t, part = "") {
   if (part === "" || part === "base") {
   const cc = raw ? crustColor(b) : b > 1.08 ? mix("#D69A4D", "#663018", clamp((b-1.08)/.55)) : mix("#F3D7A0", "#D99440", clamp(b)); // warm golden crust once stretched
   // soft drop shadow
-  g.save(); g.shadowColor = "rgba(80,40,20,.35)"; g.shadowBlur = U * 0.07; g.shadowOffsetY = U * 0.035;
+  g.save(); if (part !== "base") { g.shadowColor = "rgba(80,40,20,.35)"; g.shadowBlur = U * 0.07; g.shadowOffsetY = U * 0.035; } // the tilted pizza brings its own contact shadow
   shape(); g.fillStyle = cc; g.fill(); g.restore();
   let gr = g.createRadialGradient(-d * 0.3, -d * 0.35, d * 0.1, 0, 0, d);
   gr.addColorStop(0, mix(cc, "#FFF4D8", raw ? 0.4 : 0.3)); gr.addColorStop(0.78, cc); gr.addColorStop(1, mix(cc, OUT, raw ? 0.32 : 0.4));
