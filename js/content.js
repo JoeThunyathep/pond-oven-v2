@@ -1,7 +1,7 @@
 // v5 game content: toppings, recipes, customers (voices), special requests, days, shop.
 // Everything Thai-first; English is the small second line.
-import { rng } from "./util.js?v=20261211r16";
-import { BOOK } from "./levels/book01.js?v=20261211r16";
+import { rng } from "./util.js?v=20261211r17";
+import { BOOK } from "./levels/book01.js?v=20261211r17";
 
 // sprite = image file under assets/img (checked by eye). spicy marks the chili.
 export const TOPPINGS = {
@@ -375,7 +375,7 @@ export const CORNERS = [
 // ── v6 creator: layered chef (body + hair + top + bottom + shoes + hat + held item). ALL cosmetic by default; coins buy looks only.
 // Kept OUT of SHOP; ownership lives in save.owned["c-…"]. Rows come from looks-data.js (generated with the art):
 // [kind, slug, th, en, price, hasLayer]. layer art = assets/img/chef/l-<kind>-<slug>.webp, tile = t-<kind>-<slug>.webp.
-import { LOOK_ROWS, CHEF_SPR } from "./looks-data.js?v=20261211r16";
+import { LOOK_ROWS, CHEF_SPR } from "./looks-data.js?v=20261211r17";
 export { CHEF_SPR };
 export const LOOK_TABS = [
   { k: "hair", kind: "c-hair", th: "ทรงผม", en: "Hair", ico: "bob" },

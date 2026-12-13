@@ -1,20 +1,20 @@
-import { unglue } from "./textfix.js?v=20261211r16";
-import { PondAI } from "./pond-ai.js?v=20261211r16";
-import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261211r16";
-import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261211r16";
-import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261211r16";
-import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261211r16";
-import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261211r16";
-import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261211r16";
-import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261211r16";
-import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261211r16";
-import { prepareTiers, composite } from "./cookbook.js?v=20261211r16";
-import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261211r16";
-import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261211r16";
-import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawSparkle, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261211r16";
-import { IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261211r16";
-import { Audio } from "./audio.js?v=20261211r16";
-import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261211r16";
+import { unglue } from "./textfix.js?v=20261211r17";
+import { PondAI } from "./pond-ai.js?v=20261211r17";
+import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261211r17";
+import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261211r17";
+import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261211r17";
+import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261211r17";
+import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261211r17";
+import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261211r17";
+import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261211r17";
+import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261211r17";
+import { prepareTiers, composite } from "./cookbook.js?v=20261211r17";
+import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261211r17";
+import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261211r17";
+import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawSparkle, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261211r17";
+import { IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261211r17";
+import { Audio } from "./audio.js?v=20261211r17";
+import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261211r17";
 
 const $ = (s) => document.querySelector(s);
 const cv = $("#cv");
@@ -2614,13 +2614,15 @@ SCENES.result = {
     if (s.tip) extra.push(`<span class="ok">ทิปเขียงไม้ +${s.tip}</span>`);
     if (extra.length) html += `<div class="r-extra">${extra.join("")}</div>`;
     if(s.craving) {
-      $('#r-rib').textContent='นักชิมริมบึง'; $('#r-rib-en').textContent='AI Pizza Critic';
+      $('#r-rib').textContent='นักชิมริมบึง'; $('#r-rib-en').textContent='Pond taster';
       $('#r-name').textContent=G.order.craving.secret?G.order.craving.name:s.critic.dishName; $('#r-line').textContent=s.critic.review;
       if(G.order.craving.secret) $('#r-rib').textContent='✦ ออเดอร์พิเศษวันนี้';
-      html=G.wide?criticMarkup(s.critic):'';
+      void criticMarkup;
     }
-    G.heatM=heatMetrics(); G.heatA=0; html=heatMarkup(G.heatM)+'<div class="classic-break">'+html+'</div>';
-    $('#result').classList.toggle('heat-on',!!G.heatOn);
+    // r17 (Nadda): no visible AI UI — the on-device analyzer speaks through the duck customer instead
+    G.heatOn=false; G.heatM=null; G.heatA=0; html='<div class="classic-break">'+html+'</div>';
+    $('#result').classList.remove('heat-on');
+    { const line=duckComment(s); if(line){ $('#r-line').textContent=line; if(s.critic) s.critic.review=line; } }
     G.shareQuote = s.craving ? s.critic.review : lth;
     $("#r-break").innerHTML = html;
     show("#btn-retry", !G.day.daily && s.stars <= 2);
@@ -2748,7 +2750,7 @@ function renderCookbook(anim) {
   h += `<div class="cb-selected-recipe" style="top:${B+66}px"><span>พิซซ่า${rec.th}</span><div>${Object.entries(rec.need).map(([t,n])=>`<span class="cb-ingredient"><img src="${G.toppingIcons[t]}" alt="">${TOPPINGS[t].th} ×${n}</span>`).join("") || '<span class="cb-ingredient">แป้ง · ซอส · ชีส</span>'}</div></div>`;
   h += `<button id="cb-play" class="btn plank cb-play" style="top:${B+150}px">เล่นด่าน ${selected}</button>`;
   // tile bar (icon set C)
-  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261211r16` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
+  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261211r17` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
   h += Lt.compact ? `</div>` : `<div class="cb-foot" style="top:${Lt.tilesTop}px">${curN ? `ด่านที่เล่นอยู่: ด่าน ${curN} · ${LV(curN).th}` : "ผ่านครบทุกด่านแล้ว"} · หน้า ${page}/4</div></div>`;
   // r16 (Nadda): the 4-button dock uses the SAME geometry as the homepage (.t-tiles, bottom-centre)
   h += `<div class="tiles t-tiles cb-dock">${tile("t-dress", "tile-dress", "แต่งตัวเชฟ", "Dress up")}${tile("t-tools", "tile-tools", "สกิลเชฟ", "Skills")}${tile("t-ducks", "tile-ducks", "สมุดลูกค้า", "Customers")}${tile("t-rank", "tile-rank", "อันดับ", "Rankings")}</div>`;
@@ -4065,7 +4067,7 @@ function renderRankings() {
     : `${rkIco("star")}<span>ตามหลังอันดับ ${ahead.rank} (<span class="rk-nw">${esc(ahead.chef)}</span>) อยู่ <b>${fmtN(ahead.score - mine.score + (ahead.score === mine.score ? 1 : 0))}</b> คะแนน</span>`;
   $("#rk-me").innerHTML = `<div class="rk-me-top"><span class="rk-pic"><img src="${mine.av}" alt=""></span>
     <span class="rk-who"><b>${esc(mine.chef)}</b><span class="rk-shop">${esc(mine.shop)}</span><em>ลีกเชฟริมบึง${pl ? " · " + pl : ""}</em></span>
-    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261211r16" alt="">${fmtN(mine.score)}</span></span></div>
+    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261211r17" alt="">${fmtN(mine.score)}</span></span></div>
     <div class="rk-stats">${rkTab === "challenge" ? `<span>${rkIco("star")}<b>${mine.score}/100</b><small>คะแนนดีที่สุด</small></span><span>${rkIco("flag")}<b>${mine.seconds === 9999 ? "—" : mine.seconds + " วิ"}</b><small>เวลา</small></span><span>${rkIco("coin")}<b>${mine.rank===1?500:mine.rank===2?300:mine.rank===3?150:mine.rank<=10?50:0}</b><small>รางวัลเหรียญ</small></span>` : `<span>${rkIco("star")}<b>${fmtN(mine.stars)}</b><small>ดาวรวม</small></span><span>${rkIco("pizza")}<b>${fmtN(mine.pizzas)}</b><small>พิซซ่าที่อบ</small></span><span>${rkIco("coin")}<b>${fmtN(mine.coins)}</b><small>เหรียญสะสม</small></span>`}</div>
     <div class="rk-chase">${chase}</div>`;
   const row = (r) => `<div data-rank="${r.rank}" class="rk-row${r.me ? " me" : ""}${r.rank <= 3 ? " top" + r.rank : ""}"><span class="rk-n">${r.rank <= 3 ? rkMedal(r.rank) : r.rank}</span>
@@ -4161,6 +4163,20 @@ const boothMode = new URLSearchParams(location.search).get("booth") === "1";
 let dailyRun=null, boothName="";
 function dailyInfo() { const date=dailyDate(), names=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"], keys=["sun","mon","tue","wed","thu","fri","sat"], override=new URLSearchParams(location.search).get("day"), actual=new Date(date+"T12:00:00Z").getUTCDay(), day=keys.includes(override)?keys.indexOf(override):actual; return {date,day,label:names[day],format:[1,4].includes(day)?"memory":[2,5].includes(day)?"special":"triple", count:[0,3,6].includes(day)?3:1}; }
 function dailyRecipe(i=0, practice=false) { const d=dailyInfo(), seed=practice?dailyRun.practiceSeed:d.date; const S=generateSecretOrder(`${seed}-${d.day}-${i}`, {met:["na","sali","klah","mali","foo","hoi"]}); S.name=["พิซซ่าริมบึง", "พิซซ่ายิ้มอุ่น", "พิซซ่าดาวน้อย"][i%3]; S.quote=S.text=["เดินเล่นริมบึงจนท้องร้อง ขอสูตรอุ่น ๆ หน่อยนะก๊าบ", "วันนี้จะเอาพิซซ่าไปแบ่งเพื่อน ช่วยอบให้หน่อยนะก๊าบ", "แวะมาหาของอร่อยหลังสวน ขอถาดพิเศษหน่อยนะก๊าบ"][rkHash(seed+String(i))*3|0]; return S; }
+function duckComment(s) {
+  try {
+    const P=G.pizza||{}, tops=P.toppings||[], ev=PondAI.evaluatePizza(P, (G.order&&G.order.craving)||null), sp=ev.spatial||{}, pt=s.parts||{};
+    const bakeOk=(pt.bake??1)>=0.75, side=sp.side;
+    if (s.scorched||s.burnt) return "ขอบไหม้ไปนิดนะก๊าบ คราวหน้าเอาออกจากเตาเร็วขึ้นหน่อยน้า แต่หน้าน่ากินมาก!";
+    if (!tops.length) return "ถาดนี้ยังโล่งๆ อยู่เลยก๊าบ คราวหน้าขอหน้าเยอะๆ นะ!";
+    if (side) return "ท็อปปิ้งแอบมากองอยู่ทาง"+side+"หน่อยนะก๊าบ แต่"+(bakeOk?"กรอบหอมดีเลย!":"กินเพลินมาก!");
+    if (tops.length<5) return "อร่อยนะก๊าบ คราวหน้าขอเพิ่มหน้าอีกนิด กินเพลินมาก!";
+    if (!bakeOk) return "แป้งยังนุ่มไปนิดก๊าบ อบอีกหน่อยจะกรอบหอมกว่านี้!";
+    if ((pt.cheese??1)<0.7) return "หน้าสวยมากก๊าบ ขอชีสอีกนิดจะยืดฟินสุดๆ!";
+    if ((sp.score??100)>=70) return "หน้าพิซซ่าวางสวยทั่วแผ่นเลย หอมชีสสุดๆ ก๊าบ!";
+    return "อร่อยมากก๊าบ วางหน้าให้กระจายอีกนิดจะสวยเป๊ะเลย!";
+  } catch (e) { return ""; }
+}
 function renderHomeDaily() { const el=$("#t-daily"); if(!el) return; const d=dailyInfo(); const f={memory:"วันจำสูตร",special:"วันลูกค้าสั่งพิเศษ",triple:"3 ถาดติด"}[d.format]; $("#t-daily-name").textContent="✦ "+DAILY_MODE_NAME; $("#t-daily-rule").textContent=`วัน${d.label} · ${f}`; tickHomeDaily(); if(!G.hdTimer) G.hdTimer=setInterval(tickHomeDaily,1000); }
 function tickHomeDaily() { const n=new Date(), m=new Date(n); m.setHours(24,0,0,0); const s=Math.max(0,Math.floor((m-n)/1000)), p=(x)=>String(x).padStart(2,"0"); const t=$("#t-daily-time"); if(t) t.textContent=`${p(Math.floor(s/3600))}:${p(Math.floor(s/60)%60)}:${p(s%60)}`; }
 function openDaily() { const d=dailyInfo(), db=dailyStore(), month=d.date.slice(0,7), count=Object.keys(db.stamps).filter(x=>x.startsWith(month)).length, days=new Date(+month.slice(0,4),+month.slice(5),0).getDate();
@@ -4176,7 +4192,7 @@ function openBooth(){show("#namecard",false); show("#tut",false); $("#daily-cont
 function renderBoothQR() { $("#booth-qr").innerHTML=window.pondQR(); }
 
 // ── r11: ✦ แผนที่วิเคราะห์พิซซ่า AI (watercolor heatmap + 3 measured metrics) ──
-let heatOnDefault = true; G.heatOn = heatOnDefault;
+let heatOnDefault = false; G.heatOn = heatOnDefault;
 function heatMetrics() {
   const P = G.pizza, s = G.score, c = s.critic, C = G.order.craving, R0 = Math.max(0.1, P.dough || 1);
   const dots = P.toppings.map((t) => ({ u: t.x / R0, v: t.y / R0 }));

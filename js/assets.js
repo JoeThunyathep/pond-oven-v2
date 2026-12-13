@@ -1,11 +1,11 @@
 // Image preloader + derived caches (topping sprites with soft shadows, bowls, cheese stamps).
 // Art: hand-drawn style images made with AI image tools (Codex CLI image_generation), −15% orange.
-import { TOPPINGS, TOP_ORDER, CUSTOMERS, SHOP, LOOKS, LOOK_TABS, SPECIALS } from "./content.js?v=20261211r16";
-import { makeCanvas, rng } from "./util.js?v=20261211r16";
+import { TOPPINGS, TOP_ORDER, CUSTOMERS, SHOP, LOOKS, LOOK_TABS, SPECIALS } from "./content.js?v=20261211r17";
+import { makeCanvas, rng } from "./util.js?v=20261211r17";
 
 const BASE = "assets/img/";
 const LIST = {
-  "bg-shop": "bg-shop.webp", "bg-shop-wide": "bg-shop-wide.webp", "bg-shop-portrait": "bg-shop-portrait.webp?v=20261211r16", "bg-shop-front": "bg-shop-front.webp", "bg-table": "bg-table.webp", "bg-desk": "bg-desk.webp?v=20261211r16", "bg-oven": "bg-oven.webp", "table-wood": "table-wood.webp", "table-gingham": "table-gingham.webp",
+  "bg-shop": "bg-shop.webp", "bg-shop-wide": "bg-shop-wide.webp", "bg-shop-portrait": "bg-shop-portrait.webp?v=20261211r17", "bg-shop-front": "bg-shop-front.webp", "bg-table": "bg-table.webp", "bg-desk": "bg-desk.webp?v=20261211r17", "bg-oven": "bg-oven.webp", "table-wood": "table-wood.webp", "table-gingham": "table-gingham.webp",
   chef: "chef.webp", "chef-nohat": "chef-nohat.webp", peel: "peel.webp", plate: "plate.webp", dough: "dough.webp",
 };
 // customers: <id>-happy | -neutral | -meh
@@ -25,7 +25,7 @@ SHOP.forEach((it) => { if (it.img && !LIST[it.img]) LIST[it.img] = it.img + ".we
 // v6 creator: the layered human chef. Boot loads body + skin mask + the free default layers; every other layer and all tiles
 // load on demand (equipped ones are fetched right after the save is read, the rest when the creator opens).
 LIST["chef/l-body"] = "chef/l-body.webp"; LIST["chef/l-skinmask"] = "chef/l-skinmask.webp";
-const LAZY = { "creator/chef-stage": "creator/chef-stage.webp?v=20261211r16" };
+const LAZY = { "creator/chef-stage": "creator/chef-stage.webp?v=20261211r17" };
 // r7: fetch page art / distant worlds / other customer reaction poses when their screen is requested.
 for (const key of Object.keys(LIST)) {
   if ((Object.values(CUSTOMERS).some(c => c.sprite !== "na" && key.startsWith(c.sprite + "-") && !key.endsWith("-happy"))) || key.startsWith("book/") || ["bg-desk","bg-table","bg-oven"].includes(key)) {
@@ -34,8 +34,8 @@ for (const key of Object.keys(LIST)) {
 }
 const DEFAULT_LAYERS = new Set(["hair-bob", "hat-chef", "top-starter", "bot-khaki", "shoes-sneaker"]);
 LOOKS.forEach((it) => {
-  if (it.layer) { const k = "chef/l-" + it.layer, f = `chef/l-${it.layer}.webp?v=20261211r16`; if (DEFAULT_LAYERS.has(it.layer)) LIST[k] = f; else LAZY[k] = f; }
-  if (it.tile) LAZY["chef/" + it.tile] = `chef/${it.tile}.webp?v=20261211r16`;
+  if (it.layer) { const k = "chef/l-" + it.layer, f = `chef/l-${it.layer}.webp?v=20261211r17`; if (DEFAULT_LAYERS.has(it.layer)) LIST[k] = f; else LAZY[k] = f; }
+  if (it.tile) LAZY["chef/" + it.tile] = `chef/${it.tile}.webp?v=20261211r17`;
 });
 LOOK_TABS.forEach((t) => { LAZY["chef/t-ico-" + t.k] = `chef/t-${({ hair: "hair", hat: "hat", top: "top", bottom: "bot", shoes: "shoes", acc: "acc" })[t.k]}-${t.ico}.webp`; });
 SPECIALS.forEach((d) => { LAZY["album/" + d.id] = `album/${d.id}.webp`; });
