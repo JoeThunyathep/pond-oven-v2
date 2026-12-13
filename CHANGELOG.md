@@ -2,6 +2,17 @@
 Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-haus.github.io/pond-oven-v2/. Development stays on the web; the latest web version is the reference for a future native app port (P'Joe). All times are ICT (UTC+7).
 
 
+## 20261214r20 · Living characters + home everywhere + fits every window · 14 Dec 2026
+- Characters are alive (`js/rig.js`, WebGL2 warp over the painted art; plain sprites when WebGL2 or motion is off): they breathe, blink, look around, follow the pointer, turn their heads and talk. Guests wave hello when they arrive and throw both wings up when the pizza is great, on their own drawn frames (`cust-<id>-wave1/wave2/cheer.webp`). Chef Ping waves and cheers with her own bending arms in any outfit. Eye positions per frame: `js/rig-data.js` (generated).
+- Granny Sali redrawn: white curls, low reading glasses with a bead chain, bushy brows, rosy droopy cheeks.
+- The pizza has depth on the peel, in the oven and at the counter (`js/pizza3d.js`): baked side crust, sunken bed, toppings that stand up.
+- Back + home on every page; while cooking the home button sits by the gear and leaving asks first.
+- Windows between 1.15:1 and 1.6:1 no longer cram 740-1000 design px: wide layouts always get at least 1060 (`WIDE_MIN`). No overlaps or cut text from 360×640 to 2560×1080.
+- Skills page: new goods cards, breadstick scrollbar, the support link is now a tip-jar sticker by the chef. Dress-up tabs, skin colours and Save stay inside their cards. Settings use duck switches and a pizza-slice slider.
+- No four-point sparkle anywhere (text, particles, icons, eye glints).
+- Styles for this release are in `css/r20.css`.
+- Art: Codex and Grok image generation, checked and registered by hand.
+
 ## 20261211r19 · Memory + Speed Challenge for ✦ ออเดอร์พิเศษประจำวัน · 13 Dec 2026
 - Daily challenge trays only (Normal Mode untouched: recipe visible, no timer): the order screen shows the full recipe plus a cozy note "จำสูตรให้ดีนะก๊าบ! ตอนทำจะซ่อนสูตรและเริ่มจับเวลา".
 - While cooking the recipe is hidden. The top-left card shows the duck customer, ✦ ออเดอร์พิเศษ, a live count-up stopwatch (00:00) and a "แอบดูโพย (1)" button: one peek per tray reveals toppings, bake and slice count for 4 s (countdown) and costs -5.

@@ -17,5 +17,7 @@ find "$DIST" -type f \( -name '*.html' -o -name '*.js' -o -name '*.xml' -o -name
   -exec perl -pi -e "s{$OLD/privacy\\.html}{$NEW/privacy}g; s{$OLD}{$NEW}g" {} +
 perl -pi -e 's/GitHub Pages/Cloudflare/g' "$DIST/privacy.html"
 
+if grep -rIl '✦' "$DIST"; then echo "four-point sparkle is back in the files above" >&2; exit 1; fi
+if [ "$(grep -rhoE '\?v=20[0-9]+r[0-9]+' "$DIST/index.html" "$DIST/js" "$DIST/css" | sort -u | wc -l)" -ne 1 ]; then echo "mixed cache versions" >&2; exit 1; fi
 if grep -rIl 'github\.io' "$DIST"; then echo "old address still in the files above" >&2; exit 1; fi
 echo "built $DIST ($(find "$DIST" -type f | wc -l | tr -d ' ') files)"

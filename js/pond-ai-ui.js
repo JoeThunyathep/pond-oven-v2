@@ -1,4 +1,4 @@
-import { PondAI } from './pond-ai.js?v=20261211r19';
+import { PondAI } from './pond-ai.js?v=20261214r20';
 // Native viewport drawer: independent of the game's scaled 390px stage.
 export function createBrain(read, force) {
   const button=document.createElement('button');button.id='ai-brain-button';button.className='ai-quiet hide';button.textContent='AI Brain';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','ai-brain');
@@ -15,7 +15,7 @@ export function createBrain(read, force) {
     if(lastTop!==data.faceBottom) { lastTop=data.faceBottom; drawer.style.setProperty('--ai-panel-top',(lastTop||116)+'px'); button.style.setProperty('--ai-button-top',(lastTop||12)+'px'); }
     if(lastScene!==data.scene) {lastScene=data.scene;button.dataset.scene=data.scene;}
     button.classList.toggle('hide',!active);if(!active&&opened)close();
-    if(lastMode!==data.forced) {lastMode=data.forced;toggle.setAttribute('aria-pressed',String(data.forced));toggle.innerHTML=`<svg class="smi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.7 4.6 2.9 6.8 7.5 7.5-4.6.7-6.8 2.9-7.5 7.5-.7-4.6-2.9-6.8-7.5-7.5 4.6-.7 6.8-2.9 7.5-7.5Z" fill="#F2C45A" stroke="#6B3E2A" stroke-width="1.3" stroke-linejoin="round"/><path d="M19 16.5v4M17 18.5h4" stroke="#5F7A4A" stroke-width="1.4" stroke-linecap="round"/></svg> โหมดออเดอร์ตามอารมณ์ · ${data.forced?'เปิด':'ปิด'}`;}
+    if(lastMode!==data.forced) {lastMode=data.forced;toggle.setAttribute('aria-pressed',String(data.forced));toggle.innerHTML=`<img class="smi" src="assets/img/ui/ico-slice.webp" alt=""> โหมดออเดอร์ตามอารมณ์ · ${data.forced?'เปิด':'ปิด'}`;}
     toggle.classList.toggle('hide', !!data.craving);
     if(!opened||!data.pizza)return;
     const sig=JSON.stringify([data.pizza,data.craving,data.profile]);if(sig===last)return;last=sig;

@@ -1,22 +1,22 @@
-import { unglue } from "./textfix.js?v=20261211r19";
-import { PondAI } from "./pond-ai.js?v=20261211r19";
-import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261211r19";
-import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261211r19";
-import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261211r19";
-import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261211r19";
-import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261211r19";
-import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261211r19";
-import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261211r19";
-import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261211r19";
-import { prepareTiers, composite } from "./cookbook.js?v=20261211r19";
-import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261211r19";
-import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261211r19";
-import { drawRig, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261211r19";
-import { drawTiltedPizza } from "./pizza3d.js?v=20261211r19";
-import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261211r19";
-import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261211r19";
-import { Audio } from "./audio.js?v=20261211r19";
-import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261211r19";
+import { unglue } from "./textfix.js?v=20261214r20";
+import { PondAI } from "./pond-ai.js?v=20261214r20";
+import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r20";
+import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r20";
+import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r20";
+import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r20";
+import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r20";
+import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r20";
+import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r20";
+import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r20";
+import { prepareTiers, composite } from "./cookbook.js?v=20261214r20";
+import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r20";
+import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r20";
+import { drawRig, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r20";
+import { drawTiltedPizza } from "./pizza3d.js?v=20261214r20";
+import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r20";
+import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r20";
+import { Audio } from "./audio.js?v=20261214r20";
+import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r20";
 
 const $ = (s) => document.querySelector(s);
 const cv = $("#cv");
@@ -243,7 +243,7 @@ function resize() {
     // r20: three columns along the top: order card | steps + instruction (centred on the pizza) | purse, home, gear
     const half = Math.min(210, 195 - (G.wx0 + 250 + 10), G.wx1 - 214 - 10 - 195), ix0 = 195 - half, ix1 = 195 + half;
     rs.setProperty("--ordw", Math.round(Math.min(330, ix0 - 10 - G.wx0)) + "px");
-    rs.setProperty("--dcl", Math.round(Math.min(65, G.wx1 - 560)) + "px"); rs.setProperty("--ix0", ix0.toFixed(1) + "px"); rs.setProperty("--ix1", (390 - ix1).toFixed(1) + "px");
+    rs.setProperty("--dcl", Math.round(Math.min(65, G.wx1 - 664)) + "px"); rs.setProperty("--ix0", ix0.toFixed(1) + "px"); rs.setProperty("--ix1", (390 - ix1).toFixed(1) + "px");
   }
   syncWide();
   layoutTrays();
@@ -1225,7 +1225,7 @@ function drawFace(def) {
 // little request icon (inline SVG / topping sprite with a "no" slash) — same look on the card, HUD and result
 // ── r12: Secret Menu icons — thin-stroke inline SVG in the game palette (cocoa #6B3E2A · amber #C88A2E · sage #5F7A4A); no OS emoji ──
 const SMI = {
-  spark: '<svg class="smi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.7 4.6 2.9 6.8 7.5 7.5-4.6.7-6.8 2.9-7.5 7.5-.7-4.6-2.9-6.8-7.5-7.5 4.6-.7 6.8-2.9 7.5-7.5Z" fill="#F2C45A" stroke="#6B3E2A" stroke-width="1.3" stroke-linejoin="round"/><path d="M19 16.5v4M17 18.5h4" stroke="#5F7A4A" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  spark: '<img class="smi" src="assets/img/ui/ico-slice.webp" alt="">',
   flame: '<svg class="ri smi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c.9 3.7 5.6 5.5 5.6 10.4a5.6 5.6 0 0 1-11.2 0c0-2.6 1.6-4.4 2.7-5.5.1 1.7.9 2.6 1.9 2.8-.3-2.8-.2-5.5 1-7.7Z" fill="#C88A2E" fill-opacity=".3" stroke="#C88A2E" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12.6c.6 1.5 2 2.1 2 3.7a2 2 0 0 1-4 0c0-1 .6-1.6 1-2.2.4-.5.8-.9 1-1.5Z" fill="none" stroke="#6B3E2A" stroke-width="1.2" stroke-linejoin="round"/></svg>',
   pizza: '<svg class="smi smi-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 7.2a12.6 12.6 0 0 1 16.8 0L12 21.2Z" fill="#F2C45A" fill-opacity=".55" stroke="#6B3E2A" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 9.4a10.4 10.4 0 0 1 14 0" fill="none" stroke="#C88A2E" stroke-width="1.5" stroke-linecap="round"/><circle cx="9.6" cy="11.8" r="1.35" fill="none" stroke="#6B3E2A" stroke-width="1.1"/><circle cx="14.2" cy="12.6" r="1.35" fill="none" stroke="#6B3E2A" stroke-width="1.1"/><circle cx="12" cy="16" r="1.1" fill="none" stroke="#5F7A4A" stroke-width="1.1"/></svg>',
   wheel(n) { const lines = Array.from({ length: n / 2 }, (_, k) => { const a = (k / (n / 2)) * Math.PI; return '<path d="M' + (12 - Math.cos(a) * 8.6).toFixed(2) + " " + (12 - Math.sin(a) * 8.6).toFixed(2) + "L" + (12 + Math.cos(a) * 8.6).toFixed(2) + " " + (12 + Math.sin(a) * 8.6).toFixed(2) + '"/>'; }).join("");
@@ -2877,7 +2877,7 @@ function renderCookbook(anim) {
   h += `<div class="cb-selected-recipe" style="top:${B+66}px"><span>พิซซ่า${rec.th}</span><div>${Object.entries(rec.need).map(([t,n])=>`<span class="cb-ingredient"><img src="${G.toppingIcons[t]}" alt="">${TOPPINGS[t].th} ×${n}</span>`).join("") || '<span class="cb-ingredient">แป้ง · ซอส · ชีส</span>'}</div></div>`;
   h += `<button id="cb-play" class="btn plank cb-play" style="top:${B+150}px">เล่นด่าน ${selected}</button>`;
   // tile bar (icon set C)
-  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261211r19` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
+  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r20` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
   h += Lt.compact ? `</div>` : `<div class="cb-foot" style="top:${Lt.tilesTop}px">${curN ? `ด่านที่เล่นอยู่: ด่าน ${curN} · ${LV(curN).th}` : "ผ่านครบทุกด่านแล้ว"} · หน้า ${page}/4</div></div>`;
   // r16 (Nadda): the 4-button dock uses the SAME geometry as the homepage (.t-tiles, bottom-centre)
   h += `<div class="tiles t-tiles cb-dock">${tile("t-dress", "tile-dress", "แต่งตัวเชฟ", "Dress up")}${tile("t-tools", "tile-tools", "สกิลเชฟ", "Skills")}${tile("t-ducks", "tile-ducks", "สมุดลูกค้า", "Customers")}${tile("t-rank", "tile-rank", "อันดับ", "Rankings")}</div>`;
@@ -3131,11 +3131,11 @@ SCENES.dayend = {
       const card = $(".de-card").getBoundingClientRect(), btns = $(".de-btns").getBoundingClientRect(), Y = (cy) => (cy - G.oy) / G.s;
       if (G.wide) { // round 4: Chef stands beside the card on desktop windows (left of it, feet on the floor above the buttons)
         const feetW = Y(btns.top) - 6, hW = Math.min(DUCK_H * 1.5, feetW - (G.st + 84)), xr = (card.left - G.ox) / G.s;
-        G.chef = makeDuck(HUMAN, Math.round(xr - 0.2 * hW - 30), Math.round(feetW), hW / DUCK_H); G.chef.idleBob = true; return;
+        G.chef = makeDuck(HUMAN, Math.round(xr - 0.2 * hW - 40), Math.round(feetW), hW / DUCK_H); G.chef.idleBob = true; G.chef.actor.hand = 0; if (stars >= 1) { const ch = G.chef; setTimeout(() => { play(ch.actor, "cheer"); ch.hop = 0.45; }, 700); setTimeout(() => greet(ch), 4200); } return;
       }
       const top = Y(card.bottom) + 6, feet = Y(btns.top) - 4, h = Math.min(DUCK_H * 1.15, feet - top);
       if (h < DUCK_H * 0.55) return;
-      G.chef = makeDuck(HUMAN, 390 - 0.2 * h - 12, feet, h / DUCK_H); G.chef.idleBob = true; }, 60);
+      G.chef = makeDuck(HUMAN, 390 - 0.2 * h - 12, feet, h / DUCK_H); G.chef.idleBob = true; if (stars >= 1) { const ch = G.chef; setTimeout(() => { play(ch.actor, "wave"); ch.hop = 0.45; }, 700); } }, 60);
   },
   update(dt) { if (G.chef) updateDuck(G.chef, dt); if (Math.random() < dt * 1.5) fx("sparkle", Math.random() * 390, G.st + 40 + Math.random() * 200, { sp: 10 }); },
   draw(c) { shopDynamic(c); veil(c, 0.3); if (G.chef) drawDuckS(c, G.chef); },
@@ -3321,7 +3321,7 @@ function crLayout() {
   const e = extents(), k = Math.max(390 / 1024, (e.x1 - e.x0) / 1024, (panelTop + 24 - e.y0) / 1536); // polish-1202: the stage covers the full width (tablets: no flat band at the side)
   const x = clamp(195 - 500 * k, e.x1 - 1024 * k, e.x0), y = e.y0;
   // the chef: as painted on the rug when there is room; on short screens smaller, feet just above the skin row
-  const P = CHEF_ON_PLATE, full = 1000 * P.k * k, feet0 = y + (P.y + 1000 * P.k) * k, top0 = st + 104;
+  const P = CHEF_ON_PLATE, full = 1000 * P.k * k, feet0 = y + (P.y + 1000 * P.k) * k, top0 = st + 112;
   const feet = Math.min(feet0, skinTop - 4), h = Math.min(full, feet - top0);
   return { panelTop, skinTop, panelH, stage: { x, y, k }, chef: { x: x + (P.x + CHEF_SPR.w * P.k / 2) * k, feet, h, painted: h >= full - 0.5 && feet === feet0 } };
 }
@@ -3719,7 +3719,8 @@ function positionChefSpeech() {
   const im = duckImg(ch), hh = duckH(ch), cw = (im.width / im.height) * hh, headTop = ch.y - hh * 0.98;
   const right = Math.round(ch.x - cw * 0.27), wB = Math.max(150, Math.min(228, right - 10));
   el.style.width = wB + "px"; el.style.left = Math.max(8, right - wB) + "px"; el.classList.add("side");
-  el.style.top = Math.round(Math.max(lgB, headTop + hh * 0.06)) + "px";
+  let top = Math.max(lgB, headTop + hh * 0.06); const sb = $("#btn-start"); if (sb && sb.offsetHeight) top = Math.min(top, sb.offsetTop - el.offsetHeight - 8); // r20: never over the Start sign (very wide windows)
+  el.style.top = Math.round(top) + "px";
 }
 
 // ── v5b: star-unlocked corners / festivals ──
@@ -4204,7 +4205,7 @@ function renderRankings() {
     : `${rkIco("star")}<span>ตามหลังอันดับ ${ahead.rank} (<span class="rk-nw">${esc(ahead.chef)}</span>) อยู่ <b>${fmtN(ahead.score - mine.score + (ahead.score === mine.score ? 1 : 0))}</b> คะแนน</span>`;
   $("#rk-me").innerHTML = `<div class="rk-me-top"><span class="rk-pic"><img src="${mine.av}" alt=""></span>
     <span class="rk-who"><b>${esc(mine.chef)}</b><span class="rk-shop">${esc(mine.shop)}</span><em>ลีกเชฟริมบึง${pl ? " · " + pl : ""}</em></span>
-    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261211r19" alt="">${fmtN(mine.score)}</span></span></div>
+    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r20" alt="">${fmtN(mine.score)}</span></span></div>
     <div class="rk-stats">${rkTab === "challenge" ? `<span>${rkIco("star")}<b>${mine.score}/100</b><small>คะแนนดีที่สุด</small></span><span>${rkIco("flag")}<b>${mine.seconds === 9999 ? "—" : mine.seconds + " วิ"}</b><small>เวลา</small></span><span>${rkIco("coin")}<b>${mine.rank===1?500:mine.rank===2?300:mine.rank===3?150:mine.rank<=10?50:0}</b><small>รางวัลเหรียญ</small></span>` : `<span>${rkIco("star")}<b>${fmtN(mine.stars)}</b><small>ดาวรวม</small></span><span>${rkIco("pizza")}<b>${fmtN(mine.pizzas)}</b><small>พิซซ่าที่อบ</small></span><span>${rkIco("coin")}<b>${fmtN(mine.coins)}</b><small>เหรียญสะสม</small></span>`}</div>
     <div class="rk-chase">${chase}</div>`;
   const row = (r) => `<div data-rank="${r.rank}" class="rk-row${r.me ? " me" : ""}${r.rank <= 3 ? " top" + r.rank : ""}"><span class="rk-n">${r.rank <= 3 ? rkMedal(r.rank) : r.rank}</span>

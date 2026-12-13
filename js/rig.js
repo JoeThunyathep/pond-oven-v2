@@ -1,8 +1,8 @@
 // r20: living characters. Every painted sprite is drawn through a small WebGL2 warp: it breathes, leans, turns its head, looks around, blinks and
 // moves its wings, while the painting itself stays the painting. Big gestures (hello, cheer) swap to their own drawn frames (cust-<id>-wave1/wave2/cheer).
 // Eye positions per frame come from rig-data.js (measured on the art). No WebGL2, or reduced motion: the caller draws the plain sprite.
-import { clamp, makeCanvas, TAU } from "./util.js?v=20261211r19";
-import { RIG } from "./rig-data.js?v=20261211r19";
+import { clamp, makeCanvas, TAU } from "./util.js?v=20261214r20";
+import { RIG } from "./rig-data.js?v=20261214r20";
 
 const VS = `#version 300 es
 in vec2 a; out vec2 v; void main(){ v = a; gl_Position = vec4(a * 2. - 1., 0., 1.); }`;
@@ -70,10 +70,10 @@ export function drawRig(c, img, R, m, k) {
   if (!init() || !R) return false;
   const w = img.width, h = img.height, mg = Math.round(Math.max(w, h) * 0.07), W = w + mg * 2, H = h + mg * 2;
   const tr = c.getTransform(), px = Math.hypot(tr.a, tr.b) * k, ow = Math.max(8, Math.min(1400, Math.ceil(W * px))), oh = Math.max(8, Math.min(1600, Math.ceil(H * px)));
-  if (cv.width < ow || cv.height < oh) { cv.width = Math.max(cv.width, ow); cv.height = Math.max(cv.height, oh); }
+  if (cv.width < ow + 4 || cv.height < oh + 4) { cv.width = Math.max(cv.width, ow + 4); cv.height = Math.max(cv.height, oh + 4); } // 4 px of empty border: smoothing never picks up an older, larger drawing
   texture(img, !!img._rigLive);
   // v runs 0..1 bottom→top on screen, the art runs top→bottom: draw upside down, then read the region back flipped by drawImage's source rect
-  gl.viewport(0, 0, ow, oh); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, ow, oh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.viewport(0, 0, ow, oh); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, ow + 4, oh + 4); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   const u2 = (n, a, b) => gl.uniform2f(L[n], a, b), u1 = (n, a) => gl.uniform1f(L[n], a), u4 = (n, a) => gl.uniform4f(L[n], a[0], a[1], a[2], a[3]), u3 = (n, a) => gl.uniform3f(L[n], a[0], a[1], a[2]);
   u2("S", w, h); u2("C", W, H); u2("M", mg, mg); u1("U", R.u || h); u2("FT", R.ax ?? w / 2, R.fy ?? h);
   u1("BR", m.breath || 0); u1("LE", m.lean || 0); u1("HA", m.head || 0); u1("HY", m.headY || 0); u2("NK", R.nk[0], R.nk[1]); u1("NB", R.nk[2]);
