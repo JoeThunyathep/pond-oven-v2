@@ -2,6 +2,11 @@
 Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-haus.github.io/pond-oven-v2/. Development stays on the web; the latest web version is the reference for a future native app port (P'Joe). All times are ICT (UTC+7).
 
 
+## 20261211r13 · 2.5D storybook diorama · 13 Dec 2026
+- Depth: title, order and result are now three paper layers. The painted backdrop (very slightly overscaled so no edge ever shows) drifts up to ±5 px against the pointer, a touch drag or optional device tilt, while the ducks and the plate drift ±7 px the other way. Spring-damped; reduced motion = flat and still.
+- Cookbook: the page arrows turn the page like a real watercolor storybook (~320 ms 3D page lift from the spine, warm moving fold shadow, level circles ink in after the turn). No layout shift; buttons stay instant.
+- Result: move the mouse or drag a finger over the plated pizza and it tilts in real 3D (rotateX / rotateY, max ±10°) with a warm glaze highlight sliding across the cheese and the contact shadow shifting underneath; it springs back when you let go. The AI ตรวจหน้า overlay and the steam tilt with the pizza.
+
 ## 20261211r12 · Visual polish for the stage · 13 Dec 2026
 - Living watercolor: slow cream steam curls off a fresh pizza (after the oven and on the result), soft diagonal pond-window sunbeams + golden dust motes on title / order / result, a gentle oven-light pulse behind the result, and the ducks breathe a little more (feet stay planted). Canvas only, no blur filters; reduced-motion = still.
 - Secret Menu: no OS emoji anywhere (✨ 🍕 🔥 and the slice wheel are now thin-stroke cocoa / amber / sage SVG icons).

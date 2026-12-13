@@ -1,5 +1,5 @@
 /* KabKab Rounded (= Mali by Cadson Demak, renamed; SIL OFL 1.1, see assets/fonts/OFL-KabKabRounded.txt) */
-@font-face { font-family: "KabKab Rounded"; src: url("../assets/fonts/KabKabRounded-Regular.woff2?v=20261211r12") format("woff2"); font-weight: 100 599; font-display: swap; }
+@font-face { font-family: "KabKab Rounded"; src: url("../assets/fonts/KabKabRounded-Regular.woff2?v=20261211r13") format("woff2"); font-weight: 100 599; font-display: swap; }
 /* polish-1202: thin app-wide — text sets weight 400; number pills and prices also use the regular cut */
 b, strong, h1, h2, h3, h4, h5, h6, th, optgroup { font-weight: 400; } /* Keep the regular cut for semantic emphasis */
 
@@ -1843,3 +1843,18 @@ body.wide #result #r-break .ai-heat-row { gap: 3px; }
   body:not(.wide) #r-break .ai-heat .hm i { width: 6px; height: 6px; }
 }
 @media (max-height: 720px) { body:not(.wide) #result #r-stars .rs, body:not(.wide) #result.ai-result #r-stars .rs { width: 40px; height: 40px; } }
+
+/* ── r13: 2.5D storybook diorama ── */
+#res-plate { position: fixed; left: 0; top: 0; display: none; pointer-events: none; will-change: transform; backface-visibility: hidden; }
+#title-duck, #bubble, #result-duck, #result-duck-sh { translate: var(--fgx, 0px) var(--fgy, 0px); }
+#cookbook > .cb-leaf { pointer-events: none; transform-origin: 0 50%; backface-visibility: hidden; will-change: transform, opacity; box-shadow: 0 10px 28px rgba(60,30,12,.45); }
+#cookbook > .cb-leaf.back { transform-origin: 100% 50%; }
+.cb-leaf .cb-fold { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; background: linear-gradient(90deg, rgba(92,52,24,0) 0%, rgba(92,52,24,0) 34%, rgba(255,236,200,.24) 48%, rgba(92,52,24,.32) 66%, rgba(92,52,24,0) 100%); background-size: 260% 100%; }
+.cb-leaf.back .cb-fold { background-image: linear-gradient(270deg, rgba(92,52,24,0) 0%, rgba(92,52,24,0) 34%, rgba(255,236,200,.24) 48%, rgba(92,52,24,.32) 66%, rgba(92,52,24,0) 100%); }
+#cookbook > .cb-under { pointer-events: none; border-radius: 6px; background: linear-gradient(90deg, rgba(80,44,20,.4), rgba(80,44,20,0) 46%); }
+#cookbook > .cb-under.back { background: linear-gradient(270deg, rgba(80,44,20,.4), rgba(80,44,20,0) 46%); }
+#cookbook.cb-turning .node, #cookbook.cb-turning .here { animation: cbInkIn .16s ease-out .17s both; }
+@keyframes cbInkIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #cookbook > .cb-leaf, #cookbook > .cb-under { display: none; } }
+
+#cookbook.cb-turning > .cb-rb, #cookbook.cb-turning > .cb-coin, #cookbook.cb-turning > .cb-secret, #cookbook.cb-turning > .cb-head { z-index: 3; }

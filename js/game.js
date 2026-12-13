@@ -1,20 +1,20 @@
-import { unglue } from "./textfix.js?v=20261211r12";
-import { PondAI } from "./pond-ai.js?v=20261211r12";
-import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261211r12";
-import { generateSecretOrder, SECRET_CHIPS } from "./secret-menu.js?v=20261211r12";
-import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261211r12";
-import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261211r12";
-import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261211r12";
-import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261211r12";
-import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261211r12";
-import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261211r12";
-import { prepareTiers, composite } from "./cookbook.js?v=20261211r12";
-import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261211r12";
-import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261211r12";
-import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawSparkle, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261211r12";
-import { IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261211r12";
-import { Audio } from "./audio.js?v=20261211r12";
-import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261211r12";
+import { unglue } from "./textfix.js?v=20261211r13";
+import { PondAI } from "./pond-ai.js?v=20261211r13";
+import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261211r13";
+import { generateSecretOrder, SECRET_CHIPS } from "./secret-menu.js?v=20261211r13";
+import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261211r13";
+import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261211r13";
+import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261211r13";
+import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261211r13";
+import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261211r13";
+import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261211r13";
+import { prepareTiers, composite } from "./cookbook.js?v=20261211r13";
+import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261211r13";
+import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261211r13";
+import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawSparkle, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261211r13";
+import { IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261211r13";
+import { Audio } from "./audio.js?v=20261211r13";
+import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261211r13";
 
 const $ = (s) => document.querySelector(s);
 const cv = $("#cv");
@@ -2616,10 +2616,11 @@ SCENES.result = {
   draw(c) {
     const L = G.L, X = L.resX ?? 195;
     const e = extents();
-    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(G.blur, 0, 0, cv.width, cv.height); c.restore();
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); bgXf(c); c.imageSmoothingEnabled = true; c.drawImage(G.blur, 0, 0, cv.width, cv.height); c.restore();
     c.fillStyle = "rgba(250,228,200,.28)"; c.fillRect(e.x0, e.y0, e.x1 - e.x0, e.y1 - e.y0);
     drawAtmos(c, "result");
     const pop = easeOutBack(G.resPop);
+    c.save(); c.translate(fgX(), fgY()); // r13: plate + glow live on the foreground layer
     const glow = c.createRadialGradient(X, L.resY, 10, X, L.resY, L.resR * 2.2);
     glow.addColorStop(0, "rgba(250,238,198,.7)"); glow.addColorStop(1, "rgba(250,238,198,0)");
     c.fillStyle = glow; circ(c, X, L.resY, L.resR * 2.2); c.fill();
@@ -2627,13 +2628,11 @@ SCENES.result = {
     const pk = 0.9, pd = Math.max(1, G.pizza.dough), pr = L.resR * pk * pd * 1.25;
     if (G.score.tier === "happy") drawRays(c, X, L.resY, pr * 1.04, pr * 1.04 + 56 * pop, G.t, 16, "rgba(244,209,118,.55)");
     c.save(); c.translate(X, L.resY); c.scale(pop, pop); c.translate(-X, -L.resY);
-    groundShadow(c, X, L.resY + pr * 0.93, pr * 0.96, pr * 0.15); // r12: the plate sits on the counter, never floats
-    drawPlate(c, X, L.resY + 4, pr, 1, true, plateKey());
-    pizzaRender(); // re-paint after a resize (the pizza canvas is re-allocated on resize)
-    drawSliced(c, X, L.resY, (L.resR * pk) / L.R, 1);
-    if (G.heatM) { G.heatA = clamp((G.heatA || 0) + (G.heatOn ? 1 : -1) * 0.06, 0, 1); if (G.heatA > 0.01) drawHeat(c, X, L.resY, L.resR * pk, G.heatA); }
-    drawWisps(c, X, L.resY, pr * 0.86, 1 - 0.55 * (G.heatA || 0)); // r12: fresh-baked steam
-    c.restore();
+    // r12: the plate sits on the counter, never floats; r13: the contact shadow slides opposite the 3D tilt
+    groundShadow(c, X - (DEP.ry / TILT_MAX) * pr * 0.07, L.resY + pr * 0.93 + (DEP.rx / TILT_MAX) * pr * 0.04, pr * (0.96 + Math.abs(DEP.ry) / TILT_MAX * 0.03), pr * 0.15);
+    if (!plateCv) drawResPlateGroup(c, X, L.resY, pr, pk);
+    c.restore(); c.restore();
+    if (plateCv) drawResPlate(X, L.resY, pr, pk, pop);
   },
 };
 
@@ -2720,7 +2719,7 @@ function renderCookbook(anim) {
   h += `<div class="cb-selected-recipe" style="top:${B+66}px"><span>พิซซ่า${rec.th}</span><div>${Object.entries(rec.need).map(([t,n])=>`<span class="cb-ingredient"><img src="${G.toppingIcons[t]}" alt="">${TOPPINGS[t].th} ×${n}</span>`).join("") || '<span class="cb-ingredient">แป้ง · ซอส · ชีส</span>'}</div></div>`;
   h += `<button id="cb-play" class="btn plank cb-play" style="top:${B+150}px">เล่นด่าน ${selected}</button>`;
   // tile bar (icon set C)
-  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261211r12` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
+  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261211r13` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
   h += `<div class="tiles" style="top:${Lt.tilesTop}px">${tile("t-dress", "tile-dress", "แต่งตัวเชฟ", "")}${tile("t-tools", "tile-tools", "สกิลเชฟ", "Skills & tools")}${tile("t-ducks", "tile-ducks", "สมุดลูกค้า", "Customers")}${tile("t-rank", "tile-rank", "อันดับ", "Rankings")}</div>`;
   h += `<div class="cb-foot" style="top:${Lt.tilesTop + 92}px">${curN ? `ด่านที่เล่นอยู่: ด่าน ${curN} · ${LV(curN).th}` : "ผ่านครบทุกด่านแล้ว"} · หน้า ${page}/4</div></div>`;
   el.innerHTML = h;
@@ -2765,8 +2764,8 @@ function renderCookbook(anim) {
   W("#t-dress", () => { G.creatorBack = "cookbook"; goto("creator"); }); W("#t-rank", () => openRankings());
   W("#t-tools", () => { G.shopBack = "cookbook"; goto("shop"); }); W("#t-ducks", () => { G.albumBack = "cookbook"; goto("album"); });
   W("#cb-head", () => openShelf());
-  W("#cb-prev", () => { if (G.cbPage > 1) { G.cbPage--; audio.whoosh(); renderCookbook(); } });
-  W("#cb-next", () => { if (G.cbPage < 4) { G.cbPage++; audio.whoosh(); renderCookbook(); } });
+  W("#cb-prev", () => { if (G.cbPage > 1) cbTurn(-1); });
+  W("#cb-next", () => { if (G.cbPage < 4) cbTurn(1); }); // r13: 3D storybook page-turn
 }
 // fix1201: put the "you are here" marker beside the current node on the side with the most room: try right / left at a
 // few heights and keep the first spot that stays inside the page and touches no other node, star, lock, name, tab or head.
@@ -3442,7 +3441,7 @@ function drawDecor(c, r, layer) {
 }
 
 // shared shop drawing: living light over the painted shop (oven fire, lamps, fairy bulbs) + decor + customer
-function shopDynamic(c) {
+function shopDynamic(c, noCust = false) {
   const L = G.L, pt = portTitle(), room = pt || G.wide && ["title", "shop"].includes(G.scene), B = pt ? L.bgPort : room ? L.bgRoom : shopR();
   const O = pt ? { x:B.toX(769), y:B.toY(684), r:66 * B.k } : room ? { x:B.x+B.w*.815, y:B.y+B.h*.515, r:B.w*.045 } : titleFrame() ? L.ovenT : L.oven;
   if (room) {
@@ -3460,7 +3459,7 @@ function shopDynamic(c) {
   drawFestival(c);
   drawDecor(c, B, "back");
   if (G.scene !== "title") drawDecor(c, B, "front");
-  if (G.cust && G.scene !== "title") drawDuckS(c, G.cust);
+  if (G.cust && G.scene !== "title" && !noCust) drawDuckS(c, G.cust);
 }
 
 // ── v5b: first-play tutorial (each step once; finger hint + Thai line + small English; skippable; replayable) ──
@@ -3686,6 +3685,7 @@ function frame(now) {
   G.fpsN = (G.fpsN || 0) + 1; G.fpsT = (G.fpsT || 0) + (now - (G.fpsLast || now)) / 1000; G.fpsLast = now;
   if (G.fpsT >= 1) { G.fps = G.fpsN / G.fpsT; G.fpsN = 0; G.fpsT = 0; fxQuality(G.fps); }
   updateAmbient(dt);
+  depthUpdate(dt);
   updateParts(dt); fxUpdate(dt);
   updateTrans(dt);
   G.shake = Math.max(0, G.shake - dt * 30);
@@ -3693,6 +3693,116 @@ function frame(now) {
   render();
   requestAnimationFrame(frame);
 }
+// ── r13: 2.5D storybook diorama ───────────────────────────
+// Three paper layers on title / order / result: the painted backdrop (overscaled 1.035 around a point low in the room so
+// the floor under the ducks barely moves, shifted up to ±5 px), the light/atmos layer (still) and the foreground ducks +
+// plate (±7 px with the pointer). Spring-damped, driven by the mouse, a touch drag or (if the browser offers it) device
+// tilt; reduced motion = flat and still. On the result the plated pizza is painted into its own canvas (#res-plate) that
+// tilts in real CSS 3D (perspective · rotateX · rotateY, clamped ±10°) under the pointer / finger and springs back.
+const DEPTH_SCENES = ["title", "order", "result"], BG_OVER = 1.035, BG_SHIFT = [5, 3.5], FG_SHIFT = [7, 5], TILT_MAX = 10;
+const DEP = { tx: 0, ty: 0, x: 0, y: 0, vx: 0, vy: 0, trx: 0, try: 0, rx: 0, ry: 0, vrx: 0, vry: 0, touchAt: -9, ori0: null, hover: false, css: "" };
+const plateCv = document.getElementById("res-plate");
+function depthOn() { return DEPTH_SCENES.includes(G.scene) && !reduced(); }
+function fgX() { return depthOn() ? (DEP.x * FG_SHIFT[0]) / G.s : 0; }
+function fgY() { return depthOn() ? (DEP.y * FG_SHIFT[1]) / G.s : 0; }
+function bgXf(c) { // device-space transform for the painted backdrop (call right after setTransform(identity))
+  if (!depthOn()) return;
+  const ox = cv.width / 2, oy = cv.height * 0.62, d = G.dpr;
+  c.translate(ox - DEP.x * BG_SHIFT[0] * d, oy - DEP.y * BG_SHIFT[1] * d); c.scale(BG_OVER, BG_OVER); c.translate(-ox, -oy);
+}
+function depthAim(cx, cy) {
+  DEP.tx = clamp((cx / G.vw - 0.5) * 2, -1, 1); DEP.ty = clamp((cy / G.vh - 0.5) * 2, -1, 1);
+  const P = G.scene === "result" && G.resPlate;
+  if (P && P.r > 10) { const dx = (cx - P.sx) / P.r, dy = (cy - P.sy) / P.r, inside = dx * dx + dy * dy < 1.35 * 1.35;
+    DEP.hover = inside; DEP.try = inside ? clamp(dx, -1, 1) * TILT_MAX : 0; DEP.trx = inside ? -clamp(dy, -1, 1) * TILT_MAX : 0; }
+}
+function depthRelease() { DEP.tx = DEP.ty = DEP.trx = DEP.try = 0; DEP.hover = false; }
+addEventListener("pointermove", (e) => { if (!depthOn()) return; if (e.pointerType === "touch") { if (!e.buttons && !e.pressure) return; DEP.touchAt = G.t; } depthAim(e.clientX, e.clientY); }, { passive: true, capture: true });
+addEventListener("pointerdown", (e) => { if (depthOn() && e.pointerType === "touch") { DEP.touchAt = G.t; depthAim(e.clientX, e.clientY); } }, { passive: true, capture: true });
+for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, (e) => { if (e.pointerType === "touch") depthRelease(); }, { passive: true, capture: true });
+addEventListener("pointerout", (e) => { if (!e.relatedTarget && e.pointerType !== "touch") depthRelease(); }, { passive: true });
+addEventListener("blur", depthRelease);
+addEventListener("deviceorientation", (e) => { // optional gentle tilt (Android etc.; iOS without a permission prompt simply never fires)
+  if (!depthOn() || e.gamma == null || e.beta == null || G.t - DEP.touchAt < 2.5) return;
+  if (!DEP.ori0) DEP.ori0 = [e.gamma, e.beta];
+  DEP.ori0[0] += (e.gamma - DEP.ori0[0]) * 0.004; DEP.ori0[1] += (e.beta - DEP.ori0[1]) * 0.004; // slow re-centre
+  DEP.tx = clamp((e.gamma - DEP.ori0[0]) / 16, -1, 1); DEP.ty = clamp((e.beta - DEP.ori0[1]) / 16, -1, 1);
+}, { passive: true });
+function depthUpdate(dt) {
+  if (!depthOn()) { DEP.x = DEP.y = DEP.vx = DEP.vy = DEP.rx = DEP.ry = DEP.vrx = DEP.vry = 0; DEP.tx = DEP.ty = DEP.trx = DEP.try = 0; }
+  else {
+    if (G.scene !== "result") DEP.trx = DEP.try = 0;
+    const K = 60, D = 2 * Math.sqrt(K) * 0.9, KT = 95, DT = 2 * Math.sqrt(KT) * 0.72, n = dt > 0.02 ? 2 : 1, h = dt / n;
+    for (let i = 0; i < n; i++) {
+      DEP.vx += ((DEP.tx - DEP.x) * K - DEP.vx * D) * h; DEP.x += DEP.vx * h;
+      DEP.vy += ((DEP.ty - DEP.y) * K - DEP.vy * D) * h; DEP.y += DEP.vy * h;
+      DEP.vrx += ((DEP.trx - DEP.rx) * KT - DEP.vrx * DT) * h; DEP.rx = clamp(DEP.rx + DEP.vrx * h, -TILT_MAX, TILT_MAX);
+      DEP.vry += ((DEP.try - DEP.ry) * KT - DEP.vry * DT) * h; DEP.ry = clamp(DEP.ry + DEP.vry * h, -TILT_MAX, TILT_MAX);
+    }
+    for (const [p, v] of [["x", "vx"], ["y", "vy"], ["rx", "vrx"], ["ry", "vry"]]) if (Math.abs(DEP[p] - DEP["t" + p]) < 0.0005 && Math.abs(DEP[v]) < 0.002) { DEP[p] = DEP["t" + p]; DEP[v] = 0; }
+  }
+  const css = [(DEP.x).toFixed(3), (DEP.y).toFixed(3), fgX().toFixed(2), fgY().toFixed(2), DEP.rx.toFixed(2), DEP.ry.toFixed(2)].join(",");
+  if (css !== DEP.css) { DEP.css = css; const v = css.split(","), st = document.documentElement.style;
+    st.setProperty("--par-x", v[0]); st.setProperty("--par-y", v[1]); st.setProperty("--fgx", v[2] + "px"); st.setProperty("--fgy", v[3] + "px");
+    st.setProperty("--tilt-x", v[4] + "deg"); st.setProperty("--tilt-y", v[5] + "deg"); }
+}
+function drawResPlateGroup(c, X, Y, pr, pk) { // plate + pizza + AI check + glaze + steam (stage coordinates)
+  const L = G.L;
+  drawPlate(c, X, Y + 4, pr, 1, true, plateKey());
+  pizzaRender(); // re-paint after a resize (the pizza canvas is re-allocated on resize)
+  drawSliced(c, X, Y, (L.resR * pk) / L.R, 1);
+  const tm = Math.min(1, Math.hypot(DEP.rx, DEP.ry) / TILT_MAX);
+  if (tm > 0.02) { // r13: warm glaze highlight that slides across the cheese as the plate tilts toward the window light
+    const pz = L.resR * pk * Math.max(1, G.pizza.dough || 1), hx = X + (DEP.ry / TILT_MAX) * pz * 0.42 - pz * 0.18, hy = Y - (DEP.rx / TILT_MAX) * pz * 0.42 - pz * 0.22;
+    c.save(); c.beginPath(); c.arc(X, Y, pz * 1.02, 0, TAU); c.clip(); c.globalCompositeOperation = "lighter";
+    const gl = c.createRadialGradient(hx, hy, 0, hx, hy, pz * 0.95); gl.addColorStop(0, "rgba(255,232,180," + (0.16 * tm).toFixed(3) + ")"); gl.addColorStop(0.5, "rgba(255,214,150," + (0.06 * tm).toFixed(3) + ")"); gl.addColorStop(1, "rgba(255,214,150,0)");
+    c.fillStyle = gl; c.fillRect(X - pz * 1.1, Y - pz * 1.1, pz * 2.2, pz * 2.2); c.restore();
+  }
+  if (G.heatM) { G.heatA = clamp((G.heatA || 0) + (G.heatOn ? 1 : -1) * 0.06, 0, 1); if (G.heatA > 0.01) drawHeat(c, X, Y, L.resR * pk, G.heatA); }
+  drawWisps(c, X, Y, pr * 0.86, 1 - 0.55 * (G.heatA || 0)); // r12: fresh-baked steam
+}
+function drawResPlate(X, Y, pr, pk, pop) { // the plated pizza on its own 3D-tilting canvas, between #cv and the result UI
+  const el = plateCv, s = G.s, d = Math.min(G.dpr, 2.5), w = Math.ceil(pr * s * 2.7), h = Math.ceil(pr * s * 3.35), cx = w / 2, cy = h - w / 2;
+  if (el.style.display === "none" || !el.style.display) el.style.display = "block";
+  if (el._w !== w || el._h !== h || el._d !== d) { el._w = w; el._h = h; el._d = d; el.width = Math.round(w * d); el.height = Math.round(h * d);
+    el.style.width = w + "px"; el.style.height = h + "px"; el.style.transformOrigin = cx + "px " + cy + "px"; }
+  const sx = G.ox + (X + fgX()) * s, sy = G.oy + (Y + fgY()) * s;
+  G.resPlate = { sx, sy, r: pr * s * pop };
+  const tf = "translate(" + (sx - cx).toFixed(2) + "px," + (sy - cy).toFixed(2) + "px) perspective(800px) rotateX(" + DEP.rx.toFixed(2) + "deg) rotateY(" + DEP.ry.toFixed(2) + "deg)";
+  if (el._tf !== tf) { el._tf = tf; el.style.transform = tf; }
+  let op = 1; const tr = G.trans; if (tr) { const k = tr.t / tr.dur; op = clamp((k < 0.5 ? 1 - easeInOutCubic(k * 2) : easeInOutCubic((k - 0.5) * 2)) * 1.6); }
+  const ops = op.toFixed(2); if (el._op !== ops) { el._op = ops; el.style.opacity = ops; }
+  const g = el.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, el.width, el.height);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.setTransform(d * s, 0, 0, d * s, (cx - X * s) * d, (cy - Y * s) * d);
+  g.translate(X, Y); g.scale(pop, pop); g.translate(-X, -Y);
+  drawResPlateGroup(g, X, Y, pr, pk);
+}
+let cbTurnA = null;
+function cbTurn(dir) { // r13: ~320 ms 3D storybook page-turn — the old page lifts off the spine and turns away over the new one
+  if (cbTurnA) cbTurnA.finish();
+  const el = $("#cookbook"), oldPage = el.querySelector(".cb-page"), oldCv = oldPage && oldPage.querySelector("canvas");
+  let leaf = null;
+  if (oldPage && oldCv && oldCv.width && !reduced() && el.animate) {
+    leaf = document.createElement("div"); leaf.className = "cb-page cb-leaf " + (dir > 0 ? "fwd" : "back"); leaf.setAttribute("aria-hidden", "true"); leaf.style.cssText = oldPage.style.cssText;
+    const c = document.createElement("canvas"); c.width = oldCv.width; c.height = oldCv.height; c.getContext("2d").drawImage(oldCv, 0, 0); leaf.appendChild(c);
+    const f = document.createElement("i"); f.className = "cb-fold"; leaf.appendChild(f);
+  }
+  G.cbPage += dir; audio.whoosh(); renderCookbook();
+  if (!leaf) return;
+  const page = el.querySelector(".cb-page"), under = document.createElement("i"); under.className = "cb-under " + (dir > 0 ? "fwd" : "back"); under.style.cssText = page.style.cssText;
+  page.after(under, leaf); el.classList.add("cb-turning");
+  const T = 320, E = "cubic-bezier(.42,.08,.32,1)", sg = dir > 0 ? -1 : 1, kids = [leaf, under, leaf.querySelector(".cb-fold")];
+  const anims = [
+    leaf.animate([{ transform: "perspective(1200px) rotateY(0deg)", opacity: 1 }, { transform: "perspective(1200px) rotateY(" + sg * 58 + "deg)", opacity: 1, offset: 0.62 }, { transform: "perspective(1200px) rotateY(" + sg * 92 + "deg)", opacity: 0 }], { duration: T, easing: E }),
+    under.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: T, easing: "ease-out" }),
+    kids[2].animate([{ backgroundPosition: dir > 0 ? "100% 0" : "0% 0", opacity: 0.25 }, { backgroundPosition: dir > 0 ? "0% 0" : "100% 0", opacity: 1 }], { duration: T, easing: E }),
+  ];
+  const done = () => { if (cbTurnA !== A) return; cbTurnA = null; leaf.remove(); under.remove(); el.classList.remove("cb-turning"); };
+  const A = { finish() { anims.forEach((a) => { try { a.finish(); } catch (e) { /* ignore */ } }); done(); } };
+  cbTurnA = A; anims[0].finished.then(done, done);
+}
+
 function render() {
   const sc = G.scene;
   const shx = G.shake ? (Math.random() - 0.5) * G.shake : 0, shy = G.shake ? (Math.random() - 0.5) * G.shake : 0;
@@ -3701,19 +3811,24 @@ function render() {
   if (sc === "cookbook" && !G.trans && !parts.length && !fxCount() && G.cbDrawn) return; // static page behind the DOM book
   G.cbDrawn = sc === "cookbook";
   const bgName = { title: "shop", order: "shop", serve: "shop", result: "shop", cookbook: "book", dayend: "shop", shop: "dio", oven: "oven", creator: "creator", album: "shop" }[sc] || "table";
-  if (sc !== "result") ctx.drawImage(bg(bgName), shx * G.dpr * G.s, shy * G.dpr * G.s, cv.width, cv.height);
-  const k = G.s * G.dpr;
-  ctx.setTransform(k, 0, 0, k, (G.ox + shx * G.s) * G.dpr, (G.oy + shy * G.s) * G.dpr);
+  const dOn = depthOn();
+  if (sc !== "result") { if (dOn) { ctx.save(); bgXf(ctx); } ctx.drawImage(bg(bgName), shx * G.dpr * G.s, shy * G.dpr * G.s, cv.width, cv.height); if (dOn) ctx.restore(); }
+  const k = G.s * G.dpr, base = () => ctx.setTransform(k, 0, 0, k, (G.ox + shx * G.s) * G.dpr, (G.oy + shy * G.s) * G.dpr);
+  const back = () => { ctx.setTransform(1, 0, 0, 1, 0, 0); bgXf(ctx); ctx.transform(k, 0, 0, k, (G.ox + shx * G.s) * G.dpr, (G.oy + shy * G.s) * G.dpr); }; // r13: painted backdrop layer (overscaled + shifted)
+  base();
+  if (plateCv && sc !== "result" && plateCv.style.display !== "none") plateCv.style.display = "none";
   const S = SCENES[sc];
   if (sc === "title") {
-    shopDynamic(ctx);
+    back(); shopDynamic(ctx); base();
     drawCounterLayer();
     drawAtmos(ctx, "title");
-    if (!portTitle()) drawDecor(ctx, shopR(), "front");
+    if (!portTitle()) { back(); drawDecor(ctx, shopR(), "front"); base(); }
+    ctx.save(); ctx.translate(fgX(), fgY()); // r13: foreground duck layer
     if (G.chef && !G.wide) { const c = ctx, x = G.chef.x, y = G.chef.y - 2; c.save(); c.translate(x, y); c.scale(1, 0.2); // r8: firmer contact shadow on the stone floor
       const gr = c.createRadialGradient(0, 0, 0, 0, 0, 46); gr.addColorStop(0, "rgba(70,34,18,.34)"); gr.addColorStop(0.6, "rgba(70,34,18,.16)"); gr.addColorStop(1, "rgba(70,34,18,0)");
       c.fillStyle = gr; c.beginPath(); c.arc(0, 0, 46, 0, Math.PI * 2); c.fill(); c.restore(); }
     drawDuckS(ctx, G.chef);
+    ctx.restore();
   } else if (sc === "order" || sc === "serve") {
     // Fix v3: no bg-shop-front occlusion here — the customer stands in front of the counter, fully visible.
     if (sc === "serve") {
@@ -3724,9 +3839,10 @@ function render() {
       drawSliced(ctx, x, y, k, 0.42);
     }
     drawAtmos(ctx, sc);
-    S.draw(ctx);
+    if (sc === "order") { back(); shopDynamic(ctx, true); base(); ctx.save(); ctx.translate(fgX(), fgY()); if (G.cust) drawDuckS(ctx, G.cust); drawDuckS(ctx, G.chef); ctx.restore(); }
+    else S.draw(ctx);
     if (sc === "serve" && G.pizza?.bake > 0.55) drawWisps(ctx, SERVE_PLATE_X + (G.wide ? 22 : 0), G.L.counterY + (G.wide ? 10 : -6), G.L.R * (G.wide ? 1.35 : 0.62) * 0.8, 0.9);
-    drawDuckS(ctx, G.chef);
+    if (sc !== "order") drawDuckS(ctx, G.chef);
   } else if (S && S.draw) { S.draw(ctx); if (sc === "slice" && G.pizza?.bake > 0.55 && G.L.px != null) drawWisps(ctx, G.L.px, G.L.py, G.L.R * Math.max(1, G.pizza.dough || 1) * 0.8, 0.85); }
   if (G.mini && STEP_SCENES.includes(sc)) drawMini(ctx);
   if (G.tut && STEP_SCENES.includes(sc)) drawTut(ctx);
@@ -3782,7 +3898,7 @@ function drawMini(c) {
   if (pos !== G.sayPos) { G.sayPos = pos; const el = $("#say"); el.style.right = Math.round(390 - R.x + 4) + "px"; el.style.bottom = Math.round(G.H - (R.y + R.s - 2)) + "px"; }
 }
 function drawCounterLayer() {
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); bgXf(ctx); // r13: glued to the painted backdrop layer
   ctx.drawImage(bg("counter"), 0, 0, cv.width, cv.height);
   ctx.restore();
 }
@@ -3913,7 +4029,7 @@ function renderRankings() {
     : `${rkIco("star")}<span>ตามหลังอันดับ ${ahead.rank} (<span class="rk-nw">${esc(ahead.chef)}</span>) อยู่ <b>${fmtN(ahead.score - mine.score + (ahead.score === mine.score ? 1 : 0))}</b> คะแนน</span>`;
   $("#rk-me").innerHTML = `<div class="rk-me-top"><span class="rk-pic"><img src="${mine.av}" alt=""></span>
     <span class="rk-who"><b>${esc(mine.chef)}</b><span class="rk-shop">${esc(mine.shop)}</span><em>ลีกเชฟริมบึง${pl ? " · " + pl : ""}</em></span>
-    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261211r12" alt="">${fmtN(mine.score)}</span></span></div>
+    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261211r13" alt="">${fmtN(mine.score)}</span></span></div>
     <div class="rk-stats"><span>${rkIco("star")}<b>${fmtN(mine.stars)}</b><small>ดาวรวม</small></span><span>${rkIco("pizza")}<b>${fmtN(mine.pizzas)}</b><small>พิซซ่าที่อบ</small></span><span>${rkIco("coin")}<b>${fmtN(mine.coins)}</b><small>เหรียญสะสม</small></span></div>
     <div class="rk-chase">${chase}</div>`;
   const row = (r) => `<div class="rk-row${r.me ? " me" : ""}${r.rank <= 3 ? " top" + r.rank : ""}"><span class="rk-n">${r.rank <= 3 ? rkMedal(r.rank) : r.rank}</span>
