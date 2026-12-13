@@ -111,3 +111,6 @@ body.wsteps #tut { top: var(--tutt, calc(var(--st) + 96px)) !important; }
 .bar i { position: relative; min-width: 8px; background: repeating-linear-gradient(115deg, #f6c65c 0 9px, #f0b441 9px 18px); border-radius: 8px; box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -2px 0 rgba(150,84,20,.25); }
 .bar i::after { content: ""; position: absolute; right: -15px; top: 50%; width: 30px; height: 30px; margin-top: -16px; background: url("../assets/img/ui/ico-slice.webp") center / contain no-repeat; filter: drop-shadow(0 2px 1px rgba(90,50,20,.35)); }
 .prog { gap: 18px; }
+body:not(.wide) .cr-names { width: 146px; } .nmb b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.it.wide { border: 2px solid #d9b98c; border-radius: 20px; padding: 10px 12px; background: var(--grain), linear-gradient(#fffdf6, #fdf1d9); box-shadow: 0 3px 0 #d9b98c, inset 0 0 0 3px rgba(255,255,255,.65); }
+.it.wide.on { border-color: #6fbf9d; background: var(--grain), linear-gradient(#f4fcf3, #dff3e3); box-shadow: 0 3px 0 #6fbf9d; } .it.wide .buy { min-height: 46px; border-radius: 16px; font-size: 15px; }
