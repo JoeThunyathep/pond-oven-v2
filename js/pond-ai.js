@@ -91,7 +91,7 @@ export function evaluatePizza(P, craving = null) {
     even=clamp(1-dev)*clamp(1-cuts.reduce((s,k)=>s+Math.abs(k.off||0),0)/cuts.length*2);}
   const breakdown=[['flavor','รสตรงใจ',pct(alignment),.32],['spatial','จัดวางสวย',spatial.score,.24],['harmony','ซอสชีสลงตัว',pct(harmony),.18],['bake','อบพอดี',pct(precision),.16],['slice','หั่นเท่ากัน',pct(even),.1]].map(([id,label,score,weight])=>({id,label,score,weight}));
   const counts={};tops.forEach(t=>counts[t.type]=(counts[t.type]||0)+1);
-  // r31: an order with a recipe (the daily ones) is checked piece by piece: 3 points for each missing or extra piece (30 at most), 8 for a wrong slice number
+  // r32: an order with a recipe (the daily ones) is checked piece by piece: 3 points for each missing or extra piece (30 at most), 8 for a wrong slice number
   let off=0;
   if(C.secret&&C.need) { const d=Object.fromEntries([...new Set([...Object.keys(C.need),...Object.keys(counts)])].map(k=>[k,(counts[k]||0)-(C.need[k]||0)])), lack=Object.keys(d).filter(k=>d[k]<0), more=Object.keys(d).filter(k=>d[k]>0);
     off=Math.min(30,3*Object.values(d).reduce((s,v)=>s+Math.abs(v),0));

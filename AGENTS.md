@@ -27,6 +27,12 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
 - Privacy and cookies: `js/consent.js` asks once before the first play (old players once on the title page) and sits in Settings. Anything new that is stored on the device needs its line in both languages in
   `privacy.html` (`node consent.mjs` compares them). If it changes what players agreed to, raise `POLICY` and the version at the bottom of the page. The checks aren't asked unless they set `pond.qa.consent` to `ask`.
 
+- The recipe book is `js/recipebook.js` + `css/recipes.css`: one overlay (`#recipes`) over any page, so an order under it is never entered again. It stores nothing: what is met, the counts and the best
+  level come from the levels, `days`, `best` and `done`. A new recipe needs a line in `NOTE` there and an entry in `HINTS` of `js/guess.js`.
+- Guess orders (`js/guess.js`): `pickGuess(level, orders)` decides from the level alone, never from the save, so a retry asks the same. `when` in a hint is checked against the recipe's `need`: make it as wide
+  as the words can be understood, because it decides which cards may stand next to the right one. The bonus is paid once (`save.paid["<level id>:<tray>:g"]`) and never touches score or stars.
+  A guess is never a mood order too: `startCustomer()` keeps a mood order that is due (`aiDue`) for the next tray, and `makeCraving()` returns on `order.guess`. Other scripts that play level 6 or later can answer with `__game.pickCard(__game.guess().recipe)`.
+
 ## Characters
 - Sheets: `art-src/sheets/` (three figures on flat magenta). Prompt: `art-src/prompt-gesture-sheet.md`. Made with Codex (Granny Sali, icons) and Grok (the others).
 - A new or redrawn character: save its sheet as `wave-<id>.webp`, run `tools/art/build_frames.py`, look at `tools/out/frames.png`, then run the checks.
@@ -54,6 +60,8 @@ the books, an account or the devices change. Its logo, shop and table are smalle
 - `node noapi.mjs` plays with the server refused, hanging and broken. It must say `failures 0`.
 - `node cast.mjs ../out/cast`, `smooth.mjs`, `hats.mjs`, `popups.mjs ../out/popups`, `fps.mjs`, `fallbacks.mjs`, `unlock.mjs` cover the rest. Look at the pictures too.
 - `node friends.mjs ../out/friends` checks the hearts, the guest card, the letters and the gifts of the customers book (both engines). It must say `failures 0`.
+- `node recipes.mjs ../out/recipes` checks the recipe book from home, the level book and an order (a look-up must change nothing), `node guess.mjs ../out/guess` the orders that say only a feeling:
+  hint data, rules, tap, mouse, keyboard, retry (both engines). Both must say `failures 0`. Run `guess.mjs` after changing a recipe, a level or an order.
 - `node eat.mjs ../out/eat` (add `meh` for a burnt pizza) and `node undo.mjs ../out/undo` play the meal at the counter and the undo button, `node keys.mjs ../out/keys` makes a pizza from the keyboard. All must say `failures 0`.
 - `node playtest.mjs r.jsonl child,average 3,12,20` lets three imperfect players play levels with real touches (add `mouse` for a wide window, `daily` as a level). Run it after changing scores, stars, times or orders, and compare the stars.
 
