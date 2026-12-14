@@ -20,9 +20,9 @@
 #recipes[data-view="index"] #rb-page2, #recipes[data-view="card"] #rb-page1 { display: none; }
 #recipes[data-view="card"] #rb-page2 { bottom: 66px; }
 
-.rb-page.more-below::after { content: none; } .rb-fade { position: absolute; z-index: 1; left: 16px; right: 10px; bottom: 12px; height: 46px; border-radius: 0 0 8px 4px; pointer-events: none; opacity: 0; background: linear-gradient(rgba(253,243,223,0), #fcf1d8 92%); transition: opacity .15s; } .rb-fade.on { opacity: 1; }
-#recipes[data-view="card"] .rb-fade { bottom: 68px; }
-body.wide #recipes .rb-fade { left: 14px; right: auto; width: calc(50% - 16px); bottom: 15px; } body.wide #recipes #rb-fade2 { left: auto; right: 14px; }
+.rb-page.more-below::after { content: none; } .rb-fade { position: absolute; z-index: 1; left: 16px; right: 10px; bottom: 11px; height: 47px; border-radius: 0 0 8px 4px; pointer-events: none; opacity: 0; background: linear-gradient(rgba(253,243,223,0), #fcf1d8 92%); transition: opacity .15s; } .rb-fade.on { opacity: 1; }
+#recipes[data-view="card"] .rb-fade { bottom: 67px; }
+body.wide #recipes .rb-fade { left: 14px; right: auto; width: calc(50% - 16px); bottom: 14px; } body.wide #recipes #rb-fade2 { left: auto; right: 14px; }
 
 /* the list */
 #rb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; padding: 12px 10px 18px; }
