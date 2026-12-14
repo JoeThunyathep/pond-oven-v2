@@ -46,7 +46,7 @@ body.rm .ac-face img { animation: none !important; }
 #consent { z-index: 61; }
 .cs-art { position: relative; width: 128px; height: 92px; margin: 8px auto 0; } .cs-art img { width: 92px; height: 92px; object-fit: contain; animation: acNod 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
 .cs-cookie { position: absolute; right: 0; bottom: -2px; width: 52px; height: 52px; filter: drop-shadow(0 2px 0 rgba(107,62,42,.3)); animation: csRoll 2.6s ease-in-out infinite; } @keyframes csRoll { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(9deg) translateY(-3px); } }
-#consent .ac-card:focus { outline: none; } #consent .ac-note, .ac-lead { text-wrap: balance; }
+#consent .ac-card:focus { outline: none; } #consent .ac-note, #consent .ac-perks span, .ac-lead { text-wrap: balance; }
 #consent a.ac-link { display: grid; place-items: center; }
 body.rm .cs-art img, body.rm .cs-cookie { animation: none; }
 @media (max-height: 700px) { .cs-art { width: 100px; height: 66px; margin-top: 4px; } .cs-art img { width: 66px; height: 66px; } .cs-cookie { width: 42px; height: 42px; } }
