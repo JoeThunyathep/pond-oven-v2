@@ -137,7 +137,7 @@ export function createDecorate(api) {
   const card = (id, name, src, [cls, strip], chip, big = "") => `<button class="dc-card ${big}${cls === "on" ? " on" : ""}${S.sel === id ? " sel" : ""}${S.try === id ? " try" : ""}" data-id="${id}" aria-label="${name}"><span class="crp"><img src="${src}" alt="">${chip ? `<i class="dc-chip">${chip}</i>` : ""}</span><span class="crf ${cls}">${strip}</span></button>`;
   const btn = (a, label, cls) => `<button class="btn ${cls}" data-a="${a}">${label}</button>`;
   function info() {
-    const total = Math.round(bonusTotal(save()) * 100), cap = Math.round(BONUS_CAP * 100), X = `<button class="dc-x" data-a="x" aria-label="${txt("ไม่เอา", "Cancel")}">✕</button>`;
+    const total = Math.round(bonusTotal(save()) * 100), cap = Math.round(BONUS_CAP * 100), X = `<button class="dc-x" data-a="x" aria-label="${txt("ไม่เอา", "Cancel")}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`;
     if (S.tab === "corner") { const c = corner(S.sel); if (!c) return `<div class="dc-t"><b>${txt("เก็บดาว เปิดมุมใหม่ให้ร้าน", "Collect stars to open corners")}</b><span>${txt(`มีดาวทั้งหมด ${api.totalStars()} ดวง`, `You have ${api.totalStars()} stars`)}</span></div>`;
       const open = api.cornerOpen(c), on = open && save().corner === c.id;
       return `<div class="dc-t"><b>${txt(c.th, c.en)}</b><span>${open ? txt(c.sub.split(" · ").pop(), c.subEn) : txt(`ต้องมี ${c.stars} ดาว · มีแล้ว ${api.totalStars()}`, `Needs ${c.stars} stars, you have ${api.totalStars()}`)}</span></div>` + (open ? btn("corner", on ? txt("ปิดมุม", "Turn off") : txt("เปิดมุมนี้", "Turn on"), on ? "cream" : "mint") : X); }
