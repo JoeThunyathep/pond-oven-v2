@@ -7,6 +7,7 @@ Base moods come from git (commit b0c5c1d), Granny Sali and all gesture frames fr
 and lined up on the feet, so hello and cheer sit on the same spot as the standing pose. Look at tools/out/frames.png after a run."""
 import os, json, math, pathlib
 from lib import *
+from klah_rivets import rivets, happy_eye
 W=str(pathlib.Path(__file__).resolve().parents[2])+'/'; D=W+'art-src/sheets/'; A=W+'assets/img/'; OUT=W+'tools/out/'; os.makedirs(OUT,exist_ok=True)
 import subprocess,io
 def orig(name): # the untouched art from git, so this script can run again and again
@@ -60,7 +61,9 @@ def build(name,gd=False):
         for m in ['neutral','happy','meh']: base[m]=orig(f'cust-{name}-{m}.webp')
     bn=base['neutral']; be=eyes(bn); bf=feet(bn); bw=bn.shape[1]
     for m,a in base.items():
-        e=eyes(a); a=glints(a,e,.62 if name=='na' else 0) if not gd and name!='sali' else a
+        e=eyes(a)
+        if name=='klah': a=rivets(a if m!='happy' else happy_eye(a),m) # round rivets, no four-point stars; his sheet is already done
+        a=glints(a,e,.62 if name=='na' else 0) if not gd and name!='sali' else a
         put(f'{name}-{m}',(f'cust-{name}.webp' if gd else f'cust-{name}-{m}.webp'),a,e,save=not gd)
     sh=D+f'wave-{name}.webp'
     if os.path.exists(sh):
