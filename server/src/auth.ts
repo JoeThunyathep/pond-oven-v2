@@ -64,6 +64,11 @@ export async function need(env: Env, req: Request, fresh = false) {
   return me;
 }
 
+export async function checkPassword(env: Env, me: Me, pw: unknown) {
+  const row = await env.DB.prepare(`select password from account where "userId" = ? and "providerId" = 'credential'`).bind(me.id).first<{ password: string }>();
+  if (typeof pw !== "string" || !pw || pw.length > 128 || !row || !(await verifyPassword({ hash: row.password, password: pw }))) throw new Fail(400, "bad_current");
+}
+
 export async function setPassword(env: Env, me: Me, pw: unknown) {
   if (typeof pw !== "string" || pw.length < 10) throw new Fail(400, "password_short");
   if (pw.length > 128) throw new Fail(400, "password_long");

@@ -5,12 +5,12 @@ import { app } from "../src/index";
 import type { Env } from "../src/env";
 
 export const ORIGIN = "https://pondoven.aspire-haus.com";
-export const mails: { to: string; subject: string; text: string }[] = [];
+export const mails: { to: string; subject: string; text: string; html: string }[] = [];
 export const net = { turnstile: { success: true, hostname: "pondoven.aspire-haus.com", action: "login" } as Record<string, unknown>, mx: "10 mx.example.com." as string | null, nx: false, leaked: "" };
 export const env: Env = {
   ...(raw as unknown as Env), // a local .dev.vars must not change what is tested:
   BASE_URL: ORIGIN, MAIL_REPLY: "r@example.com", TURNSTILE_HOSTS: "pondoven.aspire-haus.com", TURNSTILE_ACTION: "login", TURNSTILE_SITEKEY: "k", AUTH_SECRET: "test-secret-test-secret-test-secret-1", TURNSTILE_SECRET: "t", ADMIN_EMAILS: "Boss@example.com",
-  EMAIL: { send: async (m: { to: string; subject: string; text: string }) => { mails.push(m); return { messageId: "x" }; } } as unknown as SendEmail,
+  EMAIL: { send: async (m: { to: string; subject: string; text: string; html: string }) => { mails.push(m); return { messageId: "x" }; } } as unknown as SendEmail,
   PAUSE: "", RL_AUTH: { limit: async () => ({ success: true }) } as RateLimit, RL_API: { limit: async () => ({ success: true }) } as RateLimit,
 };
 export function stubNet() {
@@ -40,7 +40,7 @@ export class Visitor {
     const text = await res.text();
     return { status: res.status, headers: res.headers, text, json: text.startsWith("{") ? JSON.parse(text) : null };
   }
-  async askCode(email: string) { const r = await this.call("POST", "/login/code", { email, human: "t" }); return { ...r, code: r.status === 200 ? mails.at(-1)!.subject.slice(0, 6) : "" }; }
+  async askCode(email: string, reset?: boolean) { const r = await this.call("POST", "/login/code", { email, human: "t", reset }); return { ...r, code: r.status === 200 ? mails.at(-1)!.subject.slice(0, 6) : "" }; }
   async login(email: string, name?: string) {
     const { code } = await this.askCode(email), r = await this.call("POST", "/login/verify", { email, code });
     if (name) await this.call("PUT", "/me/name", { name });

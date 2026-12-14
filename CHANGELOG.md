@@ -6,18 +6,25 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
 - Settings link to the guide. The game itself is unchanged.
 
-## 20261214r30 · Fairer stars, honest advice · 14 Dec 2026
+## 20261214r31 · Fairer stars, honest advice · Dec 2026
 From 130 pizzas made by three imperfect players (a careful one, an average one, a hurried child):
 - Taking the pizza out just after the "almost burnt" warning no longer counts as burnt (it was 64 points and one star). Burnt starts at the dark part of the gauge, as drawn.
 - A missing topping is named before you go on, and again on the result page. It cost the third star without a word. A topping dropped on the crust, and sauce on the crust, say so too.
-- "To practise" names the step that cost the most points, on the result page and at the end of a level. Guests speak their own lines again instead of asking for more toppings on a perfect pizza.
+- "To practise" names the step that cost the most points, on the result page and at the end of a level.
 - Mood orders no longer replace a tray with a special request, the royal order or a tray you try again. "Lots of cheese" in a mood order fills the bar like the cheese request does.
 - Cheese also falls along a quick stroke, so a fast hand covers the pizza instead of leaving a few shreds.
 - The Done button lights up when the step is good enough: sauce and cheese at 70%, dough at the ring, every cut made.
-- Daily order: each missing or extra piece costs 3 points and a wrong number of slices 8, so remembering the recipe matters.
 - Timed levels (16 to 20) have shorter times, and the bonus needs at least one star.
 - Guests do something while they wait: smell the oven, look around, sway, greet the chef, who waves back. On short phones a message goes below the pizza instead of over the instruction. The new-outfit message no longer covers the stars.
+- At the end of a level the chef dances for three stars, nods for one or two, and shakes it off and waves for none.
 - `tools/qa/playtest.mjs` runs the three players on any level.
+
+## 20261214r30 · Keep your shop, and a duck that answers what you asked · 14 Dec 2026
+- A new player is told once, before the first play, what the game stores (shop and play log on the device, login cookies only with an account, no ads, no tracking). Players from before see it once on the title page. Settings has a row for it, and the privacy page names every cookie and storage key in both languages.
+- After naming the shop a new player is offered a free account. It can be skipped, with a warning that a save without an account can get lost.
+- Change the password with the old one, or use "ลืมรหัสผ่าน" (forgot password) and set a new one with a code by email.
+- On mood and daily orders the guest's reply starts with the taste: what is still missing, or that the craving was met. The bake is praised only when it is the one that was asked for and the pizza came out inside the green band. The tail of the result bubble no longer covers a letter of the last line.
+- A perfect pizza from a recipe is no longer told to have more toppings: the guest's own line is shown.
 
 ## 20261214r29 · The guests eat your pizza and become friends · 14 Dec 2026
 - At the counter the guest takes a slice: it lifts off the plate on strings of melted cheese and is eaten in bites, with crumbs, before the verdict. A guest who finds it burnt or so-so tries it and puts the slice back. A tap skips ahead.

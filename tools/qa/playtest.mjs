@@ -1,4 +1,4 @@
-// r30: three imperfect players (careful, average, hurried child) make real pizzas with touch or mouse; prints points, stars and seconds for each tray and the level's tip.
+// r31: three imperfect players (careful, average, hurried child) make real pizzas with touch or mouse; prints points, stars and seconds for each tray and the level's tip.
 // node players.mjs is the library; run: node playtest.mjs results.jsonl child,average 3,12,20 [mouse]   (a level may be 'daily'). Pictures and the log: tools/out/players
 import fs from 'fs'; import { serve, openGame, playPizza, PLAYERS, rng, OUT } from './players.mjs';
 const [file, pl, lv, mode] = process.argv.slice(2); const { s, url } = await serve(); const F = OUT + '/' + file; const add = (o) => fs.appendFileSync(F, JSON.stringify(o) + '\n');

@@ -30,9 +30,18 @@ export async function canReceive(email: string) {
   } catch { return true; }
 }
 
-const page = (inner: string) => `<!doctype html><html><body style="margin:0;background:#e4c8a5;padding:24px 12px;font-family:-apple-system,'Segoe UI',Tahoma,sans-serif;color:#4a2212">
-<table role="presentation" width="100%"><tr><td align="center"><table role="presentation" width="100%" style="max-width:440px;background:#fff3dc;border:2px solid #9b6d49;border-radius:20px"><tr><td style="padding:28px 24px;text-align:center">
-<div style="font-size:24px;font-weight:700;color:#2a8c7a">Pond Oven</div>${inner}</td></tr></table></td></tr></table></body></html>`;
+// Some mail programs drop <body> and its colors, and dark ones then write in white. So every text says its own color and font, on a background of its own.
+const FONT = "font-family:-apple-system,'Segoe UI',Tahoma,sans-serif", INK = "#4a2212", SOFT = "#7a4d30";
+const P = (size: number, color: string, margin: string, inner: string) => `<p style="${FONT};font-size:${size}px;line-height:1.6;margin:${margin};color:${color}">${inner}</p>`;
+const page = (inner: string) => `<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"></head><body style="margin:0;padding:0;background:#e4c8a5">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#e4c8a5" style="background:#e4c8a5"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#fff3dc" style="max-width:440px;background:#fff3dc;border:2px solid #9b6d49;border-radius:20px"><tr><td style="padding:28px 24px;text-align:center;color:${INK}">
+<div style="${FONT};font-size:24px;font-weight:700;color:#1f6f5f">Pond Oven</div>${inner}</td></tr></table></td></tr></table></body></html>`;
+
+/** today's cap is used up: said to everyone who asks for a reset, so it tells nothing about the address */
+export async function mailFull(env: Env) {
+  const r = await env.DB.prepare("select n from rate where key = ?").bind("mail:" + new Date().toISOString().slice(0, 10)).first<{ n: number }>();
+  return !!r && r.n >= Number(env.MAIL_DAILY_CAP);
+}
 
 export async function sendMail(env: Env, to: string, subject: string, text: string, html: string) {
   // Never let a flood of requests run up the bill: one cap for the whole game per day (UTC).
@@ -52,16 +61,19 @@ export async function sendMail(env: Env, to: string, subject: string, text: stri
   }
 }
 
-export function codeMail(env: Env, to: string, code: string) {
-  const text = `รหัสเข้า Pond Oven ของคุณคือ ${code}\nใช้ได้ 10 นาที อย่าบอกรหัสนี้กับใคร\nถ้าไม่ได้ขอรหัส ไม่ต้องทำอะไร\n\nYour Pond Oven code is ${code}\nIt works for 10 minutes. Don't share it with anyone.\nIf you didn't ask for it, ignore this email.\n\n${env.BASE_URL}`;
-  const html = `<p style="font-size:16px;line-height:1.6;margin:16px 0 8px">รหัสเข้าเกมของคุณ<br><span style="font-size:14px;color:#8a5a3c">Your code</span></p>
-<div style="font-size:36px;font-weight:700;letter-spacing:8px;background:#fff;border:2px dashed #d9a15e;border-radius:14px;padding:14px 0 14px 8px">${code}</div>
-<p style="font-size:14px;line-height:1.7;margin:18px 0 0">ใช้ได้ 10 นาที อย่าบอกรหัสนี้กับใคร ถ้าไม่ได้ขอรหัส ไม่ต้องทำอะไร</p>
-<p style="font-size:13px;line-height:1.6;margin:8px 0 0;color:#8a5a3c">It works for 10 minutes. Don't share it with anyone. If you didn't ask for it, ignore this email.</p>`;
-  return sendMail(env, to, `${code} คือรหัสเข้า Pond Oven · Your code`, text, html);
+/** `reset`: the player forgot the password. The same kind of code; only the words differ. */
+export function codeMail(env: Env, to: string, code: string, reset = false) {
+  const w = reset
+    ? { th: "รหัสตั้งรหัสผ่านใหม่ของคุณ", en: "Your code to set a new password", thNo: "ถ้าไม่ได้ขอ ไม่ต้องทำอะไร รหัสผ่านเดิมยังใช้ได้", enNo: "If you didn't ask for it, ignore this email. Your old password still works.", subject: `${code} คือรหัสตั้งรหัสผ่านใหม่ Pond Oven · Password reset code` }
+    : { th: "รหัสเข้าเกมของคุณ", en: "Your login code", thNo: "ถ้าไม่ได้ขอรหัส ไม่ต้องทำอะไร", enNo: "If you didn't ask for it, ignore this email.", subject: `${code} คือรหัสเข้า Pond Oven · Your code` };
+  const text = `Pond Oven\n${w.th}: ${code}\nใช้ได้ 10 นาที อย่าบอกรหัสนี้กับใคร\n${w.thNo}\n\n${w.en}: ${code}\nIt works for 10 minutes. Don't share it with anyone.\n${w.enNo}\n\n${env.BASE_URL}`;
+  const html = P(16, INK, "16px 0 8px", `${w.th}<br><span style="font-size:14px;color:${SOFT}">${w.en}</span>`)
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#ffffff" style="background:#ffffff;border:2px dashed #d9a15e;border-radius:14px;padding:14px 0 14px 8px;text-align:center;${FONT};font-size:36px;font-weight:700;letter-spacing:8px;color:${INK}">${code}</td></tr></table>`
+    + P(14, INK, "18px 0 0", `ใช้ได้ 10 นาที อย่าบอกรหัสนี้กับใคร ${w.thNo}`) + P(13, SOFT, "8px 0 0", `It works for 10 minutes. Don't share it with anyone. ${w.enNo}`);
+  return sendMail(env, to, w.subject, text, html);
 }
 
 export function passwordMail(env: Env, to: string) {
-  const text = `รหัสผ่าน Pond Oven ของคุณเพิ่งถูกตั้งหรือเปลี่ยน\nถ้าไม่ใช่คุณ เข้าเกมด้วยรหัสทางอีเมล แล้วตั้งรหัสผ่านใหม่ทันที\n\nYour Pond Oven password was just set or changed.\nIf that wasn't you, log in with an email code and set a new password right away.\n\n${env.BASE_URL}`;
-  return sendMail(env, to, "รหัสผ่านของคุณเปลี่ยนแล้ว · Your Pond Oven password changed", text, text.split("\n\n").slice(0, 2).map((p) => `<p style="font-size:15px;line-height:1.7">${p.replace(/\n/g, "<br>")}</p>`).join(""));
+  const text = `รหัสผ่าน Pond Oven ของคุณเพิ่งถูกตั้งหรือเปลี่ยน\nถ้าไม่ใช่คุณ กด “ลืมรหัสผ่าน” ในเกมแล้วตั้งใหม่ทันที\n\nYour Pond Oven password was just set or changed.\nIf that wasn't you, tap “Forgot password” (ลืมรหัสผ่าน) in the game and set a new one right away.\n\n${env.BASE_URL}`;
+  return sendMail(env, to, "รหัสผ่านของคุณเปลี่ยนแล้ว · Your Pond Oven password changed", text, text.split("\n\n").slice(0, 2).map((p) => P(15, INK, "14px 0 0", p.replace(/\n/g, "<br>"))).join(""));
 }
