@@ -54,8 +54,9 @@ the books, an account or the devices change. Its logo, shop and table are smalle
   Every script starts as a returning player; `open(url, w, h, { fresh: true })` starts as a new one, `{ hero: "duck-snow" }` as that character.
 - `node title.mjs ../out/title` opens the home page at 21 window shapes: chef and Uncle Na whole, nothing over their faces, no text outside its frame. It must say `title issues 0`.
 - `node decorate.mjs ../out/decorate` buys, previews, places and removes decorations at 11 sizes. It must say 0 failures.
-- `node account.mjs ../out/acc` walks the account flow on a local server (how to start it is in the file). It must say `failures 0`. Run it when accounts, rankings or Settings change.
+- `node account.mjs ../out/acc` walks the account flow on a local server (how to start it is in the file). Don't rebuild `deploy/dist` while it runs: the local server answers 404 for new files for a few seconds and the game stays on the loading screen. It must say `failures 0`. Run it when accounts, rankings or Settings change.
 - `node cloud.mjs ../out/cloud` plays on two browsers as two devices of one account (local server, as for `account.mjs`). It must say `failures 0`. Run it when the save or `cloud-*.js` change.
+- `node cutoff.mjs ../out/cutoff` drops the network in the middle of saves (local server, as for `account.mjs`): nothing is lost or counted twice. It must say `failures 0`.
 - `node consent.mjs ../out/consent` checks the privacy and cookie notice and that `privacy.html` names everything the game stores. It must say `failures 0`.
 - `node noapi.mjs` plays with the server refused, hanging and broken. It must say `failures 0`.
 - `node cast.mjs ../out/cast`, `smooth.mjs`, `hats.mjs`, `popups.mjs ../out/popups`, `fps.mjs`, `fallbacks.mjs`, `unlock.mjs` cover the rest. Look at the pictures too.
