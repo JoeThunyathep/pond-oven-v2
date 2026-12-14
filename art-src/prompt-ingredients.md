@@ -4,7 +4,7 @@ Three sheets drawn with Codex (gpt-6.2-sol, medium): `sheets/toppings3-a.webp`, 
 sheet's own backdrop, for style only. Sheet A is on bright green (pink, red and white things), B on magenta (green things), C on blue. C is the second drawing of squid (the first was purple
 all round, like the onion), mozzarella (looked like a moon), garlic (gold on gold cheese) and morning glory (too thin); those four on A and B are not used.
 For C the prompt says "four pizza toppings" and "two pieces in the upper row, two in the lower row".
-Then run `tools/art/build_toppings.py` and look at `tools/out/ingredients.png`. The script also turns the red outlines of B and C brown, the mozzarella milk white and the morning glory a quieter green.
+Then run `tools/art/build_toppings.py` and look at `tools/out/ingredients.png`. The script also turns the red outlines of B and C brown, the garlic's purple skin straw brown (it looked like a shallot), the mozzarella milk white and the morning glory a quieter green.
 Files: 0 ham, 1 sausage, 2 crab stick, 3 squid, 4 pumpkin, 5 lotus root, 6 garlic, 7 broccoli, 8 morning glory, 9 mozzarella.
 A topping without a painted bowl gets its bowl from the game (`buildBowl` in `js/assets.js`), so there is no bowl to draw.
 

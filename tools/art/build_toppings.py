@@ -27,6 +27,9 @@ def milk(a): # mozzarella: cream turned to clean milk white, the outline stays
     v=a[...,:3]; L=v@[.3,.59,.11]; k=((L-150)/45).clip(0,1)[...,None]; q=(247-L).clip(0); a[...,:3]=v+(np.dstack([254-q*.75,251-q*1.02,242-q*1.3])-v)*k*.85
 def olive(a): # the greens of the set are warmer and quieter than this one
     v=a[...,:3]; g=((v[...,1]-v[...,0]-12)/40).clip(0,1)[...,None]; a[...,:3]=(v+g*np.array([16,-4,6])).clip(0,255)
+def straw(a): # purple garlic skin looks like a peeled shallot, and the game's onion is one: papery brown instead; the yellow flesh, close to corn, turns ivory
+    v=a[...,:3]; p=((v[...,2]-v[...,1]+30)/30).clip(0,1)*((v[...,0]-v[...,1]-25)/25).clip(0,1); p=p[...,None]; L=v@[.3,.59,.11]; l=L[...,None]/150; k=((L-165)/40).clip(0,1)[...,None]*(1-p); t=255-(240-L).clip(0)*1.1
+    v=v+(np.dstack([t,t-7,t-28])-v)*k*.75; a[...,:3]=v+(np.array([196,142,92])*(.3+.7*l)-v)*p*.92
 def stopper(a,col): # the open end of the stem is dark green, not a hole with cheese in it
     s=a[...,3]>128; h=nd.binary_fill_holes(s)&~s; al=a[...,3:]/255; m=nd.binary_dilation(h,iterations=3)[...,None]; a[...,:3]=np.where(m,a[...,:3]*al+np.array(col)*(1-al),a[...,:3]); a[...,3]=np.where(m[...,0],255,a[...,3])
 def cell(r,c,k): # everything whose middle lies in the cell, so a pair or a cluster stays together
@@ -81,6 +84,7 @@ if __name__=='__main__':
     for k in 'bc': brown(S[k])
     for i,(name,k,c) in NEW.items():
         a=cell(S[k],c,k)
+        if name=='garlic': straw(a)
         if name=='mozzarella': milk(a)
         if name=='morning glory': olive(a); stopper(a,(66,88,30))
         im=fit(a,SIDE); f=A+f'toppings3-{i}.webp'; im.save(f,quality=84,alpha_quality=95,method=6); print(i,name,im.size,os.path.getsize(f))
