@@ -2871,7 +2871,7 @@ SCENES.result = {
     // review fix: the line matches the score — "top" praise only at ≥ 92, a burnt pizza gets its own lines, no repeat in a row
     const lk = s.burnt || s.scorched ? "burnt" : s.tier === "happy" ? (s.total >= 92 ? "top" : "happy") : s.tier;
     const pool = def[lk] || def[s.tier], prevLine = (G.lastLine ||= {})[def.th];
-    const [lth, len] = pick(pool.length > 1 ? pool.filter((l) => l[0] !== prevLine) : pool); G.lastLine[def.th] = lth;
+    const lines = pool.length > 1 ? pool.filter((l) => l[0] !== prevLine) : pool, [lth, len] = lines[(save.served + G.day.i) % lines.length]; // in turn, not by chance: the same tray always reads the same G.lastLine[def.th] = lth;
     $("#r-line").innerHTML = `<b>${def.th}:</b> “${lth}”<small>${len}</small>`;
     $("#r-name").innerHTML = `พิซซ่า${rec.th}<small>${rec.en}</small>`;
     $("#r-xp").textContent = `ถาด ${G.day.i + 1}/${G.day.orders.length}`;
