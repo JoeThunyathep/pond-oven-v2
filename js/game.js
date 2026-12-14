@@ -16,6 +16,7 @@ import { drawTiltedPizza } from "./pizza3d.js?v=20261214r27";
 import { newBite, stepBite, drawBite, lifted, verdictAt } from "./bite.js?v=20261214r27";
 import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r27";
 import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r27";
+import { createFriends, heartsFor } from "./friends.js?v=20261214r27";
 import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r27";
 import { Audio } from "./audio.js?v=20261214r27";
 import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r27";
@@ -290,6 +291,7 @@ function resize() {
   allocPizzaCanvas();
   if (G.cust && (G.scene === "order" || G.scene === "serve")) layoutCustomer();
   if (G.scene === "result") layoutResult();
+  if (G.scene === "album") friends.draw();
   if (G.scene === "shop") layoutShopChef();
   if (G.scene === "title") layoutTitle();
   if (G.scene === "shop") fitShopTitle();
@@ -2663,6 +2665,7 @@ SCENES.serve = {
     track("order_result", { level: D.n, order: G.day.i + 1, stars, total, burnt: !!burnt });
     if (pay > 0) track("coins_earned", { n: pay, src: "order" });
     if(!craving) save.done[recId] = true; save.coins += pay; save.served++; save.met[G.order.cust] = (save.met[G.order.cust] || 0) + 1;
+    { const mn = save.met[G.order.cust], hn = heartsFor(mn); if (custDef(G.order.cust) && hn > heartsFor(mn - 1)) G.score.friend = { id: G.order.cust, h: hn }; } // r29: this serving earned a heart
     // daily decrees (retry-safe: each order key counts once, best attempt)
     const Q = quests(), newest = questCtx().recipes.slice(-1)[0];
     G.questDone = questEvent(Q, "order", { key, stars, total, cust: G.order.cust, recipe: recId, counts: toppingCounts(), reqs: reqs.map((q) => ({ type: q.r.type, n: q.r.n, ok: q.ok })),
@@ -2819,6 +2822,7 @@ SCENES.result = {
     if (s.memory) extra.push(`<span class="${s.memory.acc >= 70 ? "ok" : "bad"}">จำแม่น ${s.memory.acc}%${s.peekPen ? ` · ดูซ้ำ −${s.peekPen}` : ""}</span>`);
     if (s.perkPts) extra.push(`<span class="ok">ของจากร้าน +${s.perkPts}</span>`);
     if (s.tip) extra.push(`<span class="ok">ทิปเขียงไม้ +${s.tip}</span>`);
+    if (s.friend) extra.push(`<span class="ok fr-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2C5.4 15.9 2.2 12.5 2.2 8.5c0-2.8 2.1-4.9 4.8-4.9 2 0 3.7 1.1 5 3 1.3-1.9 3-3 5-3 2.7 0 4.8 2.1 4.8 4.9 0 4-3.2 7.4-9.8 12.7z" fill="#E4606D" stroke="#8A3A34" stroke-width="1.8" stroke-linejoin="round"/></svg>หัวใจดวงที่ ${s.friend.h} กับ${custDef(s.friend.id).th}</span>`);
     if (extra.length) html += `<div class="r-extra">${extra.join("")}</div>`;
     if(s.craving) {
       $('#r-rib').textContent='นักชิมริมบึง'; $('#r-rib-en').textContent='Pond taster';
@@ -3526,18 +3530,20 @@ function alScrollCue() { // round 5: desktop — fade + chevron at the bottom of
   pn.classList.toggle("more", G.wide && l.scrollHeight - l.scrollTop - l.clientHeight > 12);
 }
 if (!window.__alCue) { window.__alCue = 1; const l0 = $("#al-list"); if (l0) l0.addEventListener("scroll", alScrollCue, { passive: true }); window.addEventListener("resize", () => setTimeout(alScrollCue, 60)); }
+const friends = createFriends({ G, $, show, animIn, save: () => save, persist, track, audio, setCoins, reduced, UI, custDef, makeDuck, updateDuck, drawDuckBox, greet, play, talk, lookAt, loadLazy, loadPoses, loadGuests, refresh: () => { if (G.scene === "album") renderAlbum(); } });
 function renderAlbum() {
   const reg = Object.entries(CUSTOMERS).map(([id, c]) => {
     const n = save.met[id] || 0, src = imgURL(c.sprite + "-happy");
-    return `<div class="al-card${n ? "" : " off"}" data-id="${id}"><span class="al-art"><img loading="lazy" src="${src}" alt=""></span>
-      <b>${n ? c.th : "ยังไม่เคยเจอ"}</b><small>${n ? (c.roleTh + " · " + ({na:"ชอบเล่าเรื่องนาข้าว",sali:"จำกลิ่นขนมอบได้เสมอ",klah:"ปกป้องทุกคำอร่อย",mali:"ชอบแบ่งพิซซ่าให้เพื่อน",foo:"ชิมสูตรลับหลังเสกคาถา",hoi:"หิวทุกครั้งที่เรือเข้า"})[id]) : "เงาลับริมบึง"}</small>
-      <span class="al-n">${n ? `เจอแล้ว ${n} ครั้ง<small>Seen ${n} time${n > 1 ? "s" : ""}</small>` : `เล่นต่อเพื่อพบ<small>Keep playing</small>`}</span></div>`;
+    return `<${n ? "button type=\"button\"" : "div"} class="al-card${n ? "" : " off"}" data-id="${id}"><span class="al-art"><img loading="lazy" src="${src}" alt=""></span>
+      <b>${n ? c.th : "ยังไม่เคยเจอ"}</b><small>${n ? (`<span class="al-role">${c.roleTh}</span><span class="al-hab">` + ({na:"ชอบเล่าเรื่องนาข้าว",sali:"จำกลิ่นขนมอบได้เสมอ",klah:"ปกป้องทุกคำอร่อย",mali:"ชอบแบ่งพิซซ่าให้เพื่อน",foo:"ชิมสูตรลับหลังเสกคาถา",hoi:"หิวทุกครั้งที่เรือเข้า"})[id] + "</span>") : "เงาลับริมบึง"}</small>
+      <span class="al-n">${n ? `เจอแล้ว ${n} ครั้ง<small>Seen ${n} time${n > 1 ? "s" : ""}</small>` : `เล่นต่อเพื่อพบ<small>Keep playing</small>`}</span>${n ? friends.cardBits(id) : ""}</${n ? "button" : "div"}>`;
   }).join("");
   const sp = SPECIALS.filter((d) => IMG["album/" + d.id]).map((d, i) => {
     const open = save.days[d.level] >= 1, hide = !open && d.mystery;
-    return `<div class="al-card sp${open ? "" : " off"}" data-id="${d.id}"><span class="al-art"><img loading="lazy" src="${open ? imgURL("album/" + d.id) : d.guest ? imgURL("g-"+d.id+"-neutral") : imgURL(Object.values(CUSTOMERS)[i % 6].sprite+"-happy")}" alt=""></span>
+    const fr = open && d.guest; // the twelve guests who come to the counter make friends; the six album-only specials do not visit
+    return `<${fr ? "button type=\"button\"" : "div"} class="al-card sp${open ? "" : " off"}" data-id="${d.id}"><span class="al-art"><img loading="lazy" src="${open ? imgURL("album/" + d.id) : d.guest ? imgURL("g-"+d.id+"-neutral") : imgURL(Object.values(CUSTOMERS)[i % 6].sprite+"-happy")}" alt=""></span>
       <b>${hide ? "ยังไม่รู้" : d.th}</b><small>${open ? (d.desc || d.bio || "เพื่อนต่างถิ่น แวะมาชิมสูตรโปรด") : "เพื่อนลับที่รอพบเชฟ"}</small>
-      <span class="al-n">${open ? `ปลดล็อกแล้ว<small>Unlocked</small>` : `<img class="al-lk" src="${UI("ui-lock")}" alt="">ผ่านด่าน ${d.level}<small>Clear level ${d.level}</small>`}</span></div>`;
+      <span class="al-n">${open ? `ปลดล็อกแล้ว<small>Unlocked</small>` : `<img class="al-lk" src="${UI("ui-lock")}" alt="">ผ่านด่าน ${d.level}<small>Clear level ${d.level}</small>`}</span>${fr ? friends.cardBits(d.id) : ""}</${fr ? "button" : "div"}>`;
   }).join("");
   $("#al-list").innerHTML = `<div class="al-sec"><b>ประจำร้าน</b><small>${Object.keys(CUSTOMERS).filter((id) => save.met[id]).length}/${Object.keys(CUSTOMERS).length}</small></div><div class="al-grid">${reg}</div>
     <div class="al-sec"><b>ลูกค้าพิเศษ</b><small>${SPECIALS.filter((d) => save.days[d.level] >= 1).length}/${SPECIALS.length} · ผ่านด่านเพื่อพบ</small></div><div class="al-grid">${sp}</div>
@@ -3545,12 +3551,12 @@ function renderAlbum() {
 }
 SCENES.album = {
   enter() {
-    G.cust = null; G.mini = null; G.chef = null;
+    G.cust = null; G.mini = null; G.chef = null; friends.close();
     $("#al-list").innerHTML = ""; renderAlbum();
     loadLazy(SPECIALS.map((d) => "album/" + d.id)).then(() => { if (G.scene === "album") renderAlbum(); });
     $("#al-list").scrollTop = 0; requestAnimationFrame(alScrollCue); setTimeout(alScrollCue, 400);
   },
-  update() {},
+  update(dt) { friends.update(dt); },
   draw(c) { veil(c, 0.5); },
 };
 
@@ -4524,7 +4530,8 @@ function wireUI() {
   wireBuyConfirm();
   $("#namecard").addEventListener("pointerdown", (e) => { if (e.target === $("#namecard")) closeNameCard(); });
   ["#nm-chef", "#nm-shop"].forEach((id) => $(id).addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") nameCardOk(); }));
-  wireBtn("#al-back", () => goto(G.albumBack || "title"));
+  wireBtn("#al-back", () => goto(G.albumBack || "title")); friends.wire();
+  $("#al-list").addEventListener("click", (e) => { const b = e.target.closest("button.al-card"); if (b) { audio.tap(); friends.open(b.dataset.id, b); } });
   wireBtn("#btn-cr-fav", () => { setLook({ fav: !save.look.fav }, true); save.look.fav ? toast("เก็บเป็นชุดโปรดแล้ว", "Saved as a favourite") : toast("เอาออกจากชุดโปรดแล้ว", "Removed from favourites"); });
   wireBtn("#btn-cr-save", () => { persist(); audio.fanfare(true); toast("บันทึกแล้ว", "Saved"); setTimeout(() => { if (G.scene === "creator") creatorBack(); }, 650); });
   wireBtn("#btn-support", () => openSupport());

@@ -1,0 +1,75 @@
+/* r28: friendship with the guests. Hearts on the cards of the customers book, and the guest card that opens from them. */
+
+/* the cards that open are real buttons */
+button.al-card { display: block; width: 100%; font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; touch-action: manipulation; transition: transform .1s ease-out; }
+button.al-card:active { transform: scale(.97); }
+button.al-card:focus-visible, .fr-duck:focus-visible, .fr-claim:focus-visible, #fr-x:focus-visible { outline: 3px solid #2f8f7c; outline-offset: 2px; }
+.al-card { position: relative; }
+.al-card .al-n { overflow-wrap: anywhere; }
+/* the role and the habit sit on two lines, so a narrow card never has to break a Thai phrase into scraps */
+.al-card > small .al-role, .al-card > small .al-hab { display: block; }
+.al-card > small .al-role { font-size: 12px; }
+.al-card > small .al-hab { margin-top: 1px; }
+
+.fr-hs { display: flex; justify-content: center; gap: 2px; margin-top: 4px; }
+.fr-hs svg { width: 15px; height: 15px; flex: none; overflow: visible; }
+.fr-hs.big { gap: 4px; margin: 0; }
+.fr-hs.big svg { width: 28px; height: 28px; filter: drop-shadow(0 2px 0 rgba(107,62,42,.25)); }
+.fr-nx { display: block; margin-top: 2px; font-size: 12px; line-height: 1.3; color: #8A5A3E; }
+.fr-nx small { font-size: 12px; }
+.fr-gift { position: absolute; top: 3px; right: 3px; width: 26px; height: 26px; z-index: 2; pointer-events: none; filter: drop-shadow(0 2px 0 rgba(107,62,42,.35)); transform: rotate(8deg); }
+.fr-gift svg { width: 100%; height: 100%; display: block; }
+body:not(.rm) .fr-gift { animation: frGift 2.6s ease-in-out infinite; }
+@keyframes frGift { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-4deg) translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) { body .fr-gift { animation: none; } }
+
+/* the chip on the result page */
+.fr-chip svg { width: 15px; height: 15px; vertical-align: -3px; margin-right: 4px; }
+
+/* the guest card */
+#friend .fr-card { transform: scale(var(--s)); width: 340px; max-height: calc(100vh / var(--s) - 60px); max-height: calc(100dvh / var(--s) - 60px); display: flex; flex-direction: column; position: relative;
+  background: var(--grain), var(--cream); border: 3px solid #8f5730; border-radius: 26px; padding: 12px 14px 12px; text-align: center; line-height: 1.35;
+  box-shadow: 0 6px 0 #6f4020, 0 14px 30px rgba(50,20,8,.35), inset 0 0 0 4px rgba(255,255,255,.5); }
+#friend .fr-card.in { animation: bubbleIn .35s cubic-bezier(.3,1.7,.5,1); }
+#friend .set-x { position: absolute; float: none; top: 8px; right: 8px; margin: 0; }
+.fr-duck { position: relative; flex: none; display: block; width: 112px; height: 132px; margin: 0 auto 2px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 18px; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
+.fr-duck::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: -3px; height: 15px; background: radial-gradient(ellipse, rgba(90,58,46,.38), transparent 70%); }
+.fr-pop { position: absolute; top: 4%; width: 22px; height: 22px; pointer-events: none; opacity: 0; animation: frPop 1.05s ease-out forwards; z-index: 2; }
+.fr-pop svg { width: 100%; height: 100%; }
+@keyframes frPop { 0% { opacity: 0; transform: translateY(14px) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px) scale(1.1); } }
+body.rm .fr-pop { animation: frPopRm 1s linear forwards; } @media (prefers-reduced-motion: reduce) { .fr-pop { animation: frPopRm 1s linear forwards; } }
+@keyframes frPopRm { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+#fr-name { margin: 0; font-weight: 400; font-size: 21px; line-height: 1.2; padding: 0 44px; }
+#fr-name small { display: block; font-size: 12.5px; opacity: .8; }
+.fr-role { margin: 0 0 6px; font-size: 12.5px; color: #8A5A3E; }
+.fr-top { margin: 0 0 2px; }
+.fr-count, .fr-fav { margin: 3px 0 0; font-size: 13px; }
+.fr-count small, .fr-fav small { display: block; font-size: 12px; opacity: .85; }
+.fr-fav b { font-weight: 400; color: #8A5A3E; }
+.fr-letters { flex: 1 1 auto; min-height: 96px; margin-top: 8px; padding: 2px 2px 10px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; text-align: left; }
+.fr-let { background: var(--grain), #FFFBF1; border: 2px solid var(--line-s); border-radius: 12px; padding: 8px 10px 9px; margin-bottom: 8px; box-shadow: 0 2px 0 rgba(107,62,42,.18); }
+.fr-let:focus { outline: none; box-shadow: 0 0 0 3px rgba(47,143,124,.45); }
+.fr-lh { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; color: #8A5A3E; font-size: 13px; }
+.fr-lh svg { width: 18px; height: 18px; flex: none; }
+.fr-lh b { font-weight: 400; } .fr-lh small { font-size: 12px; opacity: .85; }
+.fr-let p { margin: 0; font-size: 14px; line-height: 1.5; }
+.fr-let p.en { margin-top: 3px; font-size: 12px; line-height: 1.4; opacity: .8; }
+.fr-claim { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; min-height: 48px; padding-top: 6px; padding-bottom: 6px; font-size: 15px; line-height: 1.2; flex-wrap: wrap; }
+.fr-claim img { width: 22px; height: 22px; flex: none; }
+.fr-claim small { font-size: 12px; flex-basis: 100%; }
+.fr-got { display: block; margin-top: 7px; font-size: 13px; color: #2c7a67; }
+.fr-got img { width: 18px; height: 18px; vertical-align: -4px; margin-right: 4px; }
+.fr-got small { margin-left: 6px; font-size: 12px; }
+.fr-seal { display: flex; align-items: center; gap: 10px; border: 2px dashed rgba(107,62,42,.5); border-radius: 12px; padding: 8px 10px; margin-bottom: 4px; font-size: 13px; line-height: 1.4; background: rgba(255,251,241,.6); }
+.fr-seal img { width: 52px; height: 52px; object-fit: contain; flex: none; }
+.fr-seal b { display: block; font-weight: 400; color: #8A5A3E; }
+.fr-seal small { display: block; font-size: 12px; opacity: .85; }
+@media (max-height: 700px) { .fr-duck { height: 112px; width: 96px; } }
+
+body.wide #friend .fr-card { width: 380px; }
+body.wide .fr-duck { width: 128px; height: 150px; }
+
+/* the phone layout has two cards across, so a description has room for whole Thai words (three across left 3 or 4 scraps a line in Safari at 360x640) */
+body:not(.wide) .al-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+body:not(.wide) .al-card { padding: 8px 8px 9px; }
+body:not(.wide) .al-card .al-art { height: 104px; }

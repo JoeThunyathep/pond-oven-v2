@@ -34,6 +34,7 @@
 <link rel="preload" href="assets/fonts/KabKabRounded-Regular.woff2?v=20261214r27" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=20261214r27">
 <link rel="stylesheet" href="css/r20.css?v=20261214r27">
+<link rel="stylesheet" href="css/friends.css?v=20261214r27">
 <link rel="stylesheet" href="css/decorate.css?v=20261214r27">
 </head>
 <body>
@@ -343,6 +344,16 @@
   <div class="set-ribbon">ชั้นตำราของราชาเป็ด<small>ทั้งหมด 15 เล่ม</small></div>
   <div id="shelf-list" class="scroll"></div>
   <button id="btn-sh-close" class="btn mint">ปิด<small>Close</small></button>
+</div></div>
+<div id="friend" class="modal hide"><div class="fr-card" role="dialog" aria-modal="true" aria-labelledby="fr-name">
+  <button id="fr-x" class="set-x" type="button" aria-label="ปิด · Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#6B3E2A" stroke-width="3" stroke-linecap="round"/></svg></button>
+  <button id="fr-duck" class="duckbox fr-duck" type="button" aria-label="ทักทาย · Say hello"><canvas></canvas></button>
+  <h2 id="fr-name"></h2>
+  <p id="fr-role" class="fr-role"></p>
+  <div id="fr-hearts" class="fr-top"></div>
+  <p id="fr-count" class="fr-count"></p>
+  <p id="fr-fav" class="fr-fav"></p>
+  <div id="fr-letters" class="fr-letters scroll"></div>
 </div></div>
 <div id="ducks" class="modal hide"><div class="dk-card">
   <div class="set-ribbon">สมุดเป็ด<small>Duck friends</small></div>
