@@ -1,29 +1,32 @@
-import { unglue } from "./textfix.js?v=20261214r28";
-import { PondAI } from "./pond-ai.js?v=20261214r28";
-import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r28";
-import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r28";
-import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r28";
-import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r28";
-import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r28";
-import { PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, bonusTotal, decorTotal, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r28";
-import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r28";
-import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r28";
-import { prepareTiers, composite } from "./cookbook.js?v=20261214r28";
-import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r28";
-import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r28";
-import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt, chew } from "./rig.js?v=20261214r28";
-import { drawTiltedPizza } from "./pizza3d.js?v=20261214r28";
-import { newBite, stepBite, drawBite, lifted, verdictAt } from "./bite.js?v=20261214r28";
-import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r28";
-import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r28";
-import { createKeys } from "./keys.js?v=20261214r28";
-import { createFriends, heartsFor } from "./friends.js?v=20261214r28";
-import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r28";
-import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r28";
-import { createKeyboard } from "./keyboard.js?v=20261214r28";
-import { createWelcome, createHeroPicker } from "./welcome.js?v=20261214r28";
-import { Audio } from "./audio.js?v=20261214r28";
-import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r28";
+import { unglue } from "./textfix.js?v=20261214r29";
+import { PondAI } from "./pond-ai.js?v=20261214r29";
+import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r29";
+import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r29";
+import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r29";
+import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r29";
+import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r29";
+import { PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, bonusTotal, decorTotal, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r29";
+import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r29";
+import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r29";
+import { prepareTiers, composite } from "./cookbook.js?v=20261214r29";
+import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r29";
+import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r29";
+import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt, chew } from "./rig.js?v=20261214r29";
+import { drawTiltedPizza } from "./pizza3d.js?v=20261214r29";
+import { newBite, stepBite, drawBite, lifted, verdictAt } from "./bite.js?v=20261214r29";
+import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r29";
+import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r29";
+import { createKeys } from "./keys.js?v=20261214r29";
+import { createFriends, heartsFor } from "./friends.js?v=20261214r29";
+import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r29";
+import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r29";
+import { createKeyboard } from "./keyboard.js?v=20261214r29";
+import { createWelcome, createHeroPicker } from "./welcome.js?v=20261214r29";
+import { Audio } from "./audio.js?v=20261214r29";
+import { initAccount, openAccount, startPlay, finishPlay, dropPlay } from "./account.js?v=20261214r29";
+import { renderOnline } from "./rankings-online.js?v=20261214r29";
+import { cloudTouch, cloudReady } from "./cloud-save.js?v=20261214r29";
+import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r29";
 
 const $ = (s) => document.querySelector(s);
 const cv = $("#cv");
@@ -115,7 +118,22 @@ try {
   if (raw) save = migrate(JSON.parse(raw));
   if (save.hat && !PERKS[save.hat]) save.hat = "hat-classic"; // r8: the skills slot only holds skills (looks live in Dress-up)
 } catch (e) { /* private mode */ }
-function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
+function keepSave() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
+function persist() { keepSave(); cloudTouch(); }
+/** cloud save: the account's progress replaces this device's (js/cloud-save.js already merged the two). null = a fresh shop. Only on the title or welcome page. */
+function adoptSave(o, daily) {
+  const { vol, muted, music, haptics, reduceMotion } = save; let next;
+  try { next = o ? migrate(structuredClone(o)) : { ...structuredClone(DEFAULT_SAVE), vol, muted, music, haptics, reduceMotion }; } catch (e) { return false; } // a save the game can't read changes nothing here
+  try { localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now(), save, daily: dailyStore() })); } catch (e) { /* storage full: the account still has both sides */ }
+  save = next; if (save.hat && !PERKS[save.hat]) save.hat = "hat-classic";
+  keepSave(); try { localStorage.setItem(DAILY_KEY, JSON.stringify({ ...dailyStore(), stamps: {}, awards: {}, best: {}, ...daily })); } catch (e) { /* ignore */ }
+  if (G.scene === "welcome" && o) { save.welcomed = true; keepSave(); } // whoever has an account's shop is past the welcome page
+  const open = () => { applyNames(); setCoins(); if (G.scene === "title") enterScene("title"); else if (G.scene === "welcome") goto("title"); if (o) toast("ร้านของคุณกลับมาแล้ว!", "Your shop is back"); };
+  loadHero(save.hero).then(open, open); // the chef's pictures first, as at the start
+  return true;
+}
+const BACKUP_KEY = "dkp.save.backup"; // this device's save as it was before the last takeover, for repairs by hand
+const cloudHooks = () => (boothMode ? null : { fresh: DEFAULT_SAVE, get: () => ({ save, daily: dailyStore() }), adopt: adoptSave, can: () => ["title", "welcome"].includes(G.scene) && !G.trans && !document.querySelector(".modal:not(.hide):not(#account)"), mark: (rev) => { if (rev == null) delete save.sync; else save.sync = rev; keepSave(); } });
 const unlockedDay = () => { let n = 1; while (save.days[n] >= 1) n++; return n; }; // next day opens with ≥1 star
 const shopItem = (id) => SHOP.find((i) => i.id === id);
 const owns = (id) => !!save.owned[id] || shopItem(id)?.price === 0;
@@ -1506,7 +1524,7 @@ function enterScene(name) {
   $("#coins").classList.toggle("zero", save.coins <= 0 && !["serve", "result", "shop", "decor"].includes(name));
   { const qb = $("#btn-quests"); if (qb) { qb.querySelector(".q-badge")?.remove(); qb.insertAdjacentHTML("beforeend", questBadge()); } show("#btn-quests", ["title", "cookbook"].includes(name)); }
   navButtons(name);
-  if (name === "title") renderHomeDaily();
+  if (name === "title") renderHomeDaily(); if (name === "title" || name === "welcome") setTimeout(cloudReady, 600);
   show("#timer", STEP_SCENES.includes(name) && !!(G.day && G.day.def.time));
   if (G.tut) tutHide();
   show("#chef-say", false);
@@ -3002,7 +3020,7 @@ function renderCookbook(anim) {
   h += `<div class="cb-selected-recipe" style="top:${B+66}px"><span>พิซซ่า${rec.th}</span><div>${Object.entries(rec.need).map(([t,n])=>`<span class="cb-ingredient"><img src="${G.toppingIcons[t]}" alt="">${TOPPINGS[t].th} ×${n}</span>`).join("") || '<span class="cb-ingredient">แป้ง · ซอส · ชีส</span>'}</div></div>`;
   h += `<button id="cb-play" class="btn plank cb-play" style="top:${B+150}px">เล่นด่าน ${selected}</button>`;
   // tile bar (icon set C)
-  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r28` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
+  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r29` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
   h += Lt.compact ? `</div>` : `<div class="cb-foot" style="top:${Lt.tilesTop}px">${curN ? `ด่านที่เล่นอยู่: ด่าน ${curN} · ${LV(curN).th}` : "ผ่านครบทุกด่านแล้ว"} · หน้า ${page}/4</div></div>`;
   // r16 (Nadda): the 4-button dock uses the SAME geometry as the homepage (.t-tiles, bottom-centre)
   h += `<div class="tiles t-tiles cb-dock">${tile("t-dress", "tile-dress", "แต่งตัวเชฟ", "Dress up")}${tile("t-tools", "tile-tools", "สกิลเชฟ", "Skills")}${tile("t-ducks", "tile-ducks", "สมุดลูกค้า", "Customers")}${tile("t-rank", "tile-rank", "อันดับ", "Rankings")}</div>`;
@@ -3189,7 +3207,7 @@ async function startDay(n) {
 function startDayWith(n, def, orders) {
   G.day = { n, def, orders, i: 0, results: [], replay: (save.days[n] || 0) > 0, replayPaid: {}, diff: withPerks(difficulty(def)) };
   show("#intro", false);
-  track("level_start", { level: n, replay: (save.days[n] || 0) > 0 });
+  track("level_start", { level: n, replay: (save.days[n] || 0) > 0 }); startPlay("level", n);
   goto("order");
 }
 
@@ -3210,7 +3228,7 @@ SCENES.dayend = {
     G.questDone = questEvent(quests(), "level", { key: d.id, stars, prevStars: prev, firstClear, index: D.n, royal: !!d.royal, page3 });
     persist(); setCoins(bonus + gift > 0);
     G.dayResult = { n: D.n, total, stars, bonus, earned, firstClear, gift };
-    track("level_complete", { level: D.n, stars, total, coins: earned + bonus + gift });
+    track("level_complete", { level: D.n, stars, total, coins: earned + bonus + gift }); finishPlay({ stars });
     setTimeout(() => { if (["result", "dayend", "cookbook"].includes(G.scene)) checkRewards(); }, 2200);
     if (bonus > 0) track("coins_earned", { n: bonus, src: "level_stars" });
     if (gift > 0) track("coins_earned", { n: gift, src: "level_gift" });
@@ -4287,7 +4305,16 @@ function rkBoard(p) {
   rows.forEach((r, k) => { r.rank = k + 1; });
   return { rows, mine };
 }
+let rkWhere = "online"; // the online board first; the pond league is always there too, and takes over when the server doesn't answer
 function renderRankings() {
+  document.querySelectorAll(".rk-where button").forEach((b) => { const on = b.dataset.w === rkWhere; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  document.querySelectorAll(".rk-tabs button").forEach((b) => { const on = b.dataset.p === rkTab; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  if (rkWhere !== "online") return renderLeague();
+  const tab = rkTab, still = () => rkWhere === "online" && rkTab === tab && !$("#rankings").classList.contains("hide");
+  renderOnline(tab, { $, esc, fmtN, medal: rkMedal, ico: rkIco, imgURL, myFace: chefHeadURL, wire: wireBtn, still, again: () => { if (!$("#rankings").classList.contains("hide")) renderRankings(); } })
+    .then((ok) => { if (!ok) { rkWhere = "pond"; renderRankings(); $("#rk-foot").textContent = "ตอนนี้ออฟไลน์ · นี่คือลีกเชฟในเกม นับจากเครื่องนี้"; } });
+}
+function renderLeague() {
   const { rows, mine } = rkBoard(rkTab), pl = { all: "", day: "วันนี้", week: "สัปดาห์นี้", challenge: "ออเดอร์พิเศษ" }[rkTab];
   document.querySelectorAll(".rk-tabs button").forEach((b) => { const on = b.dataset.p === rkTab; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
   const ahead = rows[mine.rank - 2];
@@ -4295,7 +4322,7 @@ function renderRankings() {
     : `${rkIco("star")}<span>ตามหลังอันดับ ${ahead.rank} (<span class="rk-nw">${esc(ahead.chef)}</span>) อยู่ <b>${fmtN(ahead.score - mine.score + (ahead.score === mine.score ? 1 : 0))}</b> คะแนน</span>`;
   $("#rk-me").innerHTML = `<div class="rk-me-top"><span class="rk-pic"><img src="${mine.av}" alt=""></span>
     <span class="rk-who"><b>${esc(mine.chef)}</b><span class="rk-shop">${esc(mine.shop)}</span><em>ลีกเชฟริมบึง${pl ? " · " + pl : ""}</em></span>
-    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r28" alt="">${fmtN(mine.score)}</span></span></div>
+    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r29" alt="">${fmtN(mine.score)}</span></span></div>
     <div class="rk-stats">${rkTab === "challenge" ? `<span>${rkIco("star")}<b>${mine.score}/100</b><small>คะแนนดีที่สุด</small></span><span>${rkIco("flag")}<b>${mine.seconds === 9999 ? "—" : mine.seconds + " วิ"}</b><small>เวลา</small></span><span>${rkIco("coin")}<b>${mine.rank===1?500:mine.rank===2?300:mine.rank===3?150:mine.rank<=10?50:0}</b><small>รางวัลเหรียญ</small></span>` : `<span>${rkIco("star")}<b>${fmtN(mine.stars)}</b><small>ดาวรวม</small></span><span>${rkIco("pizza")}<b>${fmtN(mine.pizzas)}</b><small>พิซซ่าที่อบ</small></span><span>${rkIco("coin")}<b>${fmtN(mine.coins)}</b><small>เหรียญสะสม</small></span>`}</div>
     <div class="rk-chase">${chase}</div>`;
   const row = (r) => `<div data-rank="${r.rank}" class="rk-row${r.me ? " me" : ""}${r.rank <= 3 ? " top" + r.rank : ""}"><span class="rk-n">${r.rank <= 3 ? rkMedal(r.rank) : r.rank}</span>
@@ -4309,11 +4336,15 @@ function renderRankings() {
   requestAnimationFrame(() => { const me = list.querySelector(".rk-row.me"); if (me) list.scrollTop = Math.max(0, me.offsetTop - list.offsetTop - list.clientHeight / 2 + me.offsetHeight / 2); });
 }
 function openRankings() {
-  rkTab = "all"; show("#rankings"); renderRankings(); animIn($("#rankings .rk-panel"));
+  rkTab = "all"; rkWhere = "online"; show("#rankings"); renderRankings(); animIn($("#rankings .rk-panel"));
   G.paused = true; document.body.classList.add("set-open"); track("rankings_view", {});
 }
 function closeRankings() { show("#rankings", false); G.paused = false; if ($("#settings").classList.contains("hide")) document.body.classList.remove("set-open"); }
 function wireRankings() {
+  document.querySelectorAll(".rk-where button").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (rkWhere === b.dataset.w) return; audio.tap(); buzz(5); rkWhere = b.dataset.w; renderRankings(); }));
+  wireBtn("#btn-account", () => openAccount());
+  initAccount({ tap: () => { audio.tap(); buzz(5); }, good: () => audio.fanfare(false), bad: () => audio.error(), cloud: cloudHooks(), change: (me) => { $("#btn-account b").textContent = me ? me.name || "ตั้งชื่อบนกระดาน" : "เข้าสู่ระบบ"; $("#wel-account").textContent = me ? "" : "มีบัญชีแล้ว? เข้าสู่ระบบ"; } });
+  wireBtn("#wel-account", () => openAccount());
   wireBtn("#daily-x", closeDaily); wireBtn("#rk-x", closeRankings); wireBtn("#rk-ok", closeRankings);
   document.querySelectorAll(".rk-tabs button").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (rkTab === b.dataset.p) return; audio.tap(); buzz(5); rkTab = b.dataset.p;
     const l = $("#rk-list"); l.classList.remove("swap"); void l.offsetWidth; renderRankings(); l.classList.add("swap"); }));
@@ -4343,7 +4374,7 @@ function wireNav() {
 }
 /** leaving the level-end page another way than «next» keeps the royal unlock waiting for the next visit to the cookbook */
 function keepUnlock() { if (G.scene !== "dayend" || !G.pendingUnlock) return; const f = () => { G.pendingUnlock = false; kingPraise(() => openUnlock("royal")); }; if (G.cbAnim) G.cbAnim.then = f; else G.cbThen = f; }
-function leaveTo(scene) { keepUnlock(); if (STEP_SCENES.includes(G.scene) || G.scene === "order") track("quit_step", { step: G.scene, level: G.day && G.day.n }); closeSettings(); audio.fireStop(); show("#sharebox", false); G.mini = null; goto(scene); }
+function leaveTo(scene) { keepUnlock(); if (STEP_SCENES.includes(G.scene) || G.scene === "order") { track("quit_step", { step: G.scene, level: G.day && G.day.n }); dropPlay(); } closeSettings(); audio.fireStop(); show("#sharebox", false); G.mini = null; goto(scene); }
 function afterLevel(n) {
   // back to the cookbook: a first clear fills its zone with colour, then the next level card (or the L20 unlock moment)
   const next = n + 1 <= DAY_COUNT ? () => openIntro(n + 1) : null;
@@ -4402,7 +4433,7 @@ async function startSecret(S) {
   if (daily?.count === 3) for (let i=1;i<3;i++) { const next = dailyRecipe(i, daily.practice); orders.push({...order, cust:next.cust, craving:next, trays:secretTrays(next)}); }
   await loadLazy(orders.flatMap(o => ["happy", "neutral", "meh"].map(m => custDef(o.cust).sprite + "-" + m)));
   G.day = { n, def, orders, i: 0, results: [], replay: false, replayPaid: {}, diff: difficulty(def), secret: true, daily };
-  if (daily) daily.started = Date.now();
+  if (daily) daily.started = Date.now(); if (daily && !daily.practice && !boothMode) startPlay("daily"); else dropPlay();
   track("secret_menu_bake", { themes: S.themes.join(",") });
   goto("order");
 }
@@ -4411,7 +4442,7 @@ async function startSecret(S) {
 const DAILY_KEY = "pond.daily.r15";
 const dailyDate = () => new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 function dailyStore() { try { const x=JSON.parse(localStorage.getItem(DAILY_KEY)); return {stamps:x?.stamps||{}, awards:x?.awards||{}, best:x?.best||{}, booth:x?.booth||{}}; } catch { return {stamps:{},awards:{},best:{},booth:{}}; } }
-function saveDaily(x) { localStorage.setItem(DAILY_KEY,JSON.stringify(x)); }
+function saveDaily(x) { localStorage.setItem(DAILY_KEY,JSON.stringify(x)); cloudTouch(); }
 const DAILY_MODE_NAME = "ออเดอร์พิเศษประจำวัน"; // r16: one-line rename for the daily mode
 const boothMode = new URLSearchParams(location.search).get("booth") === "1";
 let dailyRun=null, boothName="";
@@ -4440,7 +4471,7 @@ function openDaily() { const d=dailyInfo(), db=dailyStore(), month=d.date.slice(
   show("#daily"); G.paused=true; $("#daily-start").onclick=()=>startDaily(false); }
 function closeDaily(){show("#daily",false);G.paused=false;}
 function startDaily(practice) { const d=dailyInfo(); dailyRun={...d,practice,practiceSeed:String(Date.now())}; closeDaily(); startSecret(dailyRecipe(0,practice)); }
-function finishDaily() { const run=G.day.daily; if(run.finished)return; run.finished=true; run.score=Math.max(0,Math.min(100,Math.round(G.day.results.reduce((a,r)=>a+r.total,0)/G.day.results.length))); run.seconds=Math.round(G.day.results.reduce((a,r)=>a+(r.sec||0),0)); const db=dailyStore(); if(!run.practice) { db.stamps[run.date]=true; const old=db.best[run.date]; if(!old||run.score>old.score||(run.score===old.score&&run.seconds<old.seconds))db.best[run.date]={score:run.score,seconds:run.seconds}; const month=run.date.slice(0,7), cnt=Object.keys(db.stamps).filter(x=>x.startsWith(month)).length; for(const [n,coins] of [[7,150],[14,350],[28,800]]) {const key=month+":"+n;if(cnt>=n&&!db.awards[key]){db.awards[key]=true;save.coins+=coins;persist();}} if(boothMode){(db.booth[run.date]||=[]).push({name:boothName,score:run.score,seconds:run.seconds});} saveDaily(db); } }
+function finishDaily() { const run=G.day.daily; if(run.finished)return; run.finished=true; run.score=Math.max(0,Math.min(100,Math.round(G.day.results.reduce((a,r)=>a+r.total,0)/G.day.results.length))); run.seconds=Math.round(G.day.results.reduce((a,r)=>a+(r.sec||0),0)); const db=dailyStore(); if(!run.practice) { finishPlay({ score: run.score, seconds: run.seconds }); db.stamps[run.date]=true; const old=db.best[run.date]; if(!old||run.score>old.score||(run.score===old.score&&run.seconds<old.seconds))db.best[run.date]={score:run.score,seconds:run.seconds}; const month=run.date.slice(0,7), cnt=Object.keys(db.stamps).filter(x=>x.startsWith(month)).length; for(const [n,coins] of [[7,150],[14,350],[28,800]]) {const key=month+":"+n;if(cnt>=n&&!db.awards[key]){db.awards[key]=true;save.coins+=coins;persist();}} if(boothMode){(db.booth[run.date]||=[]).push({name:boothName,score:run.score,seconds:run.seconds});} saveDaily(db); } }
 function showDailyResult(){const run=G.day.daily, board=rkBoard("challenge"), rivals=board.rows.filter(x=>!x.me), position=rivals.filter(x=>x.score>run.score||(x.score===run.score&&x.seconds<=run.seconds)).length, ahead=position?rivals[position-1]:null, booth=dailyStore().booth[run.date]||[], sorted=[...booth].sort((a,b)=>b.score-a.score||a.seconds-b.seconds), rank=sorted.indexOf(booth[booth.length-1])+1; $("#daily-content").innerHTML=`<div class="daily-pill">${run.practice?"ฝึกซ้อม · ไม่จัดอันดับ":"ผลออเดอร์พิเศษประจำวัน"}</div><h3>คะแนน ${run.score}/100</h3><p>${run.seconds} วินาที · ${ahead?`อีก ${Math.max(0,ahead.score-run.score+1)} คะแนน แซงอันดับ #${position}!`:"คุณอยู่อันดับ 1 แล้ว!"}</p>${boothMode?`<div class="booth-rank"><small>อันดับบูธ</small><b>#${rank}</b><span>จาก ${sorted.length} คน</span></div><div class="booth-board" aria-label="อันดับผู้เล่นบูธ">${sorted.map((entry,i)=>`<div${entry===booth[booth.length-1]?' class="me"':''}><b>#${i+1}</b><span>${esc(entry.name)}</span><span>${entry.score} · ${entry.seconds} วิ</span></div>`).join("")}</div><div class="booth-qr-frame"><div id="booth-qr"></div><p>สแกนเล่นต่อบนมือถือ</p></div><button id="booth-next" class="btn jade big daily-cta">เริ่มรอบผู้เล่นคนถัดไป</button>`:`<button id="daily-retry" class="btn jade big daily-cta">ลองอีกครั้ง</button><button id="daily-practice" class="daily-link">ลองโจทย์สุ่มรอบใหม่ · ฝึกซ้อม</button><button id="daily-rank" class="daily-link">ดูอันดับออเดอร์พิเศษ</button>`}`; show("#daily"); G.paused=true; if(boothMode){renderBoothQR();$("#booth-next").onclick=openBooth;}else{$("#daily-retry").onclick=()=>startDaily(false);$("#daily-practice").onclick=()=>startDaily(true);$("#daily-rank").onclick=()=>{closeDaily();openRankings();rkTab="challenge";renderRankings();};} }
 function openBooth(){show("#namecard",false); show("#tut",false); $("#daily-content").innerHTML='<div class="booth-welcome"><h3>ใส่ชื่อเล่นก่อนเริ่มทำออเดอร์พิเศษ</h3><p>ยินดีต้อนรับเชฟคนใหม่ พร้อมอบพิซซ่าไหม?</p><input id="booth-name" maxlength="20" placeholder="ชื่อเล่น" autocomplete="off"><button id="booth-start" class="btn jade big daily-cta">เริ่มทำออเดอร์พิเศษ</button></div>'; show("#daily");G.paused=true;$("#booth-start").onclick=()=>{boothName=$("#booth-name").value.trim()||"เชฟเป็ด";startDaily(false);};}
 function renderBoothQR() { $("#booth-qr").innerHTML=window.pondQR(); }

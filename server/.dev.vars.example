@@ -1,0 +1,8 @@
+# Copy to .dev.vars for `npm run dev`. Turnstile's public test keys: always pass, and they answer with hostname example.com and no action.
+BASE_URL=http://localhost:8790
+AUTH_SECRET=local-only-secret-local-only-secret-1234
+TURNSTILE_SITEKEY=1x00000000000000000000AA
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+TURNSTILE_HOSTS=example.com
+TURNSTILE_ACTION=
+ADMIN_EMAILS=admin@example.com
