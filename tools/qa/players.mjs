@@ -39,6 +39,10 @@ export async function openGame(url, { vw = 390, vh = 844, touch = true, save = {
 }
 export async function playPizza(G, P, R, o = {}) { // from the order page to the result page; returns the record
   const { p } = G, log = { acts: [] }, act = (k, v) => log.acts.push([k, v]); const sn = () => (R() + R() + R() - 1.5) / .5 * .5; // ~ normal, sd ≈ .5
+  // an order that says only a feeling: the careful player picks the right card, the others may miss first
+  for (let k = 0; k < 4; k++) { await Promise.race([p.waitForSelector('#btn-take:not(.hide)', { timeout: 20000 }), p.waitForSelector('#gs-cards button:not([disabled])', { timeout: 20000 })]).catch(() => {}); if (await p.evaluate(() => !document.querySelector('#btn-take').classList.contains('hide'))) break;
+    const right = await p.evaluate(() => window.__game.guess()?.recipe), cards = await p.$$('#gs-cards button:not([disabled])'); if (!cards.length) { await sleep(400); continue; } log.guess = (log.guess || 0) + 1; await sleep(P.read);
+    if (right && (P.topErr === 0 || k > 0 || R() < .5)) await p.evaluate((r) => window.__game.pickCard(r), right); else await cards[Math.floor(R() * cards.length)].click().catch(() => {}); await sleep(900); }
   await p.waitForSelector('#btn-take:not(.hide)', { timeout: 20000 }); await sleep(P.read); const s0 = await G.st(); log.need = s0.need; log.reqs = s0.reqs.map(r => r.type + (r.n || r.top || '')); log.craving = s0.craving ? { text: s0.craving.text, c: s0.craving.constraints, need: s0.craving.need, mood: s0.craving.mood, slices: s0.craving.slices, target: s0.craving.bakeTarget, secret: s0.craving.secret } : null;
   if (o.shotOrder) await p.screenshot({ path: o.shotOrder });
   log.recT0 = await p.evaluate(() => performance.now()); const coins0 = s0.coins; const cr = s0.craving, secret = cr?.secret;
