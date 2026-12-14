@@ -738,7 +738,7 @@ function drawChefBadge(c, d, lift = 0) {
   const gr = c.createRadialGradient(cx, cy - R * 0.3, R * 0.2, cx, cy, R); gr.addColorStop(0, "#FFF6E4"); gr.addColorStop(1, "#F1D9B4");
   c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fillStyle = gr; c.fill();
   c.clip();
-  const W = art.width, H = art.height, hb = heroDuck() && duckBust(heroDuck(), art), sw = hb ? hb.w : W * 0.84, sh = sw * 1.08, sx = hb ? hb.x : (W - sw) / 2, sy = 0; // hat tip to shoulders
+  const W = art.width, H = art.height, hb = heroDuck() && duckBust(heroDuck(), art), sw = hb ? hb.w : W * 0.84, sh = sw * 1.08, sx = hb ? hb.x : (W - sw) / 2, sy = hb ? hb.y : 0; // hat tip to shoulders
   const k = 1.86 * R / sw, sq = 1 + (d.sq || 0) * 0.5;
   c.translate(cx, cy + R + 2); c.scale(1 / sq, sq);
   if (!liveCrop(c, d, sx, sy, sw, -sw * k / 2, -2 * R + 3, sw * k)) c.drawImage(art, sx, sy, sw, sh, -sw * k / 2, -2 * R + 3, sw * k, sh * k);
@@ -763,8 +763,12 @@ const heroDuck = () => { const k = heroDef(save.hero).sprite; return k && IMG[k 
 const heroBody = (id = save.hero) => { const b = heroDef(id).body; return b && IMG[b] ? b : "chef/l-body"; };
 const HUMAN = { get sprite() { return heroDuck() || "human"; }, get pitch() { return heroDef(save.hero).pitch; } };
 const loadHero = (id) => loadLazy(heroKeys(id));
-/** head and shoulders of a duck chef in art pixels, measured from its eyes: { x, y, w } */
-function duckBust(k, im) { const R = rigFor(k + "-neutral"), e = R && R.e, ey = e ? (e[0][1] + e[1][1]) / 2 : im.height * 0.36, ex = ((e ? (e[0][0] + e[1][0]) / 2 : im.width / 2) + im.width / 2) / 2, w = clamp(ey * 1.62, im.width * 0.7, im.width * 1.2); return { x: ex - w / 2, y: 0, w }; }
+/** head and shoulders of a duck chef in art pixels: { x, y, w }. The canvas is empty above a duck without a tall hat, so it starts at the first painted row (found once per picture) and ends a fixed way below the eyes. */
+const topRow = new Map();
+function duckBust(k, im) {
+  if (!topRow.has(im)) { let y = 0; try { const c = makeCanvas(im.width >> 2, im.height >> 2), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height).data; let i = 3; while (i < d.length && d[i] < 40) i += 4; y = Math.floor(i / 4 / c.width) * 4; } catch (e) { /* keep the canvas top */ } topRow.set(im, y); }
+  const R = rigFor(k + "-neutral"), e = R && R.e, ey = e ? (e[0][1] + e[1][1]) / 2 : im.height * 0.36, ex = ((e ? (e[0][0] + e[1][0]) / 2 : im.width / 2) + im.width / 2) / 2, y = topRow.get(im) - 14, w = (ey + 225 - y) / 1.2; return { x: ex - w / 2, y, w };
+}
 // polish-1202: corner peeks (order / oven / serve / level end) use the player's layered chef. The art is 550×1000 with the body
 // spanning ±0.195·h around the centre; the peek shows the top `show` part (head, torso, held item) with nothing cut at the side.
 const PEEK_S = 1.25, PEEK_HALF = 0.2 * DUCK_H * PEEK_S;
@@ -1750,7 +1754,7 @@ SCENES.title = {
 // r24: the welcome page (js/welcome.js), shown once to a brand-new save
 SCENES.welcome = createWelcome({ G, $, audio, save: () => save, persist, buzz, show, animIn, wireBtn, goto, tapRipple, reduced, txt, uiLang, checkName, applyNames, applySettings, extents, ovInv,
   makeDuck, updateDuck, drawDuckS, duckH, HUMAN, heroHead, lookLayerKeys, drawAtmos, groundShadow, burst, track });
-const heroUI = createHeroPicker({ G, $, audio, save: () => save, buzz, show, animIn, wireBtn, tapRipple, heroHead, heroDuck, lookFor: (id) => lookFor(id), lookKey, lookLayerKeys, setHero: (id) => setHero(id) });
+const heroUI = createHeroPicker({ G, $, audio, save: () => save, buzz, show, animIn, wireBtn, tapRipple, heroHead, heroDuck, lookFor: (id) => lookFor(id), lookKey, lookLayerKeys, setHero: (id) => setHero(id), bonus: () => LOOK_TABS.some((t) => LOOK_PERKS[save.look[t.k]]) });
 function quackDuckSilent(d) { d.flapV += 4; d.sqv -= 1; }
 
 SCENES.order = {
@@ -3799,7 +3803,7 @@ function positionChefSpeech() {
   // polish-1202: the bubble sits BESIDE the chef's head (left of it), never over the face or hat; tail points right at her
   const lgo = $(".logo"), lgB = lgo && lgo.offsetHeight ? lgo.offsetTop + lgo.offsetHeight + 6 : G.st + 196;
   const im = duckImg(ch), hh = duckH(ch), cw = (im.width / im.height) * hh, headTop = ch.y - hh * 0.98;
-  const right = Math.round(ch.x - cw * (heroDuck() ? 0.5 : 0.27)), wB = Math.max(150, Math.min(228, right - 10));
+  const right = Math.round(ch.x - cw * 0.27), wB = Math.max(150, Math.min(228, right - 10));
   el.style.width = wB + "px"; el.style.left = Math.max(8, right - wB) + "px"; el.classList.add("side");
   let top = Math.max(lgB, headTop + hh * 0.06); const sb = $("#btn-start"); if (sb && sb.offsetHeight) top = Math.min(top, sb.offsetTop - el.offsetHeight - 8); // r20: never over the Start sign (very wide windows)
   el.style.top = Math.round(top) + "px";
