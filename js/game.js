@@ -3,9 +3,9 @@ import { PondAI } from "./pond-ai.js?v=20261214r24";
 import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r24";
 import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r24";
 import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r24";
-import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r24";
+import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r24";
 import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r24";
-import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r24";
+import { PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, bonusTotal, decorTotal, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r24";
 import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r24";
 import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r24";
 import { prepareTiers, composite } from "./cookbook.js?v=20261214r24";
@@ -14,6 +14,7 @@ import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas,
 import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r24";
 import { drawTiltedPizza } from "./pizza3d.js?v=20261214r24";
 import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r24";
+import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r24";
 import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r24";
 import { Audio } from "./audio.js?v=20261214r24";
 import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r24";
@@ -291,6 +292,7 @@ function resize() {
   if (G.scene === "shop") layoutShopChef();
   if (G.scene === "title") layoutTitle();
   if (G.scene === "shop") fitShopTitle();
+  if (G.scene === "decor") decorate.layout();
   if (G.chef && G.chef.peek) placePeek(G.chef);
   if (STEP_SCENES.includes(G.scene)) { placeInstr(); if (G.tut) placeTut(); }
   if (G.scene === "cookbook" || G.scene === "result") { clearTimeout(G.refit); G.refit = setTimeout(() => { if (G.scene === "result") blurShop(); else if (G.scene === "cookbook" && !G.trans) renderCookbook(); }, 80); } // drawn for one size: draw them again
@@ -1195,7 +1197,7 @@ function toastAvoidSay() {
 }
 function setCoins(bump) {
   $("#coin-n").textContent = save.coins;
-  $("#coins").classList.toggle("zero", save.coins <= 0 && !["serve", "result", "shop"].includes(G.scene)); // review: no "0" coin pill before the first coins
+  $("#coins").classList.toggle("zero", save.coins <= 0 && !["serve", "result", "shop", "decor"].includes(G.scene)); // review: no "0" coin pill before the first coins
   if (bump) animIn($("#coins"), "bump");
 }
 function setProgress(p, ready) {
@@ -1447,14 +1449,14 @@ function drawTrans(c) {
 // ── scenes ─────────────────────────────────────────────────
 const COOK = ["#hud", "#order", "#instr"];
 const UI_SETS = {
-  title: ["#title-ui", "#hud"], cookbook: ["#hud", "#cookbook"], shop: ["#hud", "#shop"], dayend: ["#hud", "#dayend"],
+  title: ["#title-ui", "#hud"], cookbook: ["#hud", "#cookbook"], shop: ["#hud", "#shop"], decor: ["#hud", "#decor"], dayend: ["#hud", "#dayend"],
   order: ["#hud"],
   dough: [...COOK, "#bottom"], sauce: [...COOK, "#bottom"], cheese: [...COOK, "#bottom"],
   toppings: [...COOK, "#bottom", "#tray-labels"], oven: COOK, slice: [...COOK, "#bottom"],
   serve: ["#hud"], result: ["#hud"],
   creator: ["#hud", "#creator"], album: ["#hud", "#album"],
 };
-const ALL_UI = ["#ai-pantry", "#title-ui", "#hud", "#order", "#instr", "#bottom", "#tray-labels", "#btn-pull", "#bubble", "#btn-take", "#result", "#cookbook", "#intro", "#dayend", "#shop", "#say", "#btn-peek", "#mem-peek", "#creator", "#album"];
+const ALL_UI = ["#ai-pantry", "#title-ui", "#hud", "#order", "#instr", "#bottom", "#tray-labels", "#btn-pull", "#bubble", "#btn-take", "#result", "#cookbook", "#intro", "#dayend", "#shop", "#decor", "#say", "#btn-peek", "#mem-peek", "#creator", "#album"];
 const STEP_SCENES = ["dough", "sauce", "cheese", "toppings", "oven", "slice"];
 
 function enterScene(name) {
@@ -1467,7 +1469,7 @@ function enterScene(name) {
   $("#btn-done").classList.remove("pulse");
   // coin pill opens the shop only from calm screens (never mid-pizza)
   $("#coins").classList.add("tappable"); // polish-1202 (batch 5): the coin pill answers a tap on every screen
-  $("#coins").classList.toggle("zero", save.coins <= 0 && !["serve", "result", "shop"].includes(name));
+  $("#coins").classList.toggle("zero", save.coins <= 0 && !["serve", "result", "shop", "decor"].includes(name));
   { const qb = $("#btn-quests"); if (qb) { qb.querySelector(".q-badge")?.remove(); qb.insertAdjacentHTML("beforeend", questBadge()); } show("#btn-quests", ["title", "cookbook"].includes(name)); }
   navButtons(name);
   if (name === "title") renderHomeDaily();
@@ -2665,7 +2667,7 @@ SCENES.serve = {
     if (Math.random() < dt * 4) emit("steam", SERVE_PLATE_X + (Math.random() - 0.5) * 50, counterNow() - 8, { vy: -40, max: 1.2, size: 0.8 });
     if (G.serveT > 2.3 && G.scene === "serve") { if (G.chef && G.chef.peek) { G.chef.away = true; render(); } goto("result", false); } // polish-1202: the blurred result backdrop has no half-hidden chef badge behind the buttons
   },
-  draw(c) { shopDynamic(c); },
+  draw(c) { if (G.cust) drawDuckS(c, G.cust); },
 };
 
 // RESULT ──────────
@@ -3185,7 +3187,7 @@ const classicHatURL = () => {
 const itemImg = (it) => (it.img ? imgURL(it.img) : it.kind === "hat" ? classicHatURL() : "");
 const equippedId = (kind) => (kind === "decor" ? save.decorEq : save[kind]);
 // polish-1202 (batch 9): placed cosmetic decor (lemon tree …) — the plain-shop slot never says «ร้านโล่ง» while something stands in the shop
-const placedDecor = () => SHOP.filter((it) => it.cosmetic && owns(it.id) && !save.decorOff[it.id]);
+const placedDecor = () => decorate.placed().filter((it) => it.cosmetic);
 function slotHTML(kind) {
   const pd = kind === "decor" && save.decorEq === "decor-none" ? placedDecor() : [];
   if (pd.length) return `<div class="slot"><img src="${itemImg(pd[0])}" alt=""><span><b>${pd[0].th}</b><span class="sl"><em>${pd.length > 1 ? `วางอยู่ ${pd.length} ชิ้น` : "วางในร้านอยู่"}</em></span></span></div>`;
@@ -3197,58 +3199,43 @@ function slotHTML(kind) {
 const SHOP_MOOD = {
   "hat-classic": "เล่นด้วยฝีมือล้วน ๆ ไม่มีโบนัส", "hat-polka": "ลายจุดชมพู สดใสทั้งครัว",
   "plate-classic": "จานขาวเรียบ เข้ากับทุกสูตร",
-  "decor-none": "ร้านโล่ง เห็นวิวบึงเต็มตา", "decor-lemon": "ต้นมะนาวเขียวสด หอมทั้งร้าน",
-  "decor-painting": "ภาพบึงบัวยามเย็น แขวนกลางร้าน", "decor-stool": "เบาะเป็ดนุ่ม ๆ ให้ลูกค้านั่งรอ",
-  "decor-bunting": "ธงสีสดแขวนใต้กันสาด", "decor-lotus": "บัวบานพร้อมเป็ดยางตัวน้อย", "decor-cat": "แมวกวักเหรียญมาให้", "decor-board": "ป้ายชอล์กวาดมือหน้าร้าน",
 };
 const SHOP_HEAD = {
   hat: ["สกิล", "สกิลเชฟช่วยเล่นนิดหน่อย · ชุดและหมวกของเชฟเปลี่ยนได้ที่ «แต่งตัวเชฟ» เท่านั้น"],
   plate: ["จาน", "จานพลังช่วยเรื่องลูกค้า · จานเรียบเป็นของเริ่มต้น"],
-  decor: ["ของแต่งร้าน", "วางของแต่งในร้านให้สวย · ชิ้นที่มีโบนัสช่วยเล่นนิดหน่อย ซื้อด้วยเหรียญในเกมเท่านั้น"],
 };
 function renderShop() {
   updateShopCaption();
   document.querySelectorAll("#shop-tabs .tab").forEach((t) => t.classList.toggle("on", t.dataset.k === shopTab));
   $("#loadout").innerHTML = `<button class="lo-chef" id="lo-chef" aria-label="แต่งตัวเชฟ"><img src="${chefHeadURL()}" alt=""><span>แต่งตัว</span></button>` + ["hat", "plate", "decor"].map(slotHTML).join("");
   $("#lo-chef").addEventListener("click", () => { audio.tap(); G.creatorBack = "shop"; goto("creator"); });
-  if (shopTab === "corner") {
-    $("#shop-grid").innerHTML = `<div class="corner-head">ดาวทั้งหมด ${totalStars()} ดวง (รวมดาวโบนัสจากราชโองการ) · เก็บดาวเพื่อเปิดมุมใหม่</div>` + cornerCards();
-    $("#shop-grid").querySelectorAll(".buy.corner").forEach((b) => b.addEventListener("click", () => cornerAction(b.dataset.c)));
-    $("#shop-grid").scrollTop = 0; moreCue();
-    return;
-  }
   const items = SHOP.filter((it) => it.kind === shopTab && (!it.img || IMG[it.img]) && !(it.kind === "hat" && !PERKS[it.id] && it.price)); // r8: no look-only hats here (Dress-up owns hats)
   const row = (it) => {
     const P = PERKS[it.id], t = tierOf(save, it.id), own = P ? t > 0 : owns(it.id);
-    const plain = it.id === "decor-none", anyPlaced = plain && placedDecor().length > 0;
-    const on = it.cosmetic ? own && !save.decorOff[it.id] : equippedId(it.kind) === it.id && !anyPlaced;
+    const on = equippedId(it.kind) === it.id;
     const pips = P ? `<span class="pips">${[1, 2, 3].map((k) => `<i class="${k <= t ? "on" : ""}"></i>`).join("")}</span>` : "";
     let eff;
     if (P) eff = `${STAT_ICON[P.ico]}<span>${perkLine(it.id, Math.max(1, t))}${t > 0 && t < 3 ? ` <b class="nx">→ ขั้น ${t + 1}: ${perkLine(it.id, t + 1).match(/[+−]?[\d.]+\s?(%|วิ|°|เหรียญ|คะแนน)?/g)?.[0] || ""}</b>` : ""}</span>`;
-    else if (DECOR_PERKS[it.id]) eff = `${STAT_ICON[DECOR_PERKS[it.id].ico]}<span class="dp">โบนัสเมื่อวางในร้าน: ${decorLine(it.id)}</span>`;
     else eff = `<span class="mood">${SHOP_MOOD[it.id] || (it.price ? "ของแต่งสวย" : "ของเริ่มต้น")}</span>`;
     let btn;
     if (P && !own) btn = `<button class="buy buyp${save.coins < P.cost[0] ? " poor" : ""}" data-id="${it.id}" data-a="buy">ซื้อ<small><i class="coin"></i>${P.cost[0]}</small></button>`;
     else if (!P && !own) btn = `<button class="buy buyp${save.coins < it.price ? " poor" : ""}" data-id="${it.id}" data-a="buy">ซื้อ<small><i class="coin"></i>${it.price}</small></button>`;
-    else if (anyPlaced) btn = `<button class="buy use" data-id="${it.id}" data-a="clear">เก็บของแต่ง</button>`;
-    else if (it.cosmetic) btn = `<button class="buy ${on ? "on" : "use"}" data-id="${it.id}" data-a="toggle">${on ? "วางอยู่" : "วางในร้าน"}</button>`;
     else if (!on) btn = `<button class="buy use" data-id="${it.id}" data-a="wear">ใส่</button>`;
     else if (P && t < 3) btn = `<button class="buy up${save.coins < P.cost[t] ? " poor" : ""}" data-id="${it.id}" data-a="up">อัปขั้น ${t + 1}<small><i class="coin"></i>${P.cost[t]}</small></button>`;
-    else btn = `<button class="buy on" data-id="${it.id}" data-a="none">${P ? "ขั้นสูงสุด" : plain ? "เลือกอยู่" : "ใส่อยู่"}</button>`;
+    else btn = `<button class="buy on" data-id="${it.id}" data-a="none">${P ? "ขั้นสูงสุด" : "ใส่อยู่"}</button>`;
     const img = it.img || it.kind === "hat" ? `<img src="${itemImg(it)}" alt="">` : `<span class="slot-empty big"><img src="${imgURL("ui/ico-empty")}" alt=""></span>`;
-    return `<div class="prow${on ? " on" : ""}"><span class="pic">${img}</span><div class="pt"><b>${it.th} ${pips}</b><span class="eff">${eff}</span></div>${btn}</div>`;
+    return `<div class="prow${on ? " on" : ""}${G.shopTry === it.id ? " try" : ""}"><button class="pic" data-try="${it.id}" aria-label="${txt("ลองดู", "Preview")} ${it.th}">${img}</button><div class="pt"><b>${it.th} ${pips}</b><span class="eff">${eff}</span></div>${btn}</div>`;
   };
   const hd = SHOP_HEAD[shopTab];
   // fix1201 shop: coin shop = play coins only; two sections — looks only (no perk) first, then chef's tools (perks)
-  const placed = items.filter((it) => DECOR_PERKS[it.id]), looks = items.filter((it) => !PERKS[it.id] && !DECOR_PERKS[it.id]), tools = items.filter((it) => PERKS[it.id]);
+  const looks = items.filter((it) => !PERKS[it.id]), tools = items.filter((it) => PERKS[it.id]);
   const sec = (th) => `<div class="shop-sec"><b>${th}</b></div>`;
   $("#shop-grid").innerHTML = (hd ? `<div class="shop-sub">${hd[1]}</div>` : "") +
-    (looks.length ? sec(shopTab === "decor" ? "ร้านโล่ง · ไม่วางของแต่ง" : shopTab === "hat" ? "ไม่ใช้สกิล · เล่นได้ทุกด่าน" : "แต่งอย่างเดียว · 0% โบนัส") + looks.map(row).join("") : "") +
-    (placed.length ? sec("ของแต่ง + โบนัสเล็ก", `Placed decor · small bonus, shared with chef looks · now +${Math.round(bonusTotal(save) * 100)}% (max +${Math.round(BONUS_CAP * 100)}%)`) + placed.map(row).join("") : "") +
+    (looks.length ? sec(shopTab === "hat" ? "ไม่ใช้สกิล · เล่นได้ทุกด่าน" : "แต่งอย่างเดียว · 0% โบนัส") + looks.map(row).join("") : "") +
     (tools.length ? sec(shopTab === "hat" ? "สกิลเชฟ · ช่วยเล่น" : "เครื่องมือเชฟ · ช่วยเล่น", "Chef's tools · small help") + tools.map(row).join("") : "") +
-    `<div class="shop-note">${shopTab === "decor" ? "วางได้หลายชิ้น · โบนัสรวมสูงสุด +15% · ไม่มีของก็ได้ 3 ดาว" : "ใส่ได้หมวดละ 1 ชิ้น · อัปเกรด 3 ขั้น · ไม่มีของก็ผ่านทุกด่าน"}</div>`;
+    `<div class="shop-note">ใส่ได้หมวดละ 1 ชิ้น · อัปเกรด 3 ขั้น · ไม่มีของก็ผ่านทุกด่าน</div>`;
   $("#shop-grid").querySelectorAll("[data-try]").forEach(b => b.addEventListener("click", () => {
-    G.shopTryHat = b.dataset.try; audio.tap(); if (!reduced()) { G.chef.hop = .45; fx("twinkle", G.chef.x, G.chef.y - duckH(G.chef) * .8, { n: 2, sp: 25 }); }
+    G.shopTry = b.dataset.try; audio.tap(); if (!reduced()) G.chef.hop = .45;
     const scroll = $("#shop-grid").scrollTop; renderShop(); $("#shop-grid").scrollTop = scroll;
   }));
   $("#shop-grid").querySelectorAll(".buy").forEach((b) => b.addEventListener("click", (e) => { tapRipple(e); shopAction(b.dataset.id, b.dataset.a); }));
@@ -3286,16 +3273,18 @@ function shopApply(id, act) {
     if (!pay(P ? P.cost[0] : it.price)) return;
     save.owned[id] = P ? 1 : true; if (it.cosmetic) delete save.decorOff[id]; else wear();
     audio.fanfare(true); toast("ได้ของใหม่แล้ว!", "Bought!");
-    for (let i = 0; i < 8; i++) fx("sparkle", 195 + (Math.random() - 0.5) * 200, G.L.bgDio.toY(700) + (Math.random() - 0.5) * 160, { sp: 30 });
+    if (G.scene === "shop") for (let i = 0; i < 8; i++) fx("sparkle", 195 + (Math.random() - 0.5) * 200, G.L.bgDio.toY(700) + (Math.random() - 0.5) * 160, { sp: 30 });
   } else if (act === "up") {
     const t = tierOf(save, id); if (!pay(P.cost[t])) return;
     save.owned[id] = t + 1; audio.fanfare(true); toast(`อัปเป็นขั้น ${t + 1} แล้ว!`, `Upgraded to tier ${t + 1}`);
-    for (let i = 0; i < 8; i++) fx("star", 195 + (Math.random() - 0.5) * 200, G.L.bgDio.toY(700) + (Math.random() - 0.5) * 160, { sp: 40 });
+    if (G.scene === "shop") for (let i = 0; i < 8; i++) fx("star", 195 + (Math.random() - 0.5) * 200, G.L.bgDio.toY(700) + (Math.random() - 0.5) * 160, { sp: 40 });
   } else if (act === "wear") wear();
+  else if (act === "off") save.decorEq = "decor-none";
   else if (act === "clear") { placedDecor().forEach((d) => (save.decorOff[d.id] = true)); save.decorEq = "decor-none"; }
   else if (act === "toggle") { if (save.decorOff[id]) delete save.decorOff[id]; else save.decorOff[id] = true; }
   if (it.kind === "hat" && G.chef) { G.chef.hop = 0.45; quackDuck(G.chef, true); }
-  G.shopTryHat = null; persist(); setCoins(true); G.bgs = {}; renderShop();
+  G.shopTry = null; persist(); setCoins(true); G.bgs = {};
+  if (G.scene !== "decor") renderShop(); else if (act === "buy" || act === "up") decorate.bought(id);
 }
 // v5c push5: keep "ร้านเครื่องมือเชฟ" on one line on any phone/font — shrink 1px at a time (20 → ≥14px) until it fits
 function fitShopTitle() {
@@ -3313,14 +3302,18 @@ function layoutShopChef() {
     document.documentElement.style.setProperty("--shopcx", cx + "px");
   } else { ch.x = 83; ch.y = G.st + 200; ch.scale = 142 / DUCK_H; }
 }
-function updateShopCaption() {
-  const sk = shopItem(save.hat) || shopItem("hat-classic");
-  $("#shop-preview-caption").innerHTML = `${save.names.chef}<small>${save.hat && save.hat !== "hat-classic" ? sk.th : "ยังไม่ได้ใส่สกิล"}</small>`;
+function updateShopCaption() { // the chef's name with the skill she uses, or the thing being tried on
+  const it = shopItem(G.shopTry || (shopTab === "plate" ? save.plate : save.hat)) || shopItem("hat-classic"), none = it.id === "hat-classic";
+  $("#shop-preview-caption").innerHTML = `${G.shopTry ? it.th : save.names.chef}<small>${G.shopTry ? "ลองดูอยู่" : none ? "ยังไม่ได้ใส่สกิล" : it.th}</small>`;
 }
+// the decorating page (js/decorate.js): the decoration and corner tabs of the shop page open it
+const decorate = createDecorate({ G, $, audio, txt, lang: uiLang, reduced, extents, toClient: (x, y) => ({ x: G.ox + x * G.s, y: G.oy + y * G.s }), fx, buzz, persist, totalStars, cornerOpen, activeCorner,
+  save: () => save, act: (id, a) => shopAction(id, a), ripple: (e) => tapRipple(e), atmos: (c) => drawAtmos(c, "decor") });
+SCENES.decor = decorate.scene;
 SCENES.shop = {
   enter() {
     const L = G.L;
-    G.shopTryHat = null;
+    G.shopTry = null;
     G.chef = makeDuck(HUMAN, 0, 0, 1); G.chef.entrance = 0;
     layoutShopChef();
     G.cust = null;
@@ -3329,11 +3322,8 @@ SCENES.shop = {
   },
   update(dt) { if (G.chef) updateDuck(G.chef, dt); },
   draw(c) {
-    const r = G.L.bgDio;
-    if (G.wide) shopDynamic(c);
-    drawFestival(c);
-    if (G.chef) drawDuckS(c, G.chef);
-    if (!G.wide) { drawDecor(c, r, "back"); drawDecor(c, r, "front"); } // round 4b: desktop — the diorama decor is hidden with its strip (it would float over the panel's edges)
+    if (G.wide) shopDynamic(c); else { drawFestival(c); drawDecor(c, G.L.bgDio, "shop"); }
+    if (G.chef) { drawDuckS(c, G.chef); if (shopTab === "plate") { const h = duckH(G.chef); drawPlate(c, G.chef.x, G.chef.y - h * 0.43, h * 0.19, 0.8, false, shopItem(G.shopTry || save.plate)?.img || "plate"); } } // she shows the plate you are looking at
   },
   down(p) { const ch = G.chef; if (ch) if (Math.abs(p.x - ch.x) < 60 && p.y < ch.y && p.y > ch.y - duckH(ch)) { quackDuck(ch, true); ch.hop = 0.45; burst("heart", ch.x, ch.y - duckH(ch) * 0.8, 3, 90, { max: 1.1, g: -40 }); } },
 };
@@ -3622,20 +3612,10 @@ function tapRipple(e) {
   r.style.left = e.clientX + "px"; r.style.top = e.clientY + "px"; document.body.appendChild(r); ripples++;
   setTimeout(() => { r.remove(); ripples--; }, 420);
 }
-// owned decor drawn into the painted shop. back = wall / ceiling items, front = floor items (in front of the counter)
-function drawDecor(c, r, layer) {
-  for (const id in DECOR_POS) {
-    const it0 = shopItem(id); if (!it0 || (it0.cosmetic ? !save.owned[id] || save.decorOff[id] : save.decorEq !== id)) continue;
-    const it = it0, im = it && IMG[it.img], P = DECOR_POS[id]; if (!im) continue;
-    const front = !!P.front;
-    if ((layer === "front") !== front) continue;
-    const h = P.h * r.k, w = h * im.width / im.height, x = r.toX(P.x), y = r.toY(P.y);
-    c.save();
-    if (front) { c.fillStyle = "rgba(80,36,18,.22)"; ell(c, x, y - 2, w * 0.4, h * 0.05); c.fill(); }
-    c.drawImage(im, x - w / 2, y - h, w, h);
-    if (id === "decor-lantern") { c.globalCompositeOperation = "lighter"; drawGlow(c, x, y - h * 0.12, h * 0.5, 0.22 + Math.sin(G.t * 1.7) * 0.04); }
-    c.restore();
-  }
+// the placed pieces (js/decorate.js) in whichever painted room is on screen; kept inside the window, also where a wide or short one crops the painting
+function drawDecor(c, r, room) {
+  const e = extents(), m = depthOn() ? 14 : 2; // the backdrop layer is drawn a little larger and shifts with the pointer
+  drawPieces(c, save, room, r, { t: reduced() ? 0 : G.t, still: reduced(), view: { x0: e.x0 + m, x1: e.x1 - m, y0: e.y0, y1: e.y1 - m } });
 }
 
 // shared shop drawing: living light over the painted shop (oven fire, lamps, fairy bulbs) + decor + customer
@@ -3645,6 +3625,7 @@ function shopDynamic(c, noCust = false) {
   if (room) {
     c.save(); c.globalCompositeOperation = "lighter";
     drawGlow(c, O.x, O.y, O.r * 1.5, reduced() ? .22 : .22 + Math.sin(G.t * 2.1) * .035, "236,150,90"); c.restore();
+    drawFestival(c, B.y + (pt ? 108 : 126) * (pt ? B.k : B.w / 1672)); drawDecor(c, pt ? B : { x: B.x, y: B.y, k: B.w / 1672 }, pt ? "port" : "wide");
     if (G.cust && G.scene !== "title" && !noCust) drawDuckS(c, G.cust);
     return;
   }
@@ -3655,9 +3636,7 @@ function shopDynamic(c, noCust = false) {
   BG.shop.bulbs.forEach(([x, y], i) => drawGlow(c, B.toX(x), B.toY(y), 15, 0.35 + Math.sin(t * 2 + i * 1.7) * 0.22));
   c.restore();
   drawFire(c, O.x, O.y + O.r * 0.35, O.r * 0.35, O.r * 0.55, t, 0.55);
-  drawFestival(c);
-  drawDecor(c, B, "back");
-  if (G.scene !== "title") drawDecor(c, B, "front");
+  drawFestival(c); drawDecor(c, B, "shop");
   if (G.cust && G.scene !== "title" && !noCust) drawDuckS(c, G.cust);
 }
 
@@ -3763,53 +3742,8 @@ function positionChefSpeech() {
   el.style.top = Math.round(top) + "px";
 }
 
-// ── v5b: star-unlocked corners / festivals ──
-function cornerCards() {
-  const ts = totalStars();
-  return CORNERS.map((c) => {
-    const open = ts >= c.stars, on = save.corner === c.id && open;
-    const ico = c.id === "lantern" && IMG["decor-1"] ? `<img src="${imgURL("decor-1")}" alt="">` : `<img src="${imgURL("fx/star")}" alt="">`;
-    const btn = !open ? `<span class="need"><img src="${UI("ui-lock")}" alt=""><img src="${UI("ui-star")}" alt="">${ts}/${c.stars}</span>` : `<button class="buy corner${on ? " on" : " use"}" data-c="${c.id}">${on ? "เปิดอยู่" : "เปิดมุมนี้"}</button>`;
-    return `<div class="it wide${open ? " owned" : " locked"}${on ? " on" : ""}">${ico}<span class="cw"><b>${c.th}</b><small>ปลดล็อกที่ ${c.stars} ดาว</small><span class="csub">${c.sub}</span></span>${btn}</div>`;
-  }).join("");
-}
-function cornerAction(id) {
-  audio.tap(); buzz(6);
-  save.corner = save.corner === id ? null : id; persist();
-  if (save.corner) { toast("เปิดมุมพิเศษแล้ว!", "Corner on!"); audio.fanfare(true); for (let i = 0; i < 8; i++) fx("sparkle", 195 + (Math.random() - 0.5) * 240, G.st + 80 + Math.random() * 120, { sp: 30 }); }
-  renderShop();
-}
-// festival decor over the painted shop: tint + lantern garland (Loy Krathong) or snow + cool bulbs (winter)
-function drawFestival(c) {
-  const f = activeCorner(); if (!f) return;
-  const e = extents(), lp = G.scene === "title" && $(".logo-panel"), top = lp ? lp.offsetTop + lp.offsetHeight + $(".logo").offsetTop - 18 : G.scene === "shop" ? G.st + 64 : G.st + 64;
-  c.save();
-  c.fillStyle = f.tint; c.fillRect(e.x0, e.y0, e.x1 - e.x0, e.y1 - e.y0);
-  // garland string
-  c.strokeStyle = "rgba(107,62,42,.75)"; c.lineWidth = 2;
-  c.beginPath(); for (let x = -10; x <= 400; x += 10) { const y = top + 26 + Math.sin((x / 400) * Math.PI * 3) * 10; x === -10 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke();
-  for (let i = 0; i < 9; i++) {
-    const x = 18 + i * 44, y = top + 26 + Math.sin((x / 400) * Math.PI * 3) * 10, sw = Math.sin(G.t * 1.6 + i) * 0.08;
-    c.save(); c.translate(x, y); c.rotate(sw);
-    if (f.id === "lantern") {
-      const col = ["#E8735A", "#F2C45A", "#F49286"][i % 3];
-      c.globalCompositeOperation = "lighter"; drawGlow(c, 0, 16, 26, 0.18 + Math.sin(G.t * 2 + i) * 0.05); c.globalCompositeOperation = "source-over";
-      c.strokeStyle = PAL.outline; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 5); c.stroke();
-      c.fillStyle = col; ell(c, 0, 16, 10, 12); c.fill(); c.stroke();
-      c.strokeStyle = "rgba(107,62,42,.45)"; c.beginPath(); c.moveTo(0, 4); c.lineTo(0, 28); c.moveTo(-6, 6); c.quadraticCurveTo(-10, 16, -6, 26); c.moveTo(6, 6); c.quadraticCurveTo(10, 16, 6, 26); c.stroke();
-      c.fillStyle = "#F2C45A"; c.strokeStyle = PAL.outline; rr(c, -5, 26, 10, 4, 2); c.fill(); c.stroke();
-    } else {
-      c.globalCompositeOperation = "lighter"; drawGlow(c, 0, 6, 14, 0.3 + Math.sin(G.t * 2 + i * 1.7) * 0.2, "170,210,255"); c.globalCompositeOperation = "source-over";
-      c.fillStyle = i % 2 ? "#DCEBFF" : "#FFFFFF"; c.strokeStyle = PAL.outline; c.lineWidth = 1.5; ell(c, 0, 7, 4.5, 6); c.fill(); c.stroke();
-    }
-    c.restore();
-  }
-  if (f.id === "winter") { // gentle snow
-    c.fillStyle = "rgba(255,255,255,.85)";
-    for (let i = 0; i < 46; i++) { const sp = 18 + (i % 5) * 6, x = ((i * 97.3 + Math.sin(G.t * 0.7 + i) * 14) % 400 + 400) % 400 - 5, y = ((G.t * sp + i * 71) % (e.y1 - e.y0 + 20)) + e.y0 - 10; circ(c, x, y, 1.4 + (i % 3) * 0.8); c.fill(); }
-  }
-  c.restore();
-}
+// star-unlocked corner that is switched on, over the painted room: y = where the room's own string hangs (default: just under the HUD)
+function drawFestival(c, y = 0) { const f = activeCorner(); if (f) drawCorner(c, f, extents(), Math.max(y, G.st + 66), reduced() ? 0 : G.t); }
 
 // ── main loop ──────────────────────────────────────────────
 let last = performance.now();
@@ -4020,7 +3954,7 @@ function render() {
   G.cbDrawn = sc === "cookbook";
   const bgName = { title: "shop", order: "shop", serve: "shop", result: "shop", cookbook: "book", dayend: "shop", shop: "dio", oven: "oven", creator: "creator", album: "shop" }[sc] || "table";
   const dOn = depthOn();
-  if (sc !== "result") { if (dOn) { ctx.save(); bgXf(ctx); } ctx.drawImage(bg(bgName), shx * G.dpr * G.s, shy * G.dpr * G.s, cv.width, cv.height); if (dOn) ctx.restore(); }
+  if (sc !== "result" && sc !== "decor") { if (dOn) { ctx.save(); bgXf(ctx); } ctx.drawImage(bg(bgName), shx * G.dpr * G.s, shy * G.dpr * G.s, cv.width, cv.height); if (dOn) ctx.restore(); }
   const k = G.s * G.dpr, base = () => ctx.setTransform(k, 0, 0, k, (G.ox + shx * G.s) * G.dpr, (G.oy + shy * G.s) * G.dpr);
   const back = () => { ctx.setTransform(1, 0, 0, 1, 0, 0); bgXf(ctx); ctx.transform(k, 0, 0, k, (G.ox + shx * G.s) * G.dpr, (G.oy + shy * G.s) * G.dpr); }; // r13: painted backdrop layer (overscaled + shifted)
   base();
@@ -4030,7 +3964,6 @@ function render() {
     back(); shopDynamic(ctx); base();
     drawCounterLayer();
     drawAtmos(ctx, "title");
-    if (!portTitle()) { back(); drawDecor(ctx, shopR(), "front"); base(); }
     ctx.save(); ctx.translate(fgX(), fgY()); // r13: foreground duck layer
     if (G.chef && !G.wide) { const c = ctx, x = G.chef.x, y = G.chef.y - 2; c.save(); c.translate(x, y); c.scale(1, 0.2); // r8: firmer contact shadow on the stone floor
       const gr = c.createRadialGradient(0, 0, 0, 0, 0, 46); gr.addColorStop(0, "rgba(70,34,18,.34)"); gr.addColorStop(0.6, "rgba(70,34,18,.16)"); gr.addColorStop(1, "rgba(70,34,18,0)");
@@ -4040,6 +3973,7 @@ function render() {
   } else if (sc === "order" || sc === "serve") {
     // Fix v3: no bg-shop-front occlusion here — the customer stands in front of the counter, fully visible.
     if (sc === "serve") {
+      shopDynamic(ctx, true); // the room and its decorations stay behind the plate
       const L = G.L, k = serveK(), x = SERVE_PLATE_X + (G.wide ? 62 : 0), y = counterNow() + (G.wide ? 2 : -6); // round 4: bigger served pizza on desktop windows
       // v4: painted plate under the served pizza (pizza ≈ 80% of the plate radius so the floral rim shows)
       drawPlate(ctx, x, y + L.R * k * 0.1, L.R * k * Math.max(1, G.pizza.dough) * 1.27, 0.42, true, plateKey());
@@ -4270,7 +4204,7 @@ function wireRankings() {
 }
 // r20: back + home on every page. Menus, the order page and the result pages carry the pair at the top left; while cooking the order card
 // lives there, so the home button sits next to the gear. Leaving a level that is under way asks first.
-const NAV_PAIR = ["cookbook", "shop", "creator", "album", "order", "result", "dayend"];
+const NAV_PAIR = ["cookbook", "shop", "decor", "creator", "album", "order", "result", "dayend"];
 function navButtons(name) {
   const cooking = STEP_SCENES.includes(name);
   show("#nav-l", NAV_PAIR.includes(name)); show("#nav-home2", cooking || name === "serve");
@@ -4283,7 +4217,7 @@ function closeLeave() { show("#leave", false); G.paused = false; if (G.scene ===
 function navHome() { if (G.trans) return; if (levelUnderWay()) askLeave(); else leaveTo("title"); }
 function navBack() {
   if (G.trans) return; const S = G.scene;
-  if (S === "creator") creatorBack(); else if (S === "shop") goto(G.shopBack === "title" ? "title" : "cookbook"); else if (S === "album") goto(G.albumBack || "title");
+  if (S === "creator") creatorBack(); else if (S === "decor") goto("shop"); else if (S === "shop") goto(G.shopBack === "title" ? "title" : "cookbook"); else if (S === "album") goto(G.albumBack || "title");
   else if (S === "cookbook") goto("title"); else if (levelUnderWay()) askLeave(); else leaveTo("cookbook");
 }
 function wireNav() {
@@ -4516,6 +4450,8 @@ function wireUI() {
   wireBtn("#t-daily-play", () => openDaily());
   wireBtn("#coins", () => {
     if (["title", "cookbook", "dayend"].includes(G.scene)) { G.shopBack = G.scene; goto("shop"); return; }
+    if (G.scene === "shop") return;
+    if (G.scene === "decor") { goto("shop"); return; }
     // mid-level: a small tip under the pill (never over the card), the shop opens after the level
     let t = $("#coin-tip"); if (!t) { t = document.createElement("div"); t.id = "coin-tip"; $("#hud").appendChild(t); }
     t.textContent = `มี ${save.coins} เหรียญ · ไปหน้าสกิลเชฟได้หลังจบด่าน`; t.classList.remove("hide"); animIn(t);
@@ -4546,7 +4482,8 @@ function wireUI() {
   wireBtn("#btn-de-map", () => afterLevel(DAY_COUNT + 1));
   wireBtn("#btn-de-retry", () => startDay(G.day.n));
   wireBtn("#btn-de-next", () => afterLevel(G.day.n));
-  document.querySelectorAll("#shop-tabs .tab").forEach((t) => t.addEventListener("click", (e) => { shopTab = t.dataset.k; audio.tap(); tapRipple(e); renderShop(); }));
+  document.querySelectorAll("#shop-tabs .tab").forEach((t) => t.addEventListener("click", (e) => { audio.tap(); tapRipple(e); if (["decor", "corner"].includes(t.dataset.k)) { G.decorTab = t.dataset.k; goto("decor"); return; } shopTab = t.dataset.k; G.shopTry = null; renderShop(); }));
+  decorate.wire();
   wireBtn("#btn-close", () => closeSettings());
   wireBtn("#btn-retry", () => { G.day.results.pop(); if (G.memory) G.memArm = G.memLast; goto("order"); });
   wireBtn("#btn-tut-ok", () => { tutHide(); });
@@ -4774,7 +4711,7 @@ function exposeHook() {
     clearLevel(n) { save.days[n] = Math.max(save.days[n] || 0, 1); persist(); if (G.scene === "album") renderAlbum(); },
     setMet(id, n) { save.met[id] = n; persist(); if (G.scene === "album") renderAlbum(); },
     looks: () => LOOKS.map((i) => ({ id: i.id, kind: i.kind, price: i.price, tile: i.tile, shown: !i.tile || !!IMG[tileKey(i)] })),
-    get lookTab() { return lookTab; },
+    get lookTab() { return lookTab; }, decor: () => decorate.geom(),
     goto: (sc) => goto(sc),
     openSecret: () => openSecret(), makeSecret: (p) => makeSecret(p), heat: () => G.heatM, openIntro: (n) => openIntro(n), startDay: (n) => startDay(n), // batch 13 QA
     toOrder(i) { if (G.day) { G.day.i = i; goto("order"); } return G.day && G.day.orders.map((o) => o.cust + (o.guest ? "*" : "")); },
@@ -4832,7 +4769,7 @@ function wireHistory() {
     const S = G.scene;
     if (S === "title") { history.back(); return; }
     guard();
-    if (S === "creator") creatorBack(); else if (S === "shop") $("#btn-shop-back").click(); else if (S === "album") $("#al-back").click();
+    if (S === "creator") creatorBack(); else if (S === "decor") goto("shop"); else if (S === "shop") $("#btn-shop-back").click(); else if (S === "album") $("#al-back").click();
     else if (S === "cookbook") goto("title"); else if (S === "dayend" || S === "result") { /* use the buttons */ } else openSettings();
   });
 }

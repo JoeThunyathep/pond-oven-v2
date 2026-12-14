@@ -1,0 +1,44 @@
+/* Decorating the shop (js/decorate.js): the painted room is the page, the catalogue is a low shelf along the bottom that folds away.
+   --dcx0 / --dcw / --dcb: the window's left edge, width and the strip below the stage, in stage px. */
+#decor { position: absolute; inset: 0; }
+#decor > * { position: absolute; }
+.dc-tray { left: var(--dcx0, 0); width: var(--dcw, 390px); bottom: 0; box-sizing: border-box; pointer-events: auto; padding: 12px 10px calc(var(--sb) - 13px); display: grid; grid-template-columns: minmax(0, 1fr) 44px; grid-template-areas: "tabs fold" "info info" "row row"; gap: 5px 8px;
+  background: var(--grain), linear-gradient(#fff6e2, #f6e2bd); border-top: 3px solid #7a4526; box-shadow: 0 -6px 16px rgba(70,30,12,.3); transition: transform .34s cubic-bezier(.3, .9, .35, 1); }
+.dc-tray::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: linear-gradient(#c98a50, #a8683a); border-bottom: 2px solid #7a4526; } /* the shelf's wooden lip */
+.dc-tray::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc(var(--dcb, 0px) + 60px); background: #f6e2bd; }
+.folded .dc-tray { transform: translateY(calc(100% + 30px)); visibility: hidden; transition: transform .34s cubic-bezier(.5, 0, .8, .4), visibility 0s .34s; }
+.dc-tabs { grid-area: tabs; display: flex; gap: 6px; min-width: 0; padding-top: 3px; }
+.dc-tabs .tab { flex: 0 1 132px; min-height: 40px; font-size: 15px; border-radius: 13px; }
+#dc-fold { grid-area: fold; width: 44px; height: 44px; margin-top: 1px; padding: 0; display: grid; place-items: center; color: #6b3a1e; cursor: pointer; background: none; border: 0 solid transparent; border-image: url("../assets/img/ui/btn-cream.webp?v=20261214r24") 62 62 62 62 fill / 13px / 0 stretch; filter: drop-shadow(0 2px 0 rgba(120,72,40,.4)); }
+#dc-fold:active { transform: translateY(2px); }
+.dc-info { grid-area: info; min-width: 0; height: 50px; display: flex; align-items: center; gap: 7px; padding: 0 2px; } body:not(.wide) .dc-alt { display: none !important; } /* phones: the card itself places it and puts it away */
+.dc-t { flex: 1 1 0; min-width: 0; color: #5a2a14; } .dc-t b { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; font-weight: 400; font-size: 16.5px; line-height: 1.35; }
+.dc-en { font-style: normal; font-family: var(--en); font-size: 12.5px; color: #8a6248; } .dc-tier { font-style: normal; font-size: 12.5px; line-height: 17px; padding: 0 7px; border-radius: 9px; background: #f0b53c; color: #4a2212; }
+body:not(.wide) .dc-own .dc-en { display: none; }
+.dc-t span { display: flex; align-items: center; gap: 4px; font-size: 13.5px; line-height: 1.4; color: #2c6b53; } .dc-t em { font-style: normal; } .dc-t .pk-ico { width: 17px; height: 17px; flex: none; }
+.dc-info .btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; min-height: 44px; font-size: 16px; line-height: 1.2; } .dc-info .btn img { width: 18px; height: 18px; object-fit: contain; }
+.dc-info .btn.mint { padding: 9px 13px 7px 17px; border-image-width: 19px 10px 10px 30px; } .dc-info .btn.cream { padding: 5px 15px 9px; } .dc-info .btn.poor { filter: saturate(.35) brightness(1.08) drop-shadow(0 3px 0 rgba(70,60,50,.4)); }
+.dc-x { flex: none; position: relative; width: 34px; height: 34px; padding: 0; border: 2px solid #b5533f; border-radius: 50%; background: #fff4ea; color: #a8402f; font: 16px/1 var(--en); cursor: pointer; pointer-events: auto; } .dc-x::after { content: ""; position: absolute; inset: -7px; }
+.dc-row { grid-area: row; min-width: 0; display: flex; gap: 7px; overflow-x: auto; overflow-y: hidden; padding: 3px 3px 6px; margin: 0 -4px; pointer-events: auto; touch-action: pan-x; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; --fl: 0px; --fr: 0px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+.dc-row::-webkit-scrollbar { display: none; } .dc-row.fl { --fl: 26px; } .dc-row.fr { --fr: 26px; }
+.dc-row > :first-child { margin-left: auto; } .dc-row > :last-child { margin-right: auto; }
+/* picture cards: the Dress-up card's look (.crti / .crp / .crf in r20.css) */
+.dc-card { flex: none; width: 76px; height: 82px; padding: 0; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; border-radius: 13px; border: 2px solid #c79c74; background: #fffaf0; box-shadow: 0 2.5px 0 #c79c74; font-family: var(--th); cursor: pointer; pointer-events: auto; touch-action: pan-x; transition: transform .12s; }
+.dc-card:active { transform: translateY(2px) scale(.97); } .dc-card .crf { width: 100%; }
+.dc-card .crp img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px 5px 2px; box-sizing: border-box; object-fit: contain; }
+.dc-card.dc-big { width: 112px; } .dc-card.dc-big .crp img { padding: 0; object-fit: cover; }
+.dc-card.on { border: 2.5px solid #3f8a50; box-shadow: 0 2.5px 0 #3f8a50; background: #f4fbf0; } .dc-card.sel { box-shadow: 0 2.5px 0 #c79c74, 0 0 0 2.5px #f0b53c; } .dc-card.on.sel { box-shadow: 0 2.5px 0 #3f8a50, 0 0 0 2.5px #f0b53c; }
+.dc-card.try { border: 2.5px dashed #2f9a5f; background: #eefaf0; }
+.dc-chip { position: absolute; right: 2px; top: 2px; padding: 0 4px; border-radius: 8px; background: #e2725b; color: #fff; font: normal 12px/15px var(--en); }
+#dc-tag { left: 0; top: 0; z-index: 1; padding: 2px 12px 4px; border-radius: 14px; border: 2px solid #1f6b43; background: #2f9a5f; color: #fff; font-size: 15px; line-height: 1.4; white-space: nowrap; box-shadow: 0 2px 0 #1f6b43; }
+#dc-open { left: 50%; bottom: calc(var(--sb) + 2px); transform: translateX(-50%); display: none; align-items: center; gap: 8px; min-height: 52px; padding: 5px 20px 10px 12px; font-size: 18px; white-space: nowrap; } #dc-open img { width: 34px; height: 34px; object-fit: contain; } #dc-open b { font-weight: 400; }
+.folded #dc-open { display: flex; animation: dcIn .3s .16s backwards cubic-bezier(.3, 1.5, .5, 1); } @keyframes dcIn { from { transform: translate(-50%, 90px); } }
+/* wide windows: one line of controls above the cards */
+body.wide .dc-tray { grid-template-columns: auto minmax(0, 1fr) 46px; grid-template-areas: "tabs info fold" "row row row"; gap: 4px 20px; padding: 13px max(14px, calc(var(--dcw) / 2 - 560px)) calc(var(--sb) - 12px); }
+body.wide .dc-tabs .tab { flex: 0 0 136px; min-height: 42px; font-size: 16px; } body.wide .dc-info .btn { font-size: 18px; min-height: 46px; } body.wide .dc-t b { font-size: 19px; } body.wide .dc-t span { font-size: 15px; }
+body.wide .dc-row { gap: 10px; } body.wide .dc-card { width: 88px; height: 94px; } body.wide .dc-card.dc-big { width: 136px; } body.wide .dc-card .crf { height: 22px; font-size: 14px; }
+body.rm .dc-tray, body.rm #dc-open { transition: none; animation: none; } @media (prefers-reduced-motion: reduce) { .dc-tray, #dc-open { transition: none !important; animation: none !important; } }
+
+/* skills and plates: the picture is a button that shows the thing on the chef */
+.prow button.pic { padding: 0; cursor: pointer; pointer-events: auto; touch-action: pan-y; } .prow button.pic:active { transform: scale(.95); } .prow.try .pic { border-color: #2f9a5f; box-shadow: 0 0 0 3px rgba(47,154,95,.35); }

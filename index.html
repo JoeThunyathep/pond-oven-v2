@@ -34,6 +34,7 @@
 <link rel="preload" href="assets/fonts/KabKabRounded-Regular.woff2?v=20261214r24" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=20261214r24">
 <link rel="stylesheet" href="css/r20.css?v=20261214r24">
+<link rel="stylesheet" href="css/decorate.css?v=20261214r24">
 </head>
 <body>
 <noscript>เปิด JavaScript เพื่ออบพิซซ่าให้เพื่อนเป็ด · Please enable JavaScript to play Pond Oven.</noscript>
@@ -199,6 +200,18 @@
     <div id="shop-preview-caption" aria-live="polite"></div>
     <button id="btn-support" class="sup-jar" aria-label="สนับสนุนทีมทำเกม"><img src="assets/img/ui/ui-tipjar.webp" alt=""><span><b>เลี้ยงขนมทีมเชฟ</b><small>สนับสนุนทีมทำเกม</small></span></button>
     <button id="btn-shop-back" class="btn plank shop-back">กลับ<small>Back</small></button>
+  </div>
+
+  <!-- Decorating the shop: the room is the page, the catalogue a low tray (js/decorate.js) -->
+  <div id="decor" class="hide">
+    <div id="dc-tag" class="hide" data-noglue></div>
+    <button id="dc-open" class="btn cream"><img src="assets/img/ui/tile-tools.webp" alt=""><b></b></button>
+    <div class="dc-tray">
+      <div class="dc-tabs" id="dc-tabs"><button class="tab on" data-k="decor">ของแต่งร้าน</button><button class="tab" data-k="corner">มุมพิเศษ</button></div>
+      <button id="dc-fold"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="dc-info" id="dc-info" aria-live="polite"></div>
+      <div class="dc-row scroll" id="dc-row" data-hrow></div>
+    </div>
   </div>
 
   <!-- v5c: Chef creator «แต่งตัวเชฟ» (looks only · play coins · no perks); built in js (renderCreator) -->
