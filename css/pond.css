@@ -17,6 +17,7 @@ body:not(.wsteps) #tray-labels.six span { padding: 0 3px; letter-spacing: -.2px;
 .in-story.by { display: grid; grid-template-columns: 46px 1fr; gap: 0 9px; align-items: center; } .in-story.by > img { width: 46px; height: 46px; border-radius: 50%; background: #F8E6C4; border: 2px solid var(--line-s); box-sizing: border-box; }
 /* the level's end: the seal before "a new recipe" had no size of its own and filled the card */
 .de-new { flex-wrap: wrap; } .de-new span { display: inline-flex; align-items: center; gap: 5px; } .de-new span > img { width: 28px; height: 28px; flex: none; object-fit: contain; }
+.hf-w { display: inline-block; } /* a line breaks between the two halves, not inside a name */
 /* book 2 is open */
 .pd-card { transform: scale(var(--s)); position: relative; width: 340px; box-sizing: border-box; background: var(--grain), var(--cream); border: 3px solid var(--line); border-radius: 26px; box-shadow: 0 4px 0 rgba(107,62,42,.55); padding: 12px 16px 16px; text-align: center; }
 .pd-card.in { animation: bubbleIn .35s cubic-bezier(.3,1.7,.5,1); } body.rm .pd-card.in { animation: none; }

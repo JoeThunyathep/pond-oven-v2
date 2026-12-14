@@ -2911,7 +2911,7 @@ SCENES.result = {
     const pool = def[lk] || def[s.tier], prevLine = (G.lastLine ||= {})[def.th];
     const lines = pool.length > 1 ? pool.filter((l) => l[0] !== prevLine) : pool, [lth, len] = lines[(save.served + G.day.i) % lines.length]; G.lastLine[def.th] = lth; // in turn, not by chance: the same tray always reads the same
     $("#r-line").innerHTML = `<b>${def.th}:</b> “${lth}”<small>${len}</small>`;
-    $("#r-name").innerHTML = `พิซซ่า${rec.th}<small>${rec.en}</small>`;
+    $("#r-name").innerHTML = `${G.order.halves ? rec.th.split(" ").map((w, i) => `<span class="hf-w">${i ? "" : "พิซซ่า"}${w}</span>`).join(" ") : "พิซซ่า" + rec.th}<small>${rec.en}</small>`;
     $("#r-xp").textContent = `ถาด ${G.day.i + 1}/${G.day.orders.length}`;
     animIn($(".r-bubble")); animIn($("#r-xp"));
     // fix1201 (effects board row 5): stars every 280 ms with a ray burst + C–E–G, short fanfare after the last star,
@@ -4912,7 +4912,7 @@ function exposeHook() {
         scene: G.scene, step: G.step, stepId: STEPS[G.step]?.id ?? null, transitioning: !!G.trans, paused: !!G.paused,
         ai: aiState(),
         customer: G.order?.cust ?? null, customerName: G.cust?.def.en ?? null, recipe: G.order?.recipe ?? null,
-        need: G.order ? G.order.need : null, reqs: G.order ? G.order.reqs : [], trays: G.order ? G.order.trays : [],
+        need: G.order ? G.order.need : null, reqs: G.order ? G.order.reqs : [], halves: G.order?.halves || null, trays: G.order ? G.order.trays : [],
         day: G.day ? { n: G.day.n, i: G.day.i, orders: G.day.orders.length, results: G.day.results } : null, dayResult: G.dayResult || null,
         coins: save.coins, served: save.served, days: save.days, unlocked: unlockedDay(),
         hat: save.hat, plate: save.plate, owned: save.owned,
