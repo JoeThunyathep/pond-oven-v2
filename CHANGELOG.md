@@ -6,6 +6,13 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
 - Settings link to the guide. The game itself is unchanged.
 
+## 20261214r30 · Keep your shop, and a duck that answers what you asked · 14 Dec 2026
+- A new player is told once, before the first play, what the game stores (shop and play log on the device, login cookies only with an account, no ads, no tracking). Players from before see it once on the title page. Settings has a row for it, and the privacy page names every cookie and storage key in both languages.
+- After naming the shop a new player is offered a free account. It can be skipped, with a warning that a save without an account can get lost.
+- Change the password with the old one, or use "ลืมรหัสผ่าน" (forgot password) and set a new one with a code by email.
+- On mood and daily orders the guest's reply starts with the taste: what is still missing, or that the craving was met. The bake is praised only when it is the one that was asked for and the pizza came out inside the green band. The tail of the result bubble no longer covers a letter of the last line.
+- A perfect pizza from a recipe is no longer told to have more toppings: the guest's own line is shown.
+
 ## 20261214r29 · The guests eat your pizza and become friends · 14 Dec 2026
 - At the counter the guest takes a slice: it lifts off the plate on strings of melted cheese and is eaten in bites, with crumbs, before the verdict. A guest who finds it burnt or so-so tries it and puts the slice back. A tap skips ahead.
 - Guests nod when a step went well, shake their head when it did not, sniff when the pizza is nearly done and dance for three stars. Their eyes follow your hand while you cook.
