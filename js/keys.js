@@ -14,7 +14,7 @@ const HINT = {
   oven: ["กดลูกศรขึ้นเพื่อดันเข้าเตา", "Press Up to slide it in"],
   slice: ["ลูกศรซ้ายขวาหมุนเส้น · เว้นวรรคเพื่อหั่น", "Left / right turn the line · Space cuts"],
 };
-/** ctx: { G, $, scene(), toast, done(), undo(), tutHide, reduced, drawHand, drawCutter, busyPointer() } */
+/** ctx: { G, $, scene(), guess(key), toast, done(), undo(), tutHide, reduced, drawHand, drawCutter, busyPointer() } */
 export function createKeys(ctx) {
   const { G, $ } = ctx, held = new Set(); let on = false, name = "", x = 0, y = 0, down = false, ang = Math.PI / 2, stroke = null;
   const S = () => ctx.scene(), vis = (q) => { const e = $(q); return !!e && e.offsetParent !== null && !e.classList.contains("hide"); };
@@ -32,6 +32,7 @@ export function createKeys(ctx) {
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
     const onButton = a && a !== document.body && a.offsetParent !== null && a.matches("button, a, [tabindex]"); // a button the player walked to with Tab keeps Enter and Space
     if (k === "Enter" && !onButton && !e.repeat) { const q = { order: "#btn-take", result: "#btn-next", dayend: "#btn-de-next" }[G.scene]; if (q && vis(q)) { use(); $(q).click(); return; } }
+    if (G.scene === "order" && ctx.guess?.(k)) { use(); return; } // three cards to choose from: 1-3, or the arrows and Enter
     if (G.scene === "serve" && (k === " " || k === "Enter") && !onButton && !e.repeat) { use(); S().down?.({ x: 195, y: 300 }); return; }
     if (!STEPS.includes(G.scene) || ctx.busyPointer()) return; enter();
     const mine = DIR[k] || k === " " || k === "Enter" || k === "Backspace" || (G.scene === "toppings" && /^[1-9]$/.test(k)); if (!mine || (onButton && (k === " " || k === "Enter"))) return; use();

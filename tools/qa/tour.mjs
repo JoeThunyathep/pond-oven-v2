@@ -13,8 +13,10 @@ async function tour([vw, vh]) { const tag = `${vw}x${vh}`, { b, p, errs } = awai
     if (want('support')) { await go('shop', 'shop', 500); await p.click('#btn-support'); await p.waitForTimeout(600); await shot('support'); await hideAll(); await idle(p, 200); }
     await go('shop', 'shop', 900); if (want('shop2')) { await p.evaluate(() => { const g = document.querySelector('.shop-grid'); for (let a = g; a; a = a.parentElement) if (a.scrollHeight > a.clientHeight + 4) { a.scrollTop = 230; break; } }); await p.waitForTimeout(300); await shot('shop2'); }
     await go('decor', 'decor', 900); await go('creator', 'creator', 900); await go('album', 'album', 800); await go('cookbook', 'cookbook', 900);
+    for (const [n, f] of [['recipes', () => window.__game.openRecipes()], ['recipe', () => document.querySelector('.rb-it[data-id="margherita"]').click()]]) if (want('recipes') || want('recipe')) { await p.evaluate(f); await p.waitForTimeout(900); await shot(n); } await p.evaluate(() => { for (let i = 0; i < 2 && window.__game.recipes().open; i++) document.querySelector('#rb-x').click(); });
     await p.evaluate(() => window.__game.openIntro(2)); await p.waitForTimeout(700); await shot('intro'); await p.evaluate(() => document.querySelector('#intro')?.classList.add('hide'));
     await p.evaluate(() => window.__game.startDay(6)); await p.waitForFunction(() => window.__game.scene === 'order', null, { timeout: 15000 }); await p.waitForTimeout(2200); await shot('order1');
+    if (want('guess')) { await p.evaluate(() => { window.__game.toOrder(2); }); await idle(p, 2400); await shot('guess'); await idle(p, 100); }
     if (process.env.CUST) { await p.evaluate(() => window.__game.forceCraving(true)); }
     await p.evaluate(() => { window.__game.toOrder(1); }); await idle(p, 900); await p.evaluate(() => window.__game.forceCraving(true)); await p.waitForTimeout(1500); await shot('order');
     await p.click('#btn-take', { force: true }); await p.waitForFunction(() => window.__game.scene === 'dough', null, { timeout: 15000 }); await idle(p, 500);

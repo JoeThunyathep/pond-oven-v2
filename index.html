@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="css/style.css?v=20261214r30">
 <link rel="stylesheet" href="css/r20.css?v=20261214r30">
 <link rel="stylesheet" href="css/friends.css?v=20261214r30">
+<link rel="stylesheet" href="css/recipes.css?v=20261214r30">
 <link rel="stylesheet" href="css/account.css?v=20261214r30">
 <link rel="stylesheet" href="css/decorate.css?v=20261214r30">
 <link rel="stylesheet" href="css/welcome.css?v=20261214r30">
@@ -106,6 +107,7 @@
       <button class="tile" id="btn-shop-t"><img src="assets/img/ui/tile-tools.webp" alt=""><b>สกิลเชฟ</b><small>Skills</small></button>
       <button class="tile" id="btn-album-t"><img src="assets/img/ui/tile-ducks.webp" alt=""><b>สมุดลูกค้า</b><small>Customers</small></button>
       <button class="tile" id="btn-rank-t"><img src="assets/img/ui/tile-rank.webp?v=20261214r30" alt=""><b>อันดับ</b><small>Rankings</small></button>
+      <button class="tile" id="btn-recipes-t"><img src="assets/img/ui/tile-recipes.webp?v=20261214r30" alt=""><b>สูตรพิซซ่า</b><small>Recipes</small></button>
     </div>
     <div id="chef-say" class="hide"><b class="cn">เชฟปิ๊ง</b><span id="chef-th"></span><small id="chef-en"></small></div>
   </div>
@@ -138,6 +140,8 @@
     <div class="b-line" id="b-line"></div>
     <div class="b-line-en" id="b-line-en"></div>
     <button id="ai-craving-toggle" class="ai-quiet" aria-pressed="false"><img class="smi" src="assets/img/ui/ico-slice.webp" alt=""> ลองออเดอร์ตามอารมณ์</button>
+    <!-- guess the pizza (js/guess.js): a feeling and three recipe cards instead of the order card -->
+    <div class="gs" id="gs"><p class="gs-en" id="gs-say" lang="en"></p><p class="gs-ask" id="gs-ask"></p><div class="gs-cards" id="gs-cards"></div></div>
     <div class="recipe-card">
       <div class="rc-title"><span id="rc-th"></span><small id="rc-en"></small></div>
       <div class="rc-items" id="rc-items"></div>
@@ -148,6 +152,7 @@
       <div class="mem-q hide" id="mem-q"><b>?</b><span>จำได้ไหมเอ่ย</span><small>Remember it!</small></div></div>
   </div>
   <button id="btn-take" class="btn jade big hide">ทำเลย!<small>Let's cook!</small></button>
+  <button id="btn-recipes" class="hide" type="button" aria-label="เปิดดูสูตรพิซซ่า · Look in the recipe book"><img src="assets/img/ui/tile-recipes.webp?v=20261214r30" alt=""><b>ดูสูตร</b></button>
   <button id="btn-peek" class="btn cream hide">ดูอีกครั้ง<small>ไม่เสียคะแนน 1 ครั้ง</small></button>
   <div id="mem-peek" class="hide"><canvas id="mem-peek-cv" width="300" height="300"></canvas><span id="mem-peek-note"></span></div>
 
@@ -362,6 +367,16 @@
   <p id="fr-count" class="fr-count"></p>
   <p id="fr-fav" class="fr-fav"></p>
   <div id="fr-letters" class="fr-letters scroll"></div>
+</div></div>
+<!-- the recipe book (js/recipebook.js): a page of its own over the home page, the level book or an order -->
+<div id="recipes" class="modal hide" data-view="index" role="dialog" aria-modal="true" aria-labelledby="rb-title"><div id="rb-stage">
+  <div class="nav-l rb-nav"><button id="rb-x" class="cb-rb" type="button" aria-label="กลับ · Back"><img src="assets/img/ui/ui-back.webp" alt=""></button><button id="rb-home" class="cb-rb" type="button" aria-label="หน้าหลัก · Home"><img src="assets/img/ui/ui-home.webp" alt=""></button></div>
+  <div id="rb-sign"><h2 id="rb-title">ตำราสูตรพิซซ่า</h2><span id="rb-count"></span></div>
+  <div id="rb-book">
+    <div class="rb-page scroll" id="rb-page1"><div id="rb-grid"></div></div>
+    <div class="rb-page scroll" id="rb-page2"><div id="rb-card" aria-live="polite"></div></div>
+    <div id="rb-arrows"><button id="rb-prev" type="button" aria-label="สูตรก่อนหน้า · Previous recipe"><img src="assets/img/ui/ui-tabL.webp" alt=""></button><button id="rb-list" class="btn cream" type="button">สูตรทั้งหมด</button><button id="rb-next" type="button" aria-label="สูตรถัดไป · Next recipe"><img src="assets/img/ui/ui-tabR.webp" alt=""></button></div>
+  </div>
 </div></div>
 <div id="ducks" class="modal hide"><div class="dk-card">
   <div class="set-ribbon">สมุดเป็ด<small>Duck friends</small></div>
