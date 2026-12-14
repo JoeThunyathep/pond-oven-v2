@@ -90,7 +90,7 @@ export function createRecipes(ctx) {
     const met = RECIPE_LIST.filter(can).length;
     $("#rb-count").innerHTML = `เจอแล้ว ${met} จาก ${RECIPE_LIST.length} สูตร`;
     $("#rb-grid").innerHTML = RECIPE_LIST.map((id) => { const R = RECIPES[id], k = can(id), b = k && bestOf(ctx.save(), id), w = where(id);
-      return `<button type="button" class="rb-it${k ? "" : " off"}${id === cur ? " sel" : ""}" data-id="${id}" aria-label="${k ? `${esc(R.th)} · ${esc(R.en)}` : `สูตรที่ยังไม่เจอ · ${esc(w.long)}`}"><span class="rb-ph">${pizzaTag(id, 172, !k)}${k ? "" : `<img class="rb-lk" src="${UI("ui-lock")}" alt="">`}</span><b>${k ? esc(R.th) : "ยังไม่เจอ"}</b><span class="rb-sub">${k ? (b ? star(b.stars) : "ยังไม่เคยเสิร์ฟ") : esc(w.th)}</span></button>`; }).join("");
+      return `<button type="button" class="rb-it${k ? "" : " off"}${id === cur ? " sel" : ""}" data-id="${id}" aria-label="${k ? `${esc(R.th)} · ${esc(R.en)}` : `สูตรที่ยังไม่เจอ · ${esc(w.long)}`}"><span class="rb-ph">${pizzaTag(id, 172, !k)}${k ? "" : `<img class="rb-lk" src="${UI("ui-lock")}" alt="">`}</span><b>${k ? esc(R.th) : "ยังไม่เจอ"}</b><span class="rb-sub">${k ? (b ? star(b.stars) : ctx.save().done?.[id] ? "เคยเสิร์ฟแล้ว" : "ยังไม่เคยเสิร์ฟ") : esc(w.th)}</span></button>`; }).join("");
     ctx.pics.paint($("#rb-grid"));
   }
   function ingredients(id) {
@@ -111,7 +111,7 @@ export function createRecipes(ctx) {
       el.innerHTML = `<div class="rb-far"><span class="rb-pic">${pizzaTag(id, 340, true)}<i>?</i></span><h2 id="rb-name">สูตรนี้ยังเป็นความลับ<span class="rb-en">A secret for now</span></h2><p><img src="${UI("ui-lock")}" alt="">${esc(w.long)}</p>${Number.isFinite(n) ? `<p class="rb-lv">“${esc(dayDef(n).th)}”</p>` : ""}</div>`;
     } else {
       const b = bestOf(ctx.save(), id), tips = tipsFor(ord && ord.recipe === id ? ord.reqs : []);
-      el.innerHTML = `<div class="rb-top"><span class="rb-pic">${pizzaTag(id, 340)}</span><div class="rb-tt"><h2 id="rb-name">${esc(R.th)}<span class="rb-en">${esc(R.en)}</span></h2><p class="rb-best">${b ? `<span>${star(b.stars)}</span><span>ดีที่สุด: ด่าน ${b.n}${b.avg ? ` · ${b.avg} คะแนน` : ""}</span>` : "ยังไม่เคยเสิร์ฟ ไปลองอบกัน!"}</p><p class="rb-note">${NOTE[id] || ""}</p></div></div>
+      el.innerHTML = `<div class="rb-top"><span class="rb-pic">${pizzaTag(id, 340)}</span><div class="rb-tt"><h2 id="rb-name">${esc(R.th)}<span class="rb-en">${esc(R.en)}</span></h2><p class="rb-best">${b ? `<span>${star(b.stars)}</span><span>ดีที่สุด: ด่าน ${b.n}${b.avg ? ` · ${b.avg} คะแนน` : ""}</span>` : ctx.save().done?.[id] ? "เคยเสิร์ฟแล้ว รอดาวดวงแรกอยู่!" : "ยังไม่เคยเสิร์ฟ ไปลองอบกัน!"}</p><p class="rb-note">${NOTE[id] || ""}</p></div></div>
         <section class="rb-s1">${ingredients(id)}</section>
         <section class="rb-s2"><h3>ทำให้เพอร์เฟกต์</h3><ul class="rb-tips">${tips.map(([k, n, t, ask]) => `<li class="${ask ? "ask" : ""}"><span class="rb-ic">${ICON[k]()}</span><b>${n}</b><span class="rb-tx">${t}</span></li>`).join("")}</ul></section>
         <section class="rb-s3"><h3>ใครชอบสูตรนี้</h3>${fans(id)}</section>`;
