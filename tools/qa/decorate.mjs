@@ -1,7 +1,7 @@
 // Decorating the shop with real clicks: preview, buy, place, put away, fold the tray, the special corners, and back out again.
 // After every step the room must really look different where the piece stands (and stay the same elsewhere), and the piece must be whole, above the tray.
 //   node decorate.mjs ../out/decorate [390x664,1440x900]      WK=1 for the Safari engine
-import { serve, open, idle, audit } from './lib.mjs'; import fs from 'fs'; import zlib from 'zlib';
+import { serve, open, idle, audit } from './lib.mjs'; import fs from 'fs';
 const out = process.argv[2] || '../out/decorate', sizes = (process.argv[3] || '390x664,320x568,360x640,390x844,700x700,820x1106,1000x864,1280x720,1440x900,1920x1080,2560x1080').split(',').map(s => s.split('x').map(Number));
 fs.mkdirSync(out, { recursive: true }); const { s, url } = await serve(); let bad = 0;
 const ALL = ['lantern', 'herb', 'lemon', 'painting', 'stool', 'bunting', 'lotus', 'cat', 'board'].map(i => 'decor-' + i), FREE = ALL.slice(2), PRICE = { 'decor-lantern': 120, 'decor-herb': 150, 'decor-lemon': 120, 'decor-painting': 300, 'decor-stool': 360, 'decor-bunting': 180, 'decor-lotus': 220, 'decor-cat': 260, 'decor-board': 280 };
