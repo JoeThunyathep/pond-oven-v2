@@ -4450,8 +4450,32 @@ const boothMode = new URLSearchParams(location.search).get("booth") === "1";
 let dailyRun=null, boothName="";
 function dailyInfo() { const date=dailyDate(), names=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"], keys=["sun","mon","tue","wed","thu","fri","sat"], override=new URLSearchParams(location.search).get("day"), actual=new Date(date+"T12:00:00Z").getUTCDay(), day=keys.includes(override)?keys.indexOf(override):actual; return {date,day,label:names[day],format:[1,4].includes(day)?"memory":[2,5].includes(day)?"special":"triple", count:[0,3,6].includes(day)?3:1}; }
 function dailyRecipe(i=0, practice=false) { const d=dailyInfo(), seed=practice?dailyRun.practiceSeed:d.date; const S=generateSecretOrder(`${seed}-${d.day}-${i}`, {met:["na","sali","klah","mali","foo","hoi"]}); S.name=["พิซซ่าริมบึง", "พิซซ่ายิ้มอุ่น", "พิซซ่าดาวน้อย"][i%3]; S.quote=S.text=["เดินเล่นริมบึงจนท้องร้อง ขอสูตรอุ่น ๆ หน่อยนะก๊าบ", "วันนี้จะเอาพิซซ่าไปแบ่งเพื่อน ช่วยอบให้หน่อยนะก๊าบ", "แวะมาหาของอร่อยหลังสวน ขอถาดพิเศษหน่อยนะก๊าบ"][rkHash(seed+String(i))*3|0]; return S; }
+// The duck's reply on mood and daily orders: first whether the asked flavour was met, then one thing about the tray.
+// Only the bake the order asked for is praised. `C.bake` is there on daily orders, whose "golden" is filed under `soft` in `constraints`.
+const MOOD_MET = { rain: "ได้ชีสอุ่น ๆ สมใจเลย", garden: "ได้ผักสดกรุบ ๆ สมใจเลย", picnic: "หวานละมุนสมใจเลย", rest: "กลมกล่อมสมใจเลย", secret: "รสตรงสูตรที่ขอเลย" };
+const MOOD_NEAR = { rain: "รสชีสยังไม่เด่นอย่างที่ขอ", garden: "รสผักสดยังไม่เด่นอย่างที่ขอ", picnic: "ยังไม่หวานละมุนอย่างที่ขอ", rest: "ยังไม่กลมกล่อมอย่างที่ขอ", secret: "รสยังไม่ตรงสูตรที่ขอ" };
+const BAKE_HIT = { soft: "อบนุ่มพอดีเลย!", golden: "อบเหลืองกรอบพอดีเลย!", crisp: "ขอบกรอบหอมดีเลย!" };
+function moodComment(s, P, C) {
+  const ev = s.critic, n = (P.toppings || []).length, side = ev.spatial.side, flavor = ev.alignment;
+  const want = C.bake || (C.constraints?.includes("crisp") ? "crisp" : "soft"), Z = bakeZone(), bakeOk = P.bake >= Z.lo && P.bake <= Z.hi; // the green band the player saw
+  const bakeOff = P.bake < C.bakeTarget ? (want === "soft" ? "แป้งยังไม่ค่อยสุก อบอีกนิดน้า" : "แป้งยังนุ่มไปนิด อบอีกหน่อยน้า") : want === "soft" ? "อบนานไปนิด เลยไม่ค่อยนุ่มน้า" : "อบนานไปนิดน้า";
+  const burnt = s.scorched || s.burnt, miss = ev.misses[0] || (n && flavor < 80 ? MOOD_NEAR[C.mood] || "รสยังไม่ตรงใจที่ขอ" : "");
+  if (miss) { const lead = miss + (miss.endsWith("ๆ") ? " " : "") + "นะก๊าบ ";
+    if (miss.length > 40) return lead.trim(); // a long list of what is missing is enough for one bubble
+    if (burnt) return lead + "แถมขอบไหม้ไปนิด เอาออกไวขึ้นน้า";
+    if (!n) return lead + "ถาดยังโล่งอยู่เลย ขอหน้าเยอะ ๆ น้า";
+    return lead + (bakeOk ? (miss.includes("แต่") ? "ยังดีที่" : "แต่") + BAKE_HIT[want] : "แถม" + bakeOff); }
+  if (!n) return "ถาดนี้ยังโล่ง ๆ อยู่เลยก๊าบ คราวหน้าขอหน้าเยอะ ๆ นะ!";
+  const lead = (MOOD_MET[C.mood] || "รสตรงใจที่ขอเลย") + "ก๊าบ ";
+  if (burnt) return lead + "แต่ขอบไหม้ไปนิด เอาออกไวขึ้นน้า";
+  if (side && ev.spatial.score < 70) return lead + "แต่หน้ากองไปทาง" + side + "หน่อยน้า";
+  if (!bakeOk) return lead + "แต่" + bakeOff;
+  if (n < 5) return lead + BAKE_HIT[want] + " ขอหน้าเพิ่มอีกนิดน้า";
+  return lead + BAKE_HIT[want];
+}
 function duckComment(s) {
   try {
+    if (G.order?.craving && s.critic) return moodComment(s, G.pizza || {}, G.order.craving);
     const P=G.pizza||{}, tops=P.toppings||[], ev=PondAI.evaluatePizza(P, (G.order&&G.order.craving)||null), sp=ev.spatial||{}, pt=s.parts||{};
     const bakeOk=(pt.bake??1)>=0.75, side=sp.side;
     if (s.scorched||s.burnt) return "ขอบไหม้ไปนิดนะก๊าบ คราวหน้าเอาออกจากเตาเร็วขึ้นหน่อยน้า แต่หน้าน่ากินมาก!";
