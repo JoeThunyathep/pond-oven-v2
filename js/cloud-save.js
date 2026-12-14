@@ -1,7 +1,7 @@
 // Keeps a logged-in player's progress with the account (server: /api/me/save). The game saves on the device as always and never waits for this.
 // Every save on the server has a number (rev). A write says which number it builds on; if another device was first, the server answers with its
 // copy and the two are merged (js/cloud-merge.js). What another device did is taken over only on the title or welcome page, never in a level.
-import { merge, pack, sane, unpack, same, V } from "./cloud-merge.js?v=20261214r30";
+import { merge, pack, sane, unpack, same, V } from "./cloud-merge.js?v=20261214r33";
 const META = "pond.cloud.v1", STASH = "pond.stash.v1";
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
 const write = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) { /* full or private: we ask the server again next time */ } };

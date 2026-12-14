@@ -1,5 +1,5 @@
 // The online side of the Rankings page: real players from server/ (names only). The pond league of in-game chefs stays in game.js.
-import { account, getBoard, openAccount } from "./account.js?v=20261214r30";
+import { account, getBoard, openAccount } from "./account.js?v=20261214r33";
 const DUCKS = ["rosie", "momo", "bobby", "plum", "sunny", "clover", "avocado", "biscuit", "berry", "puddle", "snowy", "bubble"]; // album pictures; a name always gets the same duck
 const duckOf = (name) => { let h = 7; for (const c of name.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0; return DUCKS[h % DUCKS.length]; };
 const LABEL = { all: "ตลอดกาล", day: "วันนี้", week: "สัปดาห์นี้", challenge: "ออเดอร์พิเศษ" };

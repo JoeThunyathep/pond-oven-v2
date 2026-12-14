@@ -45,11 +45,11 @@ const RAW = [
     fixed: [["na", "hawaii", [half("lotus")]], ["klah", "pond", [slices(6)]], ["mali", "margherita", [half("hawaii")]]] },
   { th: "ขุมทรัพย์กัปตันหอย", en: "The captain's treasure", introduces: "squid", by: "hoi",
     story: ["ฮอย! ข้าทอดแหได้ปลาหมึกมาเต็มลำ แถมปูอัดจากเรือตลาด ใส่กระเทียมด้วยนะลูกเรือ!", "Ahoy! My net is full of squid, and the market boat had crab sticks. Add garlic, sailor!"],
-    cust: ["hoi", "foo", "mali", "klah"], tops: upTo("ham", "sausage", "garlic", "morning", "lotus", "squid", "crab"), reqs: ["slices", "crisp", "half"], trays: 6, time: 72,
+    cust: ["hoi", "foo", "mali", "klah"], tops: upTo("ham", "sausage", "garlic", "morning", "lotus", "squid", "crab"), reqs: ["slices", "crisp", "half"], trays: 6, time: 70,
     fixed: [["hoi", "catch"], ["foo", "catch", [CRISP]], ["mali", "hawaii", [half("catch")]], ["klah", "sausage", [slices(6), CRISP]]] },
   { th: "ป่าจิ๋วลอยน้ำ", en: "The tiny floating forest", introduces: "broccoli", by: "mali",
     story: ["ต้นไม้จิ๋วลอยน้ำมาค่ะ! อ๋อ บรอกโคลีนี่เอง ขอใส่กับกุ้งตัวโตนะคะ", "Tiny trees are floating by! Oh, it's broccoli. With big shrimp, please."],
-    cust: ["mali", "na", "sali", "hoi"], tops: upTo("ham", "sausage", "garlic", "morning", "lotus", "squid", "crab", "broccoli"), reqs: ["slices", "cheese", "nox", "half"], trays: 6, time: 70,
+    cust: ["mali", "na", "sali", "hoi"], tops: upTo("ham", "sausage", "garlic", "morning", "lotus", "squid", "crab", "broccoli"), reqs: ["slices", "cheese", "nox", "half"], trays: 6, time: 68,
     fixed: [["mali", "broccoli"], ["na", "broccoli", [slices(6), nox("garlic")]], ["sali", "broccoli", [half("lotus")]], ["hoi", "catch", [CHEESE]]] },
   { th: "ฟักทองใต้แสงโคม", en: "Pumpkin by lantern light", introduces: "pumpkin", by: "sali",
     story: ["ฟักทองลูกนี้ยายปลูกเองจ้ะ เนื้อหวานมัน วางกับชีสสดก้อนนุ่ม ๆ แล้วโรยโหระพานะหลาน", "I grew this pumpkin myself, dear. Sweet and soft, with fresh mozzarella and basil."],
@@ -57,7 +57,7 @@ const RAW = [
     fixed: [["sali", "pumpkin"], ["klah", "sausage", [half("pumpkin")]], ["foo", "morning", [CRISP, slices(6)]], ["mali", "pumpkin", [THIN]], ["hoi", "catch", [half("hawaii"), slices(6)]]] },
   { th: "งานเลี้ยงตลาดเรือ", en: "The floating market feast", introduces: "recipe", unlocks: "feast", by: "klah",
     story: ["เจ้าเชฟ! คืนนี้เรือทุกลำมาเทียบท่า ทำตลาดเรือเต็มสูตรให้ทั้งบึง แล้วปิดท้ายด้วยครึ่ง-ครึ่งของข้า", "Every boat is in tonight! Make the full Floating Market for the pond, then my half and half to finish."],
-    cust: ["na", "hoi", "mali", "klah"], tops: upTo("ham", "sausage", "garlic", "morning", "lotus", "squid", "crab", "broccoli", "pumpkin", "mozza"), reqs: ["slices", "crisp", "cheese", "half"], trays: 6, time: 68,
+    cust: ["na", "hoi", "mali", "klah"], tops: upTo("ham", "sausage", "garlic", "morning", "lotus", "squid", "crab", "broccoli", "pumpkin", "mozza"), reqs: ["slices", "crisp", "cheese", "half"], trays: 6, time: 66,
     fixed: [["na", "feast"], ["hoi", "feast", [CRISP]], ["mali", "feast", [CHEESE, slices(6)]], ["klah", "pond", [half("feast"), slices(6)]]] },
 ];
 

@@ -1,6 +1,6 @@
 // r11 · AI Secret Menu — on-device prompt-to-order engine. No network, no model service, no API key.
 // Transparent keyword/theme matching (Thai + English) + seeded fallback; output is always a valid playable order.
-import { PondAI } from './pond-ai.js?v=20261214r30';
+import { PondAI } from './pond-ai.js?v=20261214r33';
 // ALL, THEMES and their toppings decide today's order for everybody (its prompt is a date, so it always takes the seeded fallback). Never add to them, or players with
 // an older page get another order than the rest. What came later sits in MORE and is used only when the caller's pantry (ctx.available) holds those toppings.
 const ALL = ['pepper','corn','tomato','mushroom','basil','olive','onion','chili','shrimp','pineapple'];

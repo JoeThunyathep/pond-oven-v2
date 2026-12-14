@@ -1,9 +1,9 @@
 // "Guess the pizza": in some orders the guest says only a feeling and the player picks the pizza from three recipe cards. It can't be failed: the right pick pays
 // a few coins once, a wrong one brings a clearer hint, and then the order is cooked like any other.
 // The pure part (fits, pickGuess, hintText ...) knows only the level and its orders, never the save: a retry asks the same question. createGuess(ctx) is the order page.
-import { RECIPES, TOPPINGS, CUSTOMERS, dayDef } from "./content.js?v=20261214r30";
-import { firstLevelOf, pizzaTag } from "./recipebook.js?v=20261214r30";
-import { rng } from "./util.js?v=20261214r30";
+import { RECIPES, TOPPINGS, CUSTOMERS, dayDef } from "./content.js?v=20261214r33";
+import { firstLevelOf, pizzaTag } from "./recipebook.js?v=20261214r33";
+import { rng } from "./util.js?v=20261214r33";
 
 export const GUESS_FROM = 6, GUESS_COINS = 10;
 export const guessKey = (def, i) => `${def.id}:${i}:g`; // in save.paid, next to the tray's own coins: paid once, and two devices keep the better one

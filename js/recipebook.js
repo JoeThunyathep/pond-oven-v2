@@ -1,7 +1,7 @@
 // The recipe book: every pizza of the game with its toppings, how to make it perfect, who loves it and the best level with it. One page lies over whatever is on
 // screen (home, level book, order), so nothing under it is entered again: closing it leaves an order exactly as it was.
 // The pure part (firstLevelOf, reached, countsFor, fansOf, bestOf, tipsFor) reads the levels and the save and keeps nothing. createRecipes(ctx) is the page.
-import { RECIPES, TOPPINGS, TOP_ORDER, CUSTOMERS, GUESTS, CORNERS, SPECIALS, dayDef, dayOrders, buildOrder, DAY_COUNT } from "./content.js?v=20261214r30";
+import { RECIPES, TOPPINGS, TOP_ORDER, CUSTOMERS, GUESTS, CORNERS, SPECIALS, dayDef, dayOrders, buildOrder, DAY_COUNT } from "./content.js?v=20261214r33";
 
 // ── what the levels say
 let seen = null;

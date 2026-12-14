@@ -1,8 +1,8 @@
 // What game.js shows when a new book opens: the card after the royal order (and once for a player who finished book 1 before there was a second one), and the shelf.
-import { bookById, isOpen, starsOf } from "./books.js?v=20261214r30";
-import { SHELF } from "./levels/book01.js?v=20261214r30";
-import { TOPPINGS } from "./content.js?v=20261214r30";
-import { halfIcon } from "./halves.js?v=20261214r30";
+import { bookById, isOpen, starsOf } from "./books.js?v=20261214r33";
+import { SHELF } from "./levels/book01.js?v=20261214r33";
+import { TOPPINGS } from "./content.js?v=20261214r33";
+import { halfIcon } from "./halves.js?v=20261214r33";
 
 /** ctx: { G, $, show, animIn, audio, toast, save(), persist, UI, imgURL, go(page, level), buy(from) } */
 export function createPondPage(ctx) {

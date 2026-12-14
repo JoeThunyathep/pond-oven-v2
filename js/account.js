@@ -1,7 +1,7 @@
 // Accounts and the online rankings (server/ = Worker pondoven-api, same address under /api). Always optional: the game never waits
 // for this file, and when the server doesn't answer everything here steps aside and the game plays as before.
 // Nothing about the player is sent before they open the login or look at the online rankings; the robot check (Turnstile) loads only with the login form.
-import { wireCloud, cloudOn, cloudOff, cloudForget, cloudFlush, cloudState } from "./cloud-save.js?v=20261214r30";
+import { wireCloud, cloudOn, cloudOff, cloudForget, cloudFlush, cloudState } from "./cloud-save.js?v=20261214r33";
 const $ = (s, r = document) => r.querySelector(s);
 const wasIn = () => /(^|; )pondoven_in=1/.test(document.cookie); // set by the server next to the login cookie: only then do we ask who this is
 let me = null, hooks = {}, root = null, view = "", after = null, busy = false, offer = false; // offer: a new player is being asked to make an account (offerAccount)

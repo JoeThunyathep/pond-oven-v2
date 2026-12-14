@@ -1,39 +1,39 @@
-import { unglue } from "./textfix.js?v=20261214r30";
-import { PondAI } from "./pond-ai.js?v=20261214r30";
-import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r30";
-import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r30";
-import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r30";
-import { REWARDS, TOPPINGS, TOP_ORDER, BASE_TOPS, TOP_PITCH, RECIPES, recipeName, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r30";
-import { ZONES, ZONE_RECT } from "./levels/book01.js?v=20261214r30";
-import { LEVELS, PAGES, BOOK1_END, bookOfLevel, bookOfPage, pagesOf, pageInBook, lastPage, starsOf } from "./books.js?v=20261214r30";
-import { halfIcon, halvesOk, spotOn } from "./halves.js?v=20261214r30";
-import { createHalf } from "./halves-ui.js?v=20261214r30";
-import { createPondPage } from "./pond-page.js?v=20261214r30";
-import { PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, bonusTotal, decorTotal, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r30";
-import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r30";
-import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r30";
-import { prepareTiers, composite } from "./cookbook.js?v=20261214r30";
-import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r30";
-import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r30";
-import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt, chew } from "./rig.js?v=20261214r30";
-import { drawTiltedPizza } from "./pizza3d.js?v=20261214r30";
-import { newBite, stepBite, drawBite, lifted, verdictAt } from "./bite.js?v=20261214r30";
-import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r30";
-import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r30";
-import { createKeys } from "./keys.js?v=20261214r30";
-import { createFriends, heartsFor } from "./friends.js?v=20261214r30";
-import { createRecipes, createPizzaPics } from "./recipebook.js?v=20261214r30";
-import { createGuess, pickGuess } from "./guess.js?v=20261214r30";
-import { POSES, IMG, BOWL, preload, imgURL, loadLazy, ensureTops, hasTops } from "./assets.js?v=20261214r30";
-import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r30";
-import { createKeyboard } from "./keyboard.js?v=20261214r30";
-import { createWelcome, createHeroPicker } from "./welcome.js?v=20261214r30";
-import { Audio } from "./audio.js?v=20261214r30";
-import { initAccount, openAccount, offerAccount, account, startPlay, finishPlay, dropPlay } from "./account.js?v=20261214r30";
-import { initConsent } from "./consent.js?v=20261214r30";
-import { renderOnline } from "./rankings-online.js?v=20261214r30";
-import { cloudTouch, cloudReady } from "./cloud-save.js?v=20261214r30";
-import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r30";
+import { unglue } from "./textfix.js?v=20261214r33";
+import { PondAI } from "./pond-ai.js?v=20261214r33";
+import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r33";
+import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r33";
+import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r33";
+import { REWARDS, TOPPINGS, TOP_ORDER, BASE_TOPS, TOP_PITCH, RECIPES, recipeName, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r33";
+import { ZONES, ZONE_RECT } from "./levels/book01.js?v=20261214r33";
+import { LEVELS, PAGES, BOOK1_END, bookOfLevel, bookOfPage, pagesOf, pageInBook, lastPage, starsOf } from "./books.js?v=20261214r33";
+import { halfIcon, halvesOk, spotOn } from "./halves.js?v=20261214r33";
+import { createHalf } from "./halves-ui.js?v=20261214r33";
+import { createPondPage } from "./pond-page.js?v=20261214r33";
+import { PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, bonusTotal, decorTotal, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r33";
+import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r33";
+import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r33";
+import { prepareTiers, composite } from "./cookbook.js?v=20261214r33";
+import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r33";
+import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r33";
+import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt, chew } from "./rig.js?v=20261214r33";
+import { drawTiltedPizza } from "./pizza3d.js?v=20261214r33";
+import { newBite, stepBite, drawBite, lifted, verdictAt } from "./bite.js?v=20261214r33";
+import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r33";
+import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r33";
+import { createKeys } from "./keys.js?v=20261214r33";
+import { createFriends, heartsFor } from "./friends.js?v=20261214r33";
+import { createRecipes, createPizzaPics } from "./recipebook.js?v=20261214r33";
+import { createGuess, pickGuess } from "./guess.js?v=20261214r33";
+import { POSES, IMG, BOWL, preload, imgURL, loadLazy, ensureTops, hasTops } from "./assets.js?v=20261214r33";
+import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r33";
+import { createKeyboard } from "./keyboard.js?v=20261214r33";
+import { createWelcome, createHeroPicker } from "./welcome.js?v=20261214r33";
+import { Audio } from "./audio.js?v=20261214r33";
+import { initAccount, openAccount, offerAccount, account, startPlay, finishPlay, dropPlay } from "./account.js?v=20261214r33";
+import { initConsent } from "./consent.js?v=20261214r33";
+import { renderOnline } from "./rankings-online.js?v=20261214r33";
+import { cloudTouch, cloudReady } from "./cloud-save.js?v=20261214r33";
+import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r33";
 
 const $ = (s) => document.querySelector(s);
 const cv = $("#cv");
@@ -1222,6 +1222,11 @@ function toast(th, en = "", kind = "good") {
   if (["dough", "sauce", "cheese", "toppings", "slice"].includes(G.scene)) {
     el.classList.add("board"); el.classList.remove("hide");
     el.style.top = Math.max(G.st + 4, Math.round(G.L.py - G.L.R * Math.max(1, G.pizza?.dough || 1) - 6 - el.offsetHeight)) + "px";
+    const card = $("#instr"), low = G.L.py + G.L.R * Math.max(1, G.pizza?.dough || 1) + 8; // r32: no room above the pizza on short phones: the chip goes below it, so the instruction stays readable
+    if (!G.wide && card.offsetHeight && el.offsetTop < card.offsetTop + card.offsetHeight - 2 && low + el.offsetHeight < (G.scene === "toppings" ? G.L.trayY - 34 : $("#bottom").offsetTop - 6)) el.style.top = Math.round(low) + "px";
+  }
+  if (G.scene === "dayend") { // r32: below the level's card, so the stars and the score stay in view
+    el.classList.remove("hide"); const card = $(".de-card"), btns = $(".de-btns"), Y = (v) => (v - G.oy) / G.s, low = Y(card.getBoundingClientRect().bottom) + 10; if (low + el.offsetHeight < Y(btns.getBoundingClientRect().top) - 6) el.style.top = Math.round(low) + "px";
   }
   el.style.left = ""; toastAvoidCard(); toastAvoidSay();
   animIn(el);
@@ -1270,6 +1275,7 @@ function setProgress(p, ready) {
   $("#btn-done").classList.toggle("off", !ready);
 }
 const hasReq = (type) => !!(G.order && G.order.reqs.find((r) => r.type === type));
+const wantsCheese = () => hasReq("cheese") || !!G.order?.craving?.constraints?.includes("cheesy"); // r32: a mood order for lots of cheese is played like the request
 const getReq = (type) => G.order && G.order.reqs.find((r) => r.type === type);
 const sliceCuts = () => { const r = getReq("slices"); return G.order?.craving?.secret ? G.order.craving.slices / 2 : r ? r.n / 2 : 4; };
 // r2b slicing guide: one faint dotted guide per needed cut, evenly spaced from the vertical (8 → 4 guides, 6 → 3, 4 → 2).
@@ -1293,7 +1299,7 @@ function setInstr(key) {
   if(G.dq && key==='slice') i={th:'หั่นผ่านกลางให้เท่ากัน · ตามจำนวนชิ้นที่จำไว้',en:'Cut through the middle, as you remember'};
   if(G.order?.craving && key==='cheese') i={th:'โรยชีสตามใจ · เสร็จแล้วแตะปุ่ม',en:'Layer as much cheese as you like'};
   if (key === "dough" && hasReq("thin")) i = INSTR.doughThin;
-  if (key === "cheese" && hasReq("cheese")) i = INSTR.cheeseX;
+  if (key === "cheese" && wantsCheese()) i = INSTR.cheeseX;
   if (key === "toppings" && half.on()) i = INSTR.toppingsHalf;
   if (key === "oven2" && hasReq("crisp")) i = INSTR.oven2c;
   const c = sliceCuts(), fill = (t) => t.replace("{c}", c).replace("{n}", c * 2);
@@ -1390,6 +1396,8 @@ function orderChips() {
   placeInstr();
 }
 function placeInstr() { const oh = $("#order").offsetHeight; if (oh) $("#instr").style.top = Math.round(G.st + Math.max(58, oh) + 8) + "px"; }
+/** recipe pieces not on the pizza yet: [[type, how many], …] */
+function missingTops() { if (half.on()) return half.missing(); /* each half by itself */ const cnt = toppingCounts(); return Object.entries(G.order.need).map(([t, n]) => [t, n - (cnt[t] || 0)]).filter((x) => x[1] > 0); }
 function toppingCounts() {
   const c = {};
   if (G.pizza) G.pizza.toppings.forEach((p) => { c[p.type] = (c[p.type] || 0) + 1; });
@@ -1573,9 +1581,9 @@ function startCustomer() {
   G.aiAdaptation=aiDirector.adaptation(); G.aiCritic=null;
   // Introduce it on tray two of the first day played, then every third served tray.
   if(!aiFirstDay) aiFirstDay=G.day;
-  const moodNow = (G.day===aiFirstDay && G.day.i===1) || (aiSessionOrders>1 && (aiSessionOrders-1)%3===0);
-  if ((order.guess || order.halves) && moodNow) aiDue=true; // a guess or a half-and-half order is never a mood order too: the mood order that was due waits for the next tray
-  if (!G.memory && !order.craving && (aiForced || (!order.guess && !order.halves && (aiDue || moodNow)))) { aiDue=false; makeCraving(order); }
+  if ((G.day===aiFirstDay && G.day.i===1) || (aiSessionOrders>1 && (aiSessionOrders-1)%3===0)) aiDue=true;
+  // r32: a mood order never takes the place of a tray with a request, the royal order, or a tray that is tried again; it waits for the next plain one. Nor of an order that says only a feeling, nor of a half-and-half one
+  if (!G.memory && !order.craving && (aiForced || (aiDue && !order.guess && !order.halves && !order.reqs.length && !G.day.def.royal && G.day.again !== G.day.i))) { aiDue=false; makeCraving(order); }
   layoutTrays();
   fillBubble(def, order); layoutCustomer();
   G.step = -1;
@@ -1811,10 +1819,10 @@ SCENES.order = {
   enter() {
     startCustomer();
     G.chef = chefPeek("L"); // polish-1202: the player's own chef peeks bottom-left (whole head in view), clear of the customer
-    G.orderShown = false;
+    G.orderShown = false; G.waitT = 0; G.waitAt = 5; G.waitN = 0;
   },
   update(dt) {
-    updateDuck(G.cust, dt); updateDuck(G.chef, dt);
+    updateDuck(G.cust, dt); updateDuck(G.chef, dt); if (G.orderShown) this.wait(dt);
     if (!G.orderShown && !G.cust.walking) {
       G.orderShown = true;
       quackDuck(G.cust, true);
@@ -1829,6 +1837,11 @@ SCENES.order = {
       G.memT -= dt; $("#mem-n").textContent = Math.max(0, Math.ceil(G.memT));
       if (G.memT <= 0) { $("#mem-q").classList.remove("hide"); animIn($("#mem-q"), "pop"); audio.plink(0.9); show("#btn-take"); animIn($("#btn-take"), "pop"); }
     }
+  },
+  wait(dt) { // r32: a guest who waits does something now and then: smells the oven, looks around the shop, sways, or turns to the chef, who waves back
+    G.waitT += dt; if (G.waitT < G.waitAt || reduced()) return; const A = G.cust.actor, n = G.waitN++ % 4; G.waitAt = G.waitT + 4.5 + Math.random() * 3; if (A.act) return;
+    if (n === 0) { lookAt(A, 0.9, -0.2, 1.5); play(A, "sniff"); } else if (n === 1) { lookAt(A, -0.9, -0.5, 1.1); setTimeout(() => { if (G.scene === "order") lookAt(A, 0.8, -0.6, 1.1); }, 1200); }
+    else if (n === 2) play(A, "dance"); else { lookAt(A, -0.6, 0.8, 1.4); play(A, "nod"); if (G.chef) setTimeout(() => { if (G.scene === "order" && G.chef) greet(G.chef); }, 450); }
   },
   draw(c) { shopDynamic(c); },
   down(p) {
@@ -1847,7 +1860,7 @@ SCENES.dough = {
   band() { const t = doughTarget(); return [t - 0.05, t + 0.07]; },
   prog() { const P = G.pizza, t = doughTarget();
     if (P.dough >= t && !P.doughSnap) { P.dough = t; P.doughSnap = true; P.snapAt = G.t; tutHide(); audio.ding(); buzz(18); stepJuiceSmall(); }
-    setProgress(clamp((P.dough - (G.wide ? 0.72 : 0.38)) / (t - (G.wide ? 0.72 : 0.38))), P.dough >= t - 0.15); },
+    setProgress(clamp((P.dough - (G.wide ? 0.72 : 0.38)) / (t - (G.wide ? 0.72 : 0.38))), P.dough >= t - 0.06); },
   update(dt) {
     const P = G.pizza, [lo, hi] = this.band();
     P.wobble = Math.max(0, P.wobble - dt * 0.12);
@@ -1929,7 +1942,7 @@ SCENES.dough = {
 // SAUCE ───────────
 SCENES.sauce = {
   enter() { setInstr("sauce"); G.pizza.stage = "sauce"; this.prog(); },
-  prog() { const cov = coverage(G.pizza.sauceGrid, covRad()); G.pizza.sauceCov = cov; setProgress(cov / DF().sauceNeed, cov >= 0.5); if (cov >= 0.985 && !G.ptr) this.finish(); },
+  prog() { const cov = coverage(G.pizza.sauceGrid, covRad()); G.pizza.sauceCov = cov; setProgress(cov / DF().sauceNeed, cov >= 0.7); if (cov >= 0.985 && !G.ptr) this.finish(); },
   update(dt) {
     const P = G.pizza;
     P.wobble = Math.max(0, P.wobble - dt * 0.1);
@@ -1945,7 +1958,7 @@ SCENES.sauce = {
   },
   dab(u, v) {
     const P = G.pizza, d = P.dough, r = Math.hypot(u, v);
-    if (r > d * (0.95 + getPerk("sauceRing"))) { P.spill += 0.04; if (Math.random() < 0.25) fx("drop", G.L.px + u * G.L.R, G.L.py + v * G.L.R, { n: 1, sp: 60, a: Math.atan2(v, u) }); return; }
+    if (r > d * (0.95 + getPerk("sauceRing"))) { P.spill += 0.04; if (P.spill >= 0.16 && !P.spillWarned) { P.spillWarned = true; toast("ซอสเลอะขอบแล้ว ทาด้านในนะ", "Keep the sauce off the crust", "warn"); } if (Math.random() < 0.25) fx("drop", G.L.px + u * G.L.R, G.L.py + v * G.L.R, { n: 1, sp: 60, a: Math.atan2(v, u) }); return; }
     const g = P.sauceCv.getContext("2d");
     const br = 0.15 * (1 + getPerk("sauceSpeed")); // hat-bolt: a wider brush = faster sauce
     g.save();
@@ -2000,9 +2013,9 @@ function drawLadle(c, x, y, alpha = 1) {
 SCENES.cheese = {
   enter() { setInstr("cheese"); G.pizza.stage = "cheese"; G.emitT = 0; this.prog(); },
   prog() {
-    const P = G.pizza, cov = coverage(P.cheeseGrid, covRad()), x = hasReq("cheese");
+    const P = G.pizza, cov = coverage(P.cheeseGrid, covRad()), x = wantsCheese();
     P.cheeseCov = cov; P.cheese2 = cheeseExtra(P, cov);
-    setProgress(x ? Math.min(cov / DF().cheeseNeed, 0.5 + P.cheese2 / 0.85 * 0.5) : cov / DF().cheeseNeed, cov >= 0.5);
+    setProgress(x ? Math.min(cov / DF().cheeseNeed, 0.5 + P.cheese2 / 0.85 * 0.5) : cov / DF().cheeseNeed, cov >= 0.7);
     if (!G.order.craving && (x ? P.cheese2 >= 1 : cov >= 0.985) && !G.ptr && P.falling.length === 0) this.finish();
   },
   finish() {
@@ -2010,9 +2023,9 @@ SCENES.cheese = {
     const P = G.pizza;
     P.scores.cheese = clamp(coverage(P.cheeseGrid, covRad()) / DF().cheeseNeed);
     P.cheese2 = cheeseExtra(P, coverage(P.cheeseGrid, covRad()));
-    if (hasReq("cheese")) { if (P.cheese2 >= 0.75) toast("ชีสเยอะสะใจ!", "Extra cheesy!"); else toast("ชีสยังไม่เยอะพอนะ", "Needs more cheese", "warn"); }
+    if (wantsCheese()) { if (P.cheese2 >= 0.75) toast("ชีสเยอะสะใจ!", "Extra cheesy!"); else toast("ชีสยังไม่เยอะพอนะ", "Needs more cheese", "warn"); }
     else if (P.scores.cheese > 0.85) toast("ชีสเยิ้ม ๆ!", "So cheesy!");
-    say(P.scores.cheese >= 0.8 && (!hasReq("cheese") || P.cheese2 >= 0.75) ? "good" : "oops", true);
+    say(P.scores.cheese >= 0.8 && (!wantsCheese() || P.cheese2 >= 0.75) ? "good" : "oops", true);
     P.falling.length = 0;
     nextStep();
   },
@@ -2087,7 +2100,13 @@ SCENES.cheese = {
     if (at) drawCheeseBlock(c, at.x, at.y - 40, at.hint ? 0.88 : 1);
   },
   down(p) { G.ptr = { ...p, t0: G.t }; G.emitT = 0.03; buzz(5); audio.cheeseA(); },
-  move(p) { if (G.ptr) { if (Math.hypot(p.x - G.ptr.x, p.y - G.ptr.y) > 1.5) audio.cheeseA(); G.ptr.x = p.x; G.ptr.y = p.y; } }, // one grater stroke per ≥90 ms of movement
+  move(p) {
+    const h = G.ptr; if (!h) return; const L = G.L, P = G.pizza, d = Math.hypot(p.x - h.x, p.y - h.y); if (d > 1.5) audio.cheeseA();
+    // r32: cheese also falls along the way, not only with time, so a quick stroke leaves a trail instead of a few shreds
+    const step = L.R * 0.06; let k = step - (h.run || 0); h.run = ((h.run || 0) + d) % step;
+    for (; k <= d && P.falling.length < 160; k += step) { const q = k / d, a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 0.14, c = toU({ x: lerp(h.x, p.x, q), y: lerp(h.y, p.y, q) }); P.falling.push({ u: c.u + Math.cos(a) * r, v: c.v + Math.sin(a) * r - 0.02, t: 0, dur: 0.18 + Math.random() * 0.12, rot: Math.random() * TAU, len: 0.05 + Math.random() * 0.04 }); }
+    h.x = p.x; h.y = p.y;
+  }, // one grater stroke per ≥90 ms of movement
   up() {
     // quick taps barely drop any cheese: remind the player it's press-and-hold
     if (G.ptr && G.t - G.ptr.t0 < 0.22 && (!G.holdHintT || G.t - G.holdHintT > 4)) { G.holdHintT = G.t; toast("กดค้างไว้นะ แล้วค่อยลาก", "Press and hold, then drag", "warn"); }
@@ -2150,6 +2169,14 @@ SCENES.toppings = {
     }
     if (st.astray && !G.pizza.sideWarned) { // the same for a piece on the wrong half
       G.pizza.sideWarned = true; audio.wrongA(); buzz([20, 40, 20]); toast("ยังมีชิ้นที่อยู่ผิดครึ่ง แตะชิ้นที่มีวงเพื่อย้าย", "A piece is on the wrong half · tap the ringed one", "warn"); const ch = document.querySelector("#o-chips"); if (ch) animIn(ch, "shake");
+      return;
+    }
+    // r32: the same for a piece that is still missing (it costs the third star)
+    const lack = G.memory || G.pizza.missWarned ? [] : missingTops();
+    if (lack.length) {
+      G.pizza.missWarned = true; audio.wrongA(); buzz([20, 40, 20]); const [t, n] = lack[0], where = half.on() ? half.where(lack) : ["", ""]; // which half it belongs to
+      toast(lack.length > 1 ? `${where[0]}ยังขาดอีก ${lack.reduce((a, x) => a + x[1], 0)} ชิ้น` : `${where[0]}ยังขาด${TOPPINGS[t].th} ${n} ชิ้น`, (lack.length > 1 ? "Some toppings are missing" : `${n} more ${TOPPINGS[t].en || t}`) + where[1], "warn");
+      const ch = document.querySelector("#o-chips"); if (ch) animIn(ch, "shake");
       return;
     }
     // v5: off-recipe pieces left on the pizza clearly cost points (−15 each on the toppings part) and are listed on the result
@@ -2253,7 +2280,7 @@ SCENES.toppings = {
     if (Math.hypot(u, v) < P.dough * 0.84) this.place(h.type, u, v, h.rot);
     else {
       burst("flour", x, y, 5, 60, { max: 0.5 });
-      audio.pop(0.7);
+      audio.pop(0.7); if (h.from === "tray" && Math.hypot(u, v) < P.dough * 1.15) toast("ขอบวางไม่ได้ วางด้านในนะ", "Not on the crust", "warn");
       if (h.from === "pizza") toast("เอาออกแล้ว", "Removed", "warn");
     }
   },
@@ -2507,7 +2534,7 @@ function drawGauge(c) {
 // SLICE ───────────
 SCENES.slice = {
   enter() { setInstr("slice"); G.pizza.stage = "slice"; G.pizza.dirty = true; G.trail = null; G.sliceFinished = false; G.sliceDoneT = 0; G.guideLit = null; this.prog(); },
-  prog() { const n = G.pizza.cuts.length, need = sliceCuts(); setProgress(G.dq ? (n > 0 ? 1 : 0) : n / need, G.order.craving ? n>0 : n >= Math.min(2, need)); },
+  prog() { const n = G.pizza.cuts.length, need = sliceCuts(); setProgress(G.dq ? (n > 0 ? 1 : 0) : n / need, G.order.craving ? n>0 : n >= need); },
   update(dt) {
     const P = G.pizza;
     [P.squash, P.sqv] = spring(P.squash, P.sqv, 0, 300, 10, dt);
@@ -2672,7 +2699,7 @@ function reactionTier(total, burnt, complete) {
 function reqMissWhy(q) {
   const r = q.r, P = G.pizza;
   switch (r.type) {
-    case "crisp": return P.bake > bakeZone().chi ? "เอาออกช้าไป เลยไหม้" : "ต้องเอาออกช่วงเขียวเข้มท้ายช่อง";
+    case "crisp": return P.bake > bakeZone().chi ? "เอาออกช้าไปนิด" : "ต้องเอาออกช่วงเขียวเข้มท้ายช่อง";
     case "slices": return `หั่นได้ ${P.cuts.length * 2} ชิ้น ต้อง ${r.n}`;
     case "nospicy": return "ยังมีพริกอยู่";
     case "nox": return `ยังมี${TOPPINGS[r.top]?.th || ""}อยู่`;
@@ -2722,7 +2749,7 @@ SCENES.serve = {
     if (G.herb && st.m >= st.tot && !st.wrong) perkPts += G.herb;
     perkPts = Math.min(5, perkPts); total = Math.min(100, total + perkPts);
     if(craving) {total=critic.total;perkPts=0;}
-    const burnt = P.bake > (craving?1.2:bakeZone().hi + 0.06), raw = P.bake < bakeZone().lo - 0.25;
+    const burnt = P.bake > BAKE.burnt /* r32: the dark zone of the gauge, as drawn; until then only the bake score falls */, raw = P.bake < bakeZone().lo - 0.25;
     const complete = (craving ? true : M ? M.typesOk : st.m >= st.tot) && !raw && P.cuts.length > 0;
     if (burnt) total = Math.min(total, 64);
     // r19 Memory + Speed Challenge: speed bonus (≤45 s +5 · ≤75 s +3 · ≤105 s +1) and −5 for the one peek, final clamped 0..100
@@ -2737,7 +2764,7 @@ SCENES.serve = {
     // polish-1202 (batch 6): the number and the stars always agree — a capped order shows a score just under the next star line
     for (let k = 2; k >= 0; k--) if (stars <= k && total >= TH[k]) total = Math.max(0, Math.ceil(TH[k]) - 1);
     const limit = D.time ? D.time * (1 + getPerk("patience")) * (G.aiAdaptation?.patience||1) : 0;
-    const fast = !!(limit && G.cookT <= limit);
+    const fast = !!(limit && stars >= 1 && G.cookT <= limit);
     const page = PAGES[D.page - 1], tip = !craving && !G.order.halves && page && G.order.recipe === page.recipe ? getPerk("newRecipeTip") : 0;
     const coins = Math.ceil((5 + Math.round(total / 5) + (stars === 3 ? 5 : 0) + (fast ? 8 : 0)) * (1 + getPerk("coinMult"))) + tip;
     // v5c retry fix: per order of a level only the BEST attempt pays — a retry pays the difference (min 0)
@@ -2746,7 +2773,7 @@ SCENES.serve = {
     save.paid[key] = Math.max(before, coins);
     const recId = G.order.recipe, whole = !craving && !G.order.halves; // half a pizza doesn't count as the recipe served
     const isNew = whole && !save.done[recId];
-    G.score = { parts: sub, total, stars, coins, pay, paidBefore: before, isNew, tier, happy: tier === "happy", burnt, scorched, complete, reqs, pen, peekPen, perkPts, tip, fast, time: Math.round(G.cookT || 0), limit: Math.round(limit), off: P.offRecipe || {}, memory: M, craving, critic, dq };
+    G.score = { miss: craving || M ? [] : missingTops(), parts: sub, total, stars, coins, pay, paidBefore: before, isNew, tier, happy: tier === "happy", burnt, scorched, complete, reqs, pen, peekPen, perkPts, tip, fast, time: Math.round(G.cookT || 0), limit: Math.round(limit), off: P.offRecipe || {}, memory: M, craving, critic, dq };
     G.day.results.push({ sec: dq ? dq.sec : 0, cust: G.order.cust, recipe: recId, dishName:craving?(G.order.craving.name||critic.dishName):G.order.halves?recipeName(G.order).th:null, total, stars, coins, pay, tier, parts: sub }); // loop r3: parts → day-end practice line
     track("order_result", { level: D.n, order: G.day.i + 1, stars, total, burnt: !!burnt });
     if (pay > 0) track("coins_earned", { n: pay, src: "order" });
@@ -2896,16 +2923,19 @@ SCENES.result = {
     if (s.stars >= 1) setTimeout(() => { if (G.scene === "result") slowConfetti(); }, 700);
     const lab = { dough: "แป้ง", sauce: "ซอส", cheese: "ชีส", toppings: "ท็อปปิ้ง", bake: "อบ", slice: "หั่น" };
     // polish-1202 (batch 5): fewer, bigger pills — all great = one pill; otherwise the best step + up to two to practise
-    const ks = Object.keys(WEIGHTS).sort((a, b) => s.parts[a] - s.parts[b]), pc = (k) => Math.round(s.parts[k] * 100);
-    const weak = ks.filter((k) => pc(k) < 90).slice(0, 2), best = ks[ks.length - 1];
-    let html = !weak.length ? `<span class="rb ok">ทุกขั้นเยี่ยม <b>${Math.round(ks.reduce((a, k) => a + pc(k), 0) / ks.length)}</b></span>`
-      : `<span class="rb ok">เก่งสุด: ${lab[best]} <b>${pc(best)}</b></span>` + weak.map((k) => `<span class="rb">ฝึก${lab[k]} <b>${pc(k)}</b></span>`).join("");
+    // r32: what to practise is what cost the most points, not the lowest percentage; a mood order is judged by its own five parts
+    const P5 = s.craving ? s.critic.breakdown.map((d) => ({ n: d.label, w: d.weight * 100, v: d.score / 100 })) : Object.keys(WEIGHTS).map((k) => ({ n: lab[k], w: WEIGHTS[k], v: s.parts[k] }));
+    P5.forEach((d) => { d.lost = d.w * (1 - d.v); d.pc = Math.round(d.v * 100); });
+    const weak = P5.filter((d) => d.lost >= 1.5).sort((a, b) => b.lost - a.lost).slice(0, 2), best = [...P5].sort((a, b) => b.v - a.v)[0], missed = s.miss.length > 0 || s.reqs.some((q) => !q.ok);
+    let html = weak.length ? `<span class="rb ok">เก่งสุด: ${best.n} <b>${best.pc}</b></span>` + weak.map((d) => `<span class="rb">${s.craving ? "" : "ฝึก"}${d.n} <b>${d.pc}</b></span>`).join("")
+      : missed ? "" : `<span class="rb ok">ทุกขั้นเยี่ยม <b>${Math.round(P5.reduce((a, d) => a + d.pc, 0) / P5.length)}</b></span>`;
     const extra = [];
     for (const t in s.off) extra.push(`<span class="bad"><img src="${G.toppingIcons[t]}" alt="">นอกสูตร ${TOPPINGS[t].th} ×${s.off[t]}</span>`);
+    s.miss.forEach(([t, n]) => extra.push(`<span class="bad"><img src="${G.toppingIcons[t]}" alt="">ขาด${TOPPINGS[t].th} ×${n}</span>`));
     s.reqs.forEach((q) => extra.push(`<span class="${q.ok ? "ok" : "bad"}">${reqIcon(q.r)}${reqText(q.r).th}${q.ok ? " ทำได้" : `: ${reqMissWhy(q)} −${REQ_PENALTY}`}</span>`));
     if (s.scorched) extra.push(`<span class="bad">ไหม้ — ลองเอาออกเร็วขึ้น · สูงสุด 1 ดาว</span>`);
     else if (s.burnt) extra.push(`<span class="bad">ไหม้</span>`);
-    if (G.day.def.time) extra.push(`<span class="${s.fast ? "ok" : ""}">เวลา ${s.time} วิ${s.fast ? " · โบนัส +8" : ` (เป้า ${s.limit})`}</span>`);
+    if (G.day.def.time) extra.push(`<span class="${s.fast ? "ok" : ""}">เวลา ${s.time} วิ${s.fast ? " · โบนัส +8" : s.time <= s.limit ? " · ได้โบนัสเมื่อมีดาว" : ` (เป้า ${s.limit})`}</span>`);
     if (s.memory) extra.push(`<span class="${s.memory.acc >= 70 ? "ok" : "bad"}">จำแม่น ${s.memory.acc}%${s.peekPen ? ` · ดูซ้ำ −${s.peekPen}` : ""}</span>`);
     if (s.perkPts) extra.push(`<span class="ok">ของจากร้าน +${s.perkPts}</span>`);
     if (s.tip) extra.push(`<span class="ok">ทิปเขียงไม้ +${s.tip}</span>`);
@@ -3051,7 +3081,7 @@ function renderCookbook(anim) {
   h += `<div class="cb-selected-recipe" style="top:${B+66}px"><span>พิซซ่า${rec.th}</span><div>${Object.entries(rec.need).map(([t,n])=>`<span class="cb-ingredient"><img src="${G.toppingIcons[t]}" alt="">${TOPPINGS[t].th} ×${n}</span>`).join("") || '<span class="cb-ingredient">แป้ง · ซอส · ชีส</span>'}</div></div>`;
   h += `<button id="cb-play" class="btn plank cb-play" style="top:${B+150}px">เล่นด่าน ${selected}</button>`;
   // tile bar (icon set C)
-  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank","tile-recipes"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r30` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
+  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank","tile-recipes"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r33` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
   h += Lt.compact ? `</div>` : `<div class="cb-foot" style="top:${Lt.tilesTop}px">${curN ? `ด่านที่เล่นอยู่: ด่าน ${curN} · ${LV(curN).th}` : "ผ่านครบทุกด่านแล้ว หน้าต่อไปกำลังตามมา"} · ${inBook}</div></div>`;
   // r16 (Nadda): the 4-button dock uses the SAME geometry as the homepage (.t-tiles, bottom-centre)
   h += `<div class="tiles t-tiles cb-dock">${tile("t-dress", "tile-dress", "แต่งตัวเชฟ", "Dress up")}${tile("t-tools", "tile-tools", "สกิลเชฟ", "Skills")}${tile("t-ducks", "tile-ducks", "สมุดลูกค้า", "Customers")}${tile("t-rank", "tile-rank", "อันดับ", "Rankings")}${tile("t-recipes", "tile-recipes", "สูตรพิซซ่า", "Recipes")}</div>`;
@@ -3278,7 +3308,7 @@ SCENES.dayend = {
     { const PL = { dough: ["แป้ง", "Dough"], sauce: ["ทาซอส", "Sauce"], cheese: ["โรยชีส", "Cheese"], toppings: ["วางท็อปปิ้ง", "Toppings"], bake: ["อบ", "Bake"], slice: ["หั่น", "Slice"] };
       const rs = D.results.filter((r) => r.parts), avg = {};
       for (const k in PL) { const v = rs.map((r) => r.parts[k]).filter((x) => typeof x === "number"); if (v.length) avg[k] = v.reduce((a, x) => a + x, 0) / v.length; }
-      const low = Object.keys(avg).sort((x, y) => avg[x] - avg[y])[0];
+      const low = Object.keys(avg).sort((x, y) => WEIGHTS[y] * (1 - avg[y]) - WEIGHTS[x] * (1 - avg[x]))[0]; // r32: the step that cost the most points
       $("#de-tip").innerHTML = low && avg[low] < 0.9 ? `ขั้นที่ควรฝึก: <b>${PL[low][0]}</b><small>Step to practise: ${PL[low][1]}</small>` : "";
       show("#de-tip", !!(low && avg[low] < 0.9)); }
     $("#de-list").innerHTML = D.results.map((r) => `<div class="de-row"><img class="dc-face" src="${faceURL(r.cust)}" alt=""><span>${r.dishName || "พิซซ่า"+RECIPES[r.recipe].th}</span><b>${r.total}</b><span class="dc-stars">${miniStars(r.stars)}</span></div>`).join("");
@@ -3315,7 +3345,13 @@ SCENES.dayend = {
       if (h < DUCK_H * 0.55) return;
       G.chef = makeDuck(HUMAN, 390 - (heroDuck() ? 0.33 : 0.2) * h - 12, feet, h / DUCK_H); G.chef.idleBob = true; if (stars >= 1) { const ch = G.chef; setTimeout(() => { play(ch.actor, "wave"); ch.hop = 0.45; }, 700); } }, 60);
   },
-  update(dt) { if (G.chef) updateDuck(G.chef, dt); if (Math.random() < dt * 1.5) fx("sparkle", Math.random() * 390, G.st + 40 + Math.random() * 200, { sp: 10 }); },
+  react(dt) { // the chef lives with the result: dances for three stars, looks at the card and nods for one or two, shakes it off and waves for none
+    const ch = G.chef, R = G.dayResult; if (!ch || !R || reduced()) return; ch.deT = (ch.deT ?? 3.2) - dt; if (ch.deT > 0 || ch.actor.act) return; ch.deT = 3.6 + Math.random() * 2.4; ch.deN = (ch.deN || 0) + 1;
+    if (R.stars === 3) { const k = ch.deN % 3; play(ch.actor, k === 1 ? "dance" : k === 2 ? "cheer" : "wave"); if (k === 2) ch.hop = 0.45; }
+    else if (R.stars) { lookAt(ch.actor, G.wide ? 0.9 : -0.5, -0.7, 1.4); play(ch.actor, ch.deN % 2 ? "nod" : "dance"); }
+    else if (ch.deN === 1) { lookAt(ch.actor, -0.4, 0.8, 1.2); play(ch.actor, "shake"); } else greet(ch);
+  },
+  update(dt) { if (G.chef) { updateDuck(G.chef, dt); this.react(dt); } if (Math.random() < dt * 1.5) fx("sparkle", Math.random() * 390, G.st + 40 + Math.random() * 200, { sp: 10 }); },
   draw(c) { shopDynamic(c); veil(c, 0.3); if (G.chef) drawDuckS(c, G.chef); },
 };
 
@@ -4364,7 +4400,7 @@ function renderLeague() {
     : `${rkIco("star")}<span>ตามหลังอันดับ ${ahead.rank} (<span class="rk-nw">${esc(ahead.chef)}</span>) อยู่ <b>${fmtN(ahead.score - mine.score + (ahead.score === mine.score ? 1 : 0))}</b> คะแนน</span>`;
   $("#rk-me").innerHTML = `<div class="rk-me-top"><span class="rk-pic"><img src="${mine.av}" alt=""></span>
     <span class="rk-who"><b>${esc(mine.chef)}</b><span class="rk-shop">${esc(mine.shop)}</span><em>ลีกเชฟริมบึง${pl ? " · " + pl : ""}</em></span>
-    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r30" alt="">${fmtN(mine.score)}</span></span></div>
+    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r33" alt="">${fmtN(mine.score)}</span></span></div>
     <div class="rk-stats">${rkTab === "challenge" ? `<span>${rkIco("star")}<b>${mine.score}/100</b><small>คะแนนดีที่สุด</small></span><span>${rkIco("flag")}<b>${mine.seconds === 9999 ? "—" : mine.seconds + " วิ"}</b><small>เวลา</small></span><span>${rkIco("coin")}<b>${mine.rank===1?500:mine.rank===2?300:mine.rank===3?150:mine.rank<=10?50:0}</b><small>รางวัลเหรียญ</small></span>` : `<span>${rkIco("star")}<b>${fmtN(mine.stars)}</b><small>ดาวรวม</small></span><span>${rkIco("pizza")}<b>${fmtN(mine.pizzas)}</b><small>พิซซ่าที่อบ</small></span><span>${rkIco("coin")}<b>${fmtN(mine.coins)}</b><small>เหรียญสะสม</small></span>`}</div>
     <div class="rk-chase">${chase}</div>`;
   const row = (r) => `<div data-rank="${r.rank}" class="rk-row${r.me ? " me" : ""}${r.rank <= 3 ? " top" + r.rank : ""}"><span class="rk-n">${r.rank <= 3 ? rkMedal(r.rank) : r.rank}</span>
@@ -4511,7 +4547,7 @@ function moodComment(s, P, C) {
   if (burnt) return lead + "แต่ขอบไหม้ไปนิด เอาออกไวขึ้นน้า";
   if (side && ev.spatial.score < 70) return lead + "แต่หน้ากองไปทาง" + side + "หน่อยน้า";
   if (!bakeOk) return lead + "แต่" + bakeOff;
-  if (n < 5) return lead + BAKE_HIT[want] + " ขอหน้าเพิ่มอีกนิดน้า";
+  if (n < 5 && !C.secret /* a daily recipe says how many */) return lead + BAKE_HIT[want] + " ขอหน้าเพิ่มอีกนิดน้า";
   return lead + BAKE_HIT[want];
 }
 function duckComment(s) {
@@ -4703,7 +4739,7 @@ function wireUI() {
   document.querySelectorAll("#shop-tabs .tab").forEach((t) => t.addEventListener("click", (e) => { audio.tap(); tapRipple(e); if (["decor", "corner"].includes(t.dataset.k)) { G.decorTab = t.dataset.k; goto("decor"); return; } shopTab = t.dataset.k; G.shopTry = null; renderShop(); }));
   decorate.wire();
   wireBtn("#btn-close", () => closeSettings());
-  wireBtn("#btn-retry", () => { G.day.results.pop(); if (G.memory) G.memArm = G.memLast; goto("order"); });
+  wireBtn("#btn-retry", () => { G.day.results.pop(); G.day.again = G.day.i; if (G.memory) G.memArm = G.memLast; goto("order"); });
   wireBtn("#btn-tut-ok", () => { tutHide(); });
   wireBtn("#btn-tut-skip", () => { save.tut.off = true; persist(); tutHide(); toast("ข้ามบทสอนแล้ว", "Tutorial skipped"); });
   wireBtn("#btn-tut-replay", () => { save.tut = { seen: {}, off: false }; persist(); toast("บทสอนจะแสดงอีกครั้งตอนทำพิซซ่า", "Tutorial will play again"); closeSettings(); });
@@ -4895,6 +4931,9 @@ function exposeHook() {
     /** r29: hold the serve scene at second t of the meal (null = let it run, undefined = only ask) → seconds eaten so far, or null without a meal */
     serveTo(t) { if (t === null) G.paused = false; else if (t !== undefined && G.scene === "serve") { G.paused = true; for (let n = 0; n < 400 && G.serveT < t; n++) { const dt = 1 / 60; G.t += dt; SCENES.serve.update(dt); updateParts(dt); fxUpdate(dt); } render(); } return G.bite ? G.bite.t : null; },
     burn() { if (G.pizza) { G.pizza.bake = BAKE.burnt + 0.12; } },
+    /** jump to the level's end with this many stars */
+    endDay(stars) { const D = G.day, t = dayStarsTotal(D.def), tot = stars ? t[stars - 1] : 0, n = D.orders.length; D.results = D.orders.map((o) => ({ sec: 0, cust: o.cust, recipe: o.recipe, total: Math.ceil(tot / n), stars, coins: 5, pay: 5, tier: "happy", parts: {} })); goto("dayend"); },
+    actNow(who) { const d = who === "chef" ? G.chef : who === "mini" ? G.mini : G.cust; return d?.actor.act || ""; },
     act(who, name, at) { const d = who === "chef" ? G.chef : who === "title" ? G.tduck : who === "mini" ? G.mini : G.cust; if (!d) return null; play(d.actor, name); d.actor.act = name; d.actor.at = at || 0; return d.look.sprite; },
     freeze(on) { G.freeze = on; },
     chefSay: (i) => chefSay(i),
@@ -4923,7 +4962,7 @@ function exposeHook() {
     },
     // QA helpers (the gesture test still plays through the UI; these only seed state)
     playLog: () => playLog(),
-    autoStep(full) { const S = SCENES[G.scene], P=G.pizza; if (P && (G.order?.craving || (full && G.scene !== "toppings" && G.scene !== "slice"))) { if(G.scene==="dough") P.dough=doughTarget(); if(G.scene==="sauce" || G.scene==="cheese") { for(let y=-.8;y<=.8;y+=.10) for(let x=-.8;x<=.8;x+=.10) if(Math.hypot(x,y)<P.dough*.82) { if(G.scene==="sauce") S.dab(x,y); else S.land({u:x,v:y,rot:0,len:.12}); } } if(G.scene==="toppings") { const all=Object.entries(G.order.craving.need || Object.fromEntries(G.order.trays.slice(0, 4).map((t, i) => [t, 4 - (i % 2)]))).flatMap(([type,n])=>Array(n).fill(type)); all.forEach((type,i)=>{const a=i*2.39996,r=.25+.4*Math.sqrt(i/all.length);S.place(type,Math.cos(a)*r,Math.sin(a)*r,a);}); } if(G.scene==="slice") P.cuts=Array.from({length:sliceCuts()},(_,i)=>({ang:i*Math.PI/sliceCuts(),off:0,snap:true})); } if (G.scene === "oven") { const ov = G.ov; $("#tut:not(.hide)") && tutHide(); if (ov.phase === "load") S.slideIn(); else if (ov.phase === "bake") { const Z = bakeZone(); if (P.bake <= Z.hi) P.bake = (Z.lo + Z.hi) / 2; S.pull(); } return; } if (S && S.finish) S.finish(); },
+    autoStep(full) { const S = SCENES[G.scene], P=G.pizza; if (P && (G.order?.craving || (full && G.scene !== "toppings" && G.scene !== "slice"))) { if(G.scene==="dough") P.dough=doughTarget(); if(G.scene==="sauce" || G.scene==="cheese") { for(let y=-.8;y<=.8;y+=.10) for(let x=-.8;x<=.8;x+=.10) if(Math.hypot(x,y)<P.dough*.82) { if(G.scene==="sauce") S.dab(x,y); else S.land({u:x,v:y,rot:0,len:.12}); } } if(G.scene==="toppings") { const all=Object.entries(G.order.craving.need || Object.fromEntries(G.order.trays.slice(0, 4).map((t, i) => [t, 4 - (i % 2)]))).flatMap(([type,n])=>Array(n).fill(type)); all.forEach((type,i)=>{const a=i*2.39996,r=.25+.4*Math.sqrt(i/all.length);S.place(type,Math.cos(a)*r,Math.sin(a)*r,a);}); } if(G.scene==="slice") P.cuts=Array.from({length:sliceCuts()},(_,i)=>({ang:i*Math.PI/sliceCuts(),off:0,snap:true})); } if (G.scene === "oven") { const ov = G.ov; $("#tut:not(.hide)") && tutHide(); if (ov.phase === "load") S.slideIn(); else if (ov.phase === "bake") { const Z = bakeZone(); if (P.bake <= Z.hi) P.bake = (Z.lo + Z.hi) / 2; S.pull(); } return; } if (P) P.missWarned = true; if (S && S.finish) S.finish(); },
     resetSave() { save = structuredClone(DEFAULT_SAVE); persist(); setCoins(); },
     setHero: (id) => setHero(id), openHeroes: () => heroUI.open(),
     seedCoins(n) { save.coins = n; persist(); setCoins(); },

@@ -1,8 +1,8 @@
 // Half and half in the kitchen: what the order card, the chips and the toppings step do when the order has two sides. The rules are in js/halves.js; game.js only asks.
 // The player taps a half to work on it (it stays bright, the other one rests in shade) and then its bowls; a dragged piece lands where it is dropped. A piece on the wrong
 // half gets a ring: a tap sends it over to its own side.
-import { SIDE, tally, spotOn, homeOf, sideDone, sideAt, sidesOf, halfIcon, drawGuide, drawBadge } from "./halves.js?v=20261214r30";
-import { RECIPES, TOPPINGS } from "./content.js?v=20261214r30";
+import { SIDE, tally, spotOn, homeOf, sideDone, sideAt, sidesOf, halfIcon, drawGuide, drawBadge } from "./halves.js?v=20261214r33";
+import { RECIPES, TOPPINGS } from "./content.js?v=20261214r33";
 
 /** ctx: { G, $, audio, buzz, toast, animIn, reduced, drawHand, ring(c, piece, colour) } */
 export function createHalf(ctx) {
@@ -36,6 +36,11 @@ export function createHalf(ctx) {
     const N = tally(H(), [...G.pizza.toppings, piece]); if (!N.astray.includes(G.pizza.toppings.length)) { choose(sideAt(piece.x)); return piece; }
     const s = homeOf(H(), N, piece.type, sideAt(piece.x)), q = spotOn(s, G.pizza.toppings, G.pizza.dough * 0.72); choose(s, true); ctx.audio.pop(1.3); return { ...piece, x: q.u, y: q.v, s: 1.6, sv: 0 };
   }
+  /** what is still missing, each half by itself: [[type, how many, side], …]. A piece that only lies on the wrong half is not missing, it has its own words */
+  function missing() { const N = T(), tops = G.pizza.toppings, stray = {}; for (const i of N.astray) stray[tops[i].type] = (stray[tops[i].type] || 0) + 1;
+    return H().flatMap((h, s) => Object.entries(h.need).map(([t, n]) => { let k = Math.max(0, n - (N.have[s][t] || 0)); const d = Math.min(k, stray[t] || 0); if (d) { stray[t] -= d; k -= d; } return [t, k, s]; })).filter((x) => x[1] > 0); }
+  /** "ครึ่งซ้าย" when all of it belongs to one half: [Thai, English] */
+  const where = (lack) => (lack.length && lack.every((x) => x[2] === lack[0][2]) ? [`ครึ่ง${SIDE[lack[0][2]].th}`, ` on the ${SIDE[lack[0][2]].en} half`] : ["", ""]);
   function draw(c) {
     const L = G.L, N = T(), h = G.held, sides = h ? sidesOf(H(), h.type) : null, lit = sides ? (sides.length === 1 ? sides[0] : -1) : side;
     drawGuide(c, { x: L.px, y: L.py, r: L.R * inner(), lit, t: G.t, still: ctx.reduced() });
@@ -43,5 +48,5 @@ export function createHalf(ctx) {
     if (!h && !G.tut && sideDone(H(), N, side) && !sideDone(H(), N, 1 - side)) { const k = ctx.reduced() ? 0.5 : (G.t % 1.2) / 1.2, x = L.px + (side ? -1 : 1) * L.R * 0.4; ctx.drawHand(c, x, L.py + 6, 0.95, k < 0.45 ? k / 0.45 : 0); } // this half is ready: the hand shows the other one
   }
   const badge = (c, type, x, y) => drawBadge(c, x, y, sidesOf(H(), type));
-  return { on, enter, choose, card, chips, spot, landed, touch, tapPiece, draw, badge, tally: T, side: () => side, state: () => (on() ? { side, ...T() } : null) };
+  return { on, enter, choose, card, chips, spot, landed, touch, tapPiece, missing, where, draw, badge, tally: T, side: () => side, state: () => (on() ? { side, ...T() } : null) };
 }

@@ -1,8 +1,8 @@
 // v5 game content: toppings, recipes, customers (voices), special requests, days, shop.
 // Everything Thai-first; English is the small second line.
-import { rng } from "./util.js?v=20261214r30";
-import { LEVELS, BOOK1_END } from "./books.js?v=20261214r30";
-import { makeHalves, addUp } from "./halves.js?v=20261214r30";
+import { rng } from "./util.js?v=20261214r33";
+import { LEVELS, BOOK1_END } from "./books.js?v=20261214r33";
+import { makeHalves, addUp } from "./halves.js?v=20261214r33";
 
 // sprite = image file under assets/img (checked by eye). spicy marks the chili. book: 2 = comes with that book: its picture is loaded with the first level that uses it
 // (ensureTops in assets.js), and nothing of book 1 or the daily order may ever deal it. label = a shorter name for under its bowl.
@@ -402,7 +402,7 @@ export const CORNERS = [
 // ── v6 creator: layered chef (body + hair + top + bottom + shoes + hat + held item). ALL cosmetic by default; coins buy looks only.
 // Kept OUT of SHOP; ownership lives in save.owned["c-…"]. Rows come from looks-data.js (generated with the art):
 // [kind, slug, th, en, price, hasLayer]. layer art = assets/img/chef/l-<kind>-<slug>.webp, tile = t-<kind>-<slug>.webp.
-import { LOOK_ROWS, CHEF_SPR } from "./looks-data.js?v=20261214r30";
+import { LOOK_ROWS, CHEF_SPR } from "./looks-data.js?v=20261214r33";
 export { CHEF_SPR };
 export const LOOK_TABS = [
   { k: "hair", kind: "c-hair", th: "ทรงผม", en: "Hair", ico: "bob" },

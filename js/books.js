@@ -1,7 +1,7 @@
 // The shelf: the books that can be played, their levels and pages. Levels (1 to 30) and pages (1 to 6) are counted through all books; save.days and the server know only
 // the level's number. A book is open when the one before it is finished, which the stars say by themselves, so a player who finished book 1 long ago finds book 2 open.
-import { BOOK, PAGES as PAGES1 } from "./levels/book01.js?v=20261214r30";
-import { BOOK2, PAGES2 } from "./levels/book02.js?v=20261214r30";
+import { BOOK, PAGES as PAGES1 } from "./levels/book01.js?v=20261214r33";
+import { BOOK2, PAGES2 } from "./levels/book02.js?v=20261214r33";
 
 export const BOOKS = [BOOK, BOOK2];
 export const LEVELS = BOOKS.flatMap((b) => b.levels);

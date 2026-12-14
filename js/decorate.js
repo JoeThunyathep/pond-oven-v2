@@ -1,11 +1,11 @@
 // The player's decorations: where each piece stands in the three painted rooms, the special corners (garland, snow), and the decorating page
 // (scene "decor"): the room itself is the page, the catalogue is a low tray that folds away. Saves, prices and bonuses live in game.js / content.js / perks.js.
-import { SHOP, CORNERS } from "./content.js?v=20261214r30";
-import { PERKS, DECOR_PERKS, BONUS_CAP, bonusTotal, decorLine, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r30";
-import { IMG, imgURL } from "./assets.js?v=20261214r30";
-import { drawGlow, ell, circ, rr } from "./art.js?v=20261214r30";
-import { PAL } from "./config.js?v=20261214r30";
-import { TAU, clamp, lerp, easeOutBack, easeInOutCubic, makeCanvas } from "./util.js?v=20261214r30";
+import { SHOP, CORNERS } from "./content.js?v=20261214r33";
+import { PERKS, DECOR_PERKS, BONUS_CAP, bonusTotal, decorLine, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r33";
+import { IMG, imgURL } from "./assets.js?v=20261214r33";
+import { drawGlow, ell, circ, rr } from "./art.js?v=20261214r33";
+import { PAL } from "./config.js?v=20261214r33";
+import { TAU, clamp, lerp, easeOutBack, easeInOutCubic, makeCanvas } from "./util.js?v=20261214r33";
 
 export const PIECES = SHOP.filter((it) => it.kind === "decor" && it.img);
 const item = (id) => PIECES.find((it) => it.id === id);

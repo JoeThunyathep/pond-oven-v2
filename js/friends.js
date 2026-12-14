@@ -1,6 +1,6 @@
 // r29: friendship with the guests. save.met[id] already counts servings; hearts, letters and small coin gifts grow from it.
 // The pure part (heartsFor, nextAt, giftFor, letter ...) has no state. createFriends(ctx) is the guest card on the customers page.
-import { CUSTOMERS, GUESTS, RECIPES } from "./content.js?v=20261214r30";
+import { CUSTOMERS, GUESTS, RECIPES } from "./content.js?v=20261214r33";
 
 export const HEART_AT = [1, 4, 10, 20, 35];      // servings for heart 1 … 5
 const GIFTS = [0, 0, 10, 15, 25, 40];             // coins for heart 0 … 5 (hearts 2 to 5 carry a gift)

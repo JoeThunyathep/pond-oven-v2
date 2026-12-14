@@ -4,7 +4,7 @@
 #title-ui .t-tiles .tile small { font-size: 12px; letter-spacing: -.15px; } #title-ui.side .t-tiles .tile small { letter-spacing: -.5px; }
 #cookbook.cb-compact .cb-dock .tile b { font-size: 12px; }
 
-#recipes { display: block; background: #4a2a19 url("../assets/img/bg-desk.webp?v=20261214r30") center/cover no-repeat; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#recipes { display: block; background: #4a2a19 url("../assets/img/bg-desk.webp?v=20261214r33") center/cover no-repeat; -webkit-backdrop-filter: none; backdrop-filter: none; }
 #recipes > #rb-stage { position: absolute; left: 0; top: 0; width: 390px; transform-origin: 0 0; transition: none; }
 #rb-stage > * { position: absolute; }
 #rb-stage button { touch-action: manipulation; }
