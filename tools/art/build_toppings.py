@@ -14,7 +14,7 @@ SIDE=266 # longest side; the older ones are 251 to 277
 NEW={0:('ham','a',0),1:('sausage','a',1),2:('crab stick','a',2),3:('squid','c',0),4:('pumpkin','b',0),5:('lotus root','b',1),6:('garlic','c',2),7:('broccoli','b',3),8:('morning glory','c',3),9:('mozzarella','c',1)}
 OLD=[f'toppings-{i}' for i in range(5)]+[f'toppings2-{i}' for i in range(5)]
 def sheet(k):
-    im=Image.open(D+f'toppings3-{k}.webp').convert('RGB'); r=key2(im).astype(float); bg=np.median(np.asarray(im)[:12].reshape(-1,3),axis=0); v=r[...,:3]
+    im=Image.open(D+k+'.webp').convert('RGB'); r=key2(im).astype(float); bg=np.median(np.asarray(im)[:12].reshape(-1,3),axis=0); v=r[...,:3]
     rim=nd.binary_dilation(r[...,3]<250,iterations=3) # the backdrop's colour leaves the rim
     if bg[2]>bg[0]+99: v[...,2]-=(v[...,2]-np.maximum(v[...,0],v[...,1])).clip(0)*rim
     elif bg[1]>bg[0]: v[...,1]-=(v[...,1]-np.maximum(v[...,0],v[...,2])).clip(0)*rim
@@ -80,7 +80,7 @@ def proof():
         for q,(a,i) in enumerate(every): put(c,a[i],75+q%10*138,110+q//10*215,90,R.random()*360)
     sh.paste(z,(20,1870)); sh.paste(z2,(1460,1870)); sh.save(OUT+'ingredients.png')
 if __name__=='__main__':
-    S={k:sheet(k) for k in sorted({v[1] for v in NEW.values()})}
+    S={k:sheet('toppings3-'+k) for k in sorted({v[1] for v in NEW.values()})}
     for k in 'bc': brown(S[k])
     for i,(name,k,c) in NEW.items():
         a=cell(S[k],c,k)
