@@ -60,7 +60,7 @@ export const HINTS = {
     ["วันนี้{me}อยากพ่นไฟได้เหมือนมังกรเลย{p}", "Today I want to breathe fire like a dragon."]),
     clear: H({ has: ["chili", "olive"] }, ["ขอพริกเผ็ด ๆ กับมะกอกดำ{p}", "Hot chili with black olives."]) },
   olive: { feel: H({ has: ["olive"] },
-    ["{me}อยากได้อะไรดำขลับเหมือนคืนไร้ดาวเลย{p}", "I want something as dark as a night without stars."],
+    ["{me}อยากได้อะไรดำ ๆ เหมือนคืนไร้ดาวเลย{p}", "I want something as dark as a night without stars."],
     ["เมื่อคืน{me}ฝันเห็นวงแหวนสีดำลอยอยู่เต็มถาดเลย{p}", "Last night I dreamed of little black rings all over a pizza."]),
     clear: H({ has: ["olive", "mushroom"] }, ["ขอมะกอกดำกับเห็ด{p}", "Black olives with mushroom."]) },
   shrimppine: { feel: H({ any: ["shrimp", "pineapple"] },
