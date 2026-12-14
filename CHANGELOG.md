@@ -2,6 +2,17 @@
 Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-haus.github.io/pond-oven-v2/. Development stays on the web; the latest web version is the reference for a future native app port (P'Joe). All times are ICT (UTC+7).
 
 
+## Guide pages · 14 Dec 2026 (no new game version)
+- `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
+- Settings link to the guide. The game itself is unchanged.
+
+## 20261214r26 · See the shop while you decorate it · 14 Dec 2026
+- The decoration and corner tabs of the skills page open a page of their own: the painted room fills the screen and the pieces wait in a low tray that folds away.
+- Tap a piece you don't own to see it in the room first (dashed frame, its bonus, a buy button). Tap one you own to place it or put it away. The view moves so the piece is in sight.
+- Placed pieces and special corners now show in the room on the home page, at the order and when serving, on phones and in wide windows.
+- Plates: tap one and the chef holds it.
+- `js/decorate.js` holds the spots for the three rooms; `tools/qa/decorate.mjs` checks the page.
+
 ## 20261214r25 · Logo in the middle · 14 Dec 2026
 - Home: the logo stands in the middle at every window size, a little smaller on short screens, with the chef on its right and Uncle Na on its left.
 - Uncle Na's eyes: the last four-point star highlights are round now.

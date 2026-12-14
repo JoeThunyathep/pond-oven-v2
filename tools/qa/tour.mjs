@@ -12,7 +12,7 @@ async function tour([vw, vh]) { const tag = `${vw}x${vh}`, { b, p, errs } = awai
     for (const [sel, n] of [['#t-daily button,#t-daily', 'daily'], ['#t-rank-home,.t-tiles .tile:nth-child(4)', 'rankings']]) if (want(n)) { const h = await p.$(sel); if (h) { await p.evaluate(q => { const b = document.querySelector(q.split(',')[0]) || document.querySelector(q.split(',').pop()); b.click(); }, sel); await p.waitForTimeout(700); await shot(n); await hideAll(); await idle(p, 200); } }
     if (want('support')) { await go('shop', 'shop', 500); await p.click('#btn-support'); await p.waitForTimeout(600); await shot('support'); await hideAll(); await idle(p, 200); }
     await go('shop', 'shop', 900); if (want('shop2')) { await p.evaluate(() => { const g = document.querySelector('.shop-grid'); for (let a = g; a; a = a.parentElement) if (a.scrollHeight > a.clientHeight + 4) { a.scrollTop = 230; break; } }); await p.waitForTimeout(300); await shot('shop2'); }
-    await go('creator', 'creator', 900); await go('album', 'album', 800); await go('cookbook', 'cookbook', 900);
+    await go('decor', 'decor', 900); await go('creator', 'creator', 900); await go('album', 'album', 800); await go('cookbook', 'cookbook', 900);
     await p.evaluate(() => window.__game.openIntro(2)); await p.waitForTimeout(700); await shot('intro'); await p.evaluate(() => document.querySelector('#intro')?.classList.add('hide'));
     await p.evaluate(() => window.__game.startDay(6)); await p.waitForFunction(() => window.__game.scene === 'order', null, { timeout: 15000 }); await p.waitForTimeout(2200); await shot('order1');
     if (process.env.CUST) { await p.evaluate(() => window.__game.forceCraving(true)); }

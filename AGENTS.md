@@ -23,6 +23,14 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
 - Sheets: `art-src/sheets/` (three figures on flat magenta). Prompt: `art-src/prompt-gesture-sheet.md`. Made with Codex (Granny Sali, icons) and Grok (the others).
 - A new or redrawn character: save its sheet as `wave-<id>.webp`, run `tools/art/build_frames.py`, look at `tools/out/frames.png`, then run the checks.
 
+## Guide pages for search engines and AI assistants (Joe, 2026-12-14)
+The game is one canvas, so its words live in the guide: `/guide` (Thai) and `/en/guide` (English), plus `/sitemap.xml` and `/llms.txt`.
+`deploy/pages.mjs` writes all four into `deploy/dist` at every build; nothing to commit. Guests, recipes, toppings, steps and level names
+come from `js/content.js`, `js/config.js` and `js/levels/book01.js`. The text around them is `COPY` in `pages.mjs`: change it when the price,
+the books, an account or the devices change. Its logo, shop and table are smaller copies in `assets/img/guide/`
+(redo them with cwebp when the originals change). The settings page and the `<noscript>` text link to the guide. Look at it with
+`./deploy/build.sh && cd deploy && npx wrangler@latest dev`.
+
 ## Checks before a release
 `cd tools/qa && npm i && npx playwright install chromium webkit`, then (add `WK=1` for the Safari engine):
 - `node tour.mjs ../out/shots 1258x1000,390x844,1000x864,1920x1080,360x640` photographs every page and lists overlaps, cut text and covered buttons. It must say `issues 0`.
@@ -31,6 +39,7 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
 - `node welcome.mjs ../out/welcome` plays the welcome page with all seven characters and follows each through the game. It must say `welcome issues 0`.
   Every script starts as a returning player; `open(url, w, h, { fresh: true })` starts as a new one, `{ hero: "duck-snow" }` as that character.
 - `node title.mjs ../out/title` opens the home page at 21 window shapes: chef and Uncle Na whole, nothing over their faces, no text outside its frame. It must say `title issues 0`.
+- `node decorate.mjs ../out/decorate` buys, previews, places and removes decorations at 11 sizes. It must say 0 failures.
 - `node cast.mjs ../out/cast`, `smooth.mjs`, `hats.mjs`, `popups.mjs ../out/popups`, `fps.mjs`, `fallbacks.mjs`, `unlock.mjs` cover the rest. Look at the pictures too.
 
 ## Release
