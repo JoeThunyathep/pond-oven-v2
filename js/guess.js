@@ -52,7 +52,7 @@ export const HINTS = {
     ["วันนี้{me}อยากได้อะไรหวานฉ่ำเหมือนวันหยุดเลย{p}", "Something sweet and juicy, like a holiday."]),
     clear: H({ has: ["pineapple", "corn"] }, ["ขอสับปะรดหวาน ๆ กับข้าวโพด{p}", "Sweet pineapple with corn."]) },
   corn: { feel: H({ any: ["corn", "pineapple"] },
-    ["{me}อยากได้เม็ดหวาน ๆ ที่แตกดังเป๊าะในปากเลย{p}", "I want little sweet beads that pop when I bite."],
+    ["{me}อยากได้เม็ดหวาน ๆ เคี้ยวแล้วแตกดังเป๊าะเลย{p}", "I want little sweet beads that pop when I bite."],
     ["เมื่อคืน{me}ฝันเห็นยุ้งที่เต็มไปด้วยเม็ดสีทองเลย{p}", "Last night I dreamed of a barn full of golden beads."]),
     clear: H({ has: ["corn", "onion"] }, ["ขอข้าวโพดเยอะ ๆ มีหอมแดงด้วย{p}", "Lots of corn, and some red onion."]) },
   wizard: { feel: H({ has: ["chili"] },
@@ -60,7 +60,7 @@ export const HINTS = {
     ["วันนี้{me}อยากพ่นไฟได้เหมือนมังกรเลย{p}", "Today I want to breathe fire like a dragon."]),
     clear: H({ has: ["chili", "olive"] }, ["ขอพริกเผ็ด ๆ กับมะกอกดำ{p}", "Hot chili with black olives."]) },
   olive: { feel: H({ has: ["olive"] },
-    ["{me}อยากได้อะไรเข้ม ๆ ดำขลับเหมือนท้องฟ้าคืนไร้ดาวเลย{p}", "I want something dark and deep, like a night without stars."],
+    ["{me}อยากได้อะไรดำขลับเหมือนคืนไร้ดาวเลย{p}", "I want something as dark as a night without stars."],
     ["เมื่อคืน{me}ฝันเห็นวงแหวนสีดำลอยอยู่เต็มถาดเลย{p}", "Last night I dreamed of little black rings all over a pizza."]),
     clear: H({ has: ["olive", "mushroom"] }, ["ขอมะกอกดำกับเห็ด{p}", "Black olives with mushroom."]) },
   shrimppine: { feel: H({ any: ["shrimp", "pineapple"] },
@@ -148,7 +148,7 @@ export function createGuess(ctx) {
   const { G, $ } = ctx; let cur = null, token = 0;
   const on = () => !!cur && !cur.done && G.scene === "order" && G.order === cur.order;
   const box = () => $("#bubble"), card = (id) => $(`#gs-cards .gs-c[data-id="${id}"]`);
-  function words(t) { $("#b-line").innerHTML = t.th.replace(/ ๆ/g, "\u00a0ๆ").replace(/ๆ /g, "ๆ\u00a0").split(" ").map((w) => `<span class="gs-w">${esc(w)}</span>`).join(" "); /* a line breaks between phrases, never inside one that fits */ $("#gs-say").textContent = t.en; }
+  function words(t) { $("#b-line").innerHTML = t.th.replace(/ ๆ/g, "\u00a0ๆ").replace(/ๆ (?=\S{1,9}(?: |$))/g, "ๆ\u00a0").split(" ").map((w) => `<span class="gs-w">${esc(w)}</span>`).join(" "); /* a line breaks between phrases, never inside one that fits */ $("#gs-say").textContent = t.en; }
   /** the guest arrives: a marked order becomes a question, unless the tray is something else this time (memory) */
   function arm(order, blocked) { token++; cur = order.guess && !order.craving && !blocked ? { order, g: order.guess, tries: 0, tried: [], done: false } : null; }
   /** the mood orders took this one (only when they are forced by hand) */

@@ -25,6 +25,10 @@ describe("merge", () => {
     expect(r.save.days).toEqual({ 1: 3, 2: 2, 3: 1 }); expect(r.save.best).toEqual({ 1: 190, 3: 90 }); expect(r.save.owned).toEqual({ a: 2, cat: true, b: 3 });
     expect(r.daily).toEqual({ stamps: { x: true, y: true }, awards: {}, best: { d: { score: 80, seconds: 40 } } });
   });
+  it("keeps a guess bonus paid and its first-time line seen, whichever device had it", () => {
+    const base = P({ coins: 50 }), here = P({ coins: 60, paid: { "b01-l06:2:g": 10 }, tut: { seen: { guess: true }, off: false } }), r = merge(base, here, P({ coins: 50, paid: { "b01-l06:2": 24 } })).save;
+    expect(r).toMatchObject({ coins: 60, paid: { "b01-l06:2:g": 10, "b01-l06:2": 24 }, tut: { seen: { guess: true } } });
+  });
   it("takes a choice from the side that changed it; the account wins when nobody can tell", () => {
     const base = P(), look = { hair: "braids", skin: 2 };
     expect(merge(base, P({ look }), P({ hat: "hat-sage" })).save).toMatchObject({ look, hat: "hat-sage" });

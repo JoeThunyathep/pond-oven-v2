@@ -73,7 +73,7 @@ body.wide #rb-card section { margin-top: 7px; } body.wide .rb-tips li { min-heig
 .gs { display: none; } #bubble.guess .gs { display: block; } #bubble.guess .recipe-card, #bubble.guess .dq-note { display: none; }
 .gs { position: relative; z-index: 1; } .gs-w { display: inline-block; } #bubble.guess { left: 10px; right: 10px; padding: 9px 10px 15px; } #bubble.guess .b-who, #bubble.guess .b-line, .gs-en { padding-left: 5px; padding-right: 5px; }
 #bubble.guess .b-line { font-size: 17.5px; line-height: 1.5; min-height: 3em; color: #6a2f1d; text-wrap: balance; }
-.gs-en { margin: 1px 0 5px; font-family: var(--en); font-size: 12.5px; line-height: 1.35; min-height: 1.35em; color: #86634f; }
+.gs-en { margin: 1px 0 5px; font-family: var(--en); font-size: 12.5px; line-height: 1.35; min-height: 1.35em; color: #86634f; text-wrap: balance; }
 .gs-ask { margin: 0 0 6px; padding: 3px 8px 4px; border-radius: 11px; background: #f7e3bd; color: #6a3a20; text-align: center; font-size: 14px; line-height: 1.4; }
 .gs-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 .gs-c { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 5px 3px 6px; font: inherit; color: #5a2a14; background: var(--grain), #fffaf0; border: 2.5px solid #b98a5a; border-radius: 15px; box-shadow: 0 3px 0 #b98a5a; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: transform .12s ease-out, opacity .2s; }
