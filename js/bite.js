@@ -20,7 +20,7 @@ export function newBite(flat, rays, dough, tier) {
   f.translate(6, hh); f.save(); f.beginPath(); f.moveTo(0, 0); f.arc(0, 0, U * 1.3, -half, half); f.closePath(); f.clip(); f.rotate(-mid); f.drawImage(flat, -S / 2, -S / 2, S, S); f.restore();
   const side = makeCanvas(art.width, art.height), s = side.getContext("2d"); s.drawImage(face, 0, 0); s.globalCompositeOperation = "source-in"; s.fillStyle = "#B9762F"; s.fillRect(0, 0, side.width, side.height);
   for (let k = 8; k > 0; k--) g.drawImage(side, 0, k); g.drawImage(face, 0, 0); // the slice has a baked edge
-  return { t: 0, i, mid, tier, art, len, ox: 6, oy: hh, unit: U, gone: 0, bit: 0, buf: makeCanvas(art.width, art.height), seed: rays.length };
+  return { t: 0, i, mid, tier, art, len, ox: 6, oy: hh, unit: U * Math.max(0.5, dough), gone: 0, bit: 0, buf: makeCanvas(art.width, art.height), seed: rays.length };
 }
 
 /** one step of time; calls on.open just before a bite, on.bite(n, last) as the beak closes */

@@ -2351,6 +2351,7 @@ SCENES.oven = {
     }
     pt.x = p.x; pt.y = p.y;
   },
+  cancel() { G.ptr = null; }, // the peel springs back, the bake goes on
   up(p) {
     const ov = G.ov, pt = G.ptr; G.ptr = null; if (!pt) return;
     if (ov.phase === "load" && G.L.peelY - ov.y > 55) this.slideIn();
@@ -2686,6 +2687,7 @@ SCENES.serve = {
     updateDuck(G.cust, dt); updateDuck(G.chef, dt);
     G.serveT += dt;
     const d = G.cust, L = G.L, s = G.score;
+    if (G.bite && reduced() && !G.reacted) { G.bite = null; G.reactAt = Math.max(0.7, G.serveT); G.cust.tilt = 0; } // motion switched off during the meal
     if (G.bite) this.eat(dt);
     if (!G.reacted && G.serveT > G.reactAt) {
       G.reacted = true;
