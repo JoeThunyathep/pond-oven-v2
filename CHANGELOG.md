@@ -6,6 +6,14 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
 - Settings link to the guide. The game itself is unchanged.
 
+## 20261214r27 · Choose your chef: a welcome page and seven characters · 14 Dec 2026
+- New players start on a welcome page: choose the chef (a girl, a boy or one of five ducks: เนย, ใบบัว, เบอร์รี, มอคค่า, ปุยหิมะ), then name the chef and the shop. Players with a save never see it.
+- The chosen chef is the one on every page: home, corner badge, recipe map, level end, shop, rankings, share card.
+- Dress-up has a «ตัวละคร» button to change the character later. The boy wears everything the girl can; ducks keep their own outfits.
+- Name fields stay readable above a phone keyboard (`js/keyboard.js`): welcome page, name card and booth.
+- New save keys `hero` and `welcomed`. Characters live in `js/heroes.js`, the page in `js/welcome.js`.
+- `tools/qa/welcome.mjs` checks all seven characters; `START_AS=duck-snow` runs any other check as that character.
+
 ## 20261214r26 · See the shop while you decorate it · 14 Dec 2026
 - The decoration and corner tabs of the skills page open a page of their own: the painted room fills the screen and the pieces wait in a low tray that folds away.
 - Tap a piece you don't own to see it in the room first (dashed frame, its bonus, a buy button). Tap one you own to place it or put it away. The view moves so the piece is in sight.
