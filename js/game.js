@@ -3351,16 +3351,17 @@ function crLayout() {
     const feet = Math.round(y + rugFeet * k), h = Math.min(0.66 * H, feet - (st + 78));
     return { panelTop: pTop, skinTop: Math.round(st + 74 + 118), panelH: pH, stage: { x, y, k }, chef: { x: 195, feet, h, painted: false } };
   }
-  const H = G.H, sb = G.sb, st = G.st, panelH = Math.round(clamp(H - sb - st - 430, 352, 384)) /* polish-1202: ≥ 352 so two full tile rows always show (tablets: no half row under a fade) */, panelTop = Math.round(H - sb - panelH + 14), skinTop = panelTop - 56;
-  const e = extents(), k = Math.max(390 / 1024, (e.x1 - e.x0) / 1024, (panelTop + 24 - e.y0) / 1536); // polish-1202: the stage covers the full width (tablets: no flat band at the side)
+  const H = G.H, sb = G.sb, st = G.st, panelH = Math.round(clamp(H - sb - st - 300, 376, 394)) /* two full tile rows always show */, panelTop = Math.round(H - sb - panelH + 14), skinTop = st + 62; // r24: names and title on the left, skin colours on the right, the whole height between them is the chef's
+  const e = extents(), k = Math.max((e.x1 - e.x0) / 1024, (e.y1 - e.y0) / 1536); // polish-1202: the stage covers the full width (tablets: no flat band at the side)
   const x = clamp(195 - 500 * k, e.x1 - 1024 * k, e.x0), y = e.y0;
   // the chef: as painted on the rug when there is room; on short screens smaller, feet just above the skin row
-  const P = CHEF_ON_PLATE, full = 1000 * P.k * k, feet0 = y + (P.y + 1000 * P.k) * k, top0 = st + 112;
-  const feet = Math.min(feet0, skinTop - 4), h = Math.min(full, feet - top0);
+  const P = CHEF_ON_PLATE, full = 1000 * P.k * k, feet0 = y + (P.y + 1000 * P.k) * k, top0 = st + 62;
+  const feet = Math.min(feet0, panelTop - 7), h = Math.min(full, feet - top0);
   return { panelTop, skinTop, panelH, stage: { x, y, k }, chef: { x: x + (P.x + CHEF_SPR.w * P.k / 2) * k, feet, h, painted: h >= full - 0.5 && feet === feet0 } };
 }
 const tileKey = (it) => it && it.tile ? "chef/" + it.tile : null;
 function lookTiles() { const a = LOOKS.filter((it) => it.kind === LOOK_TABS.find((t) => t.k === lookTab).kind && (!it.tile || IMG[tileKey(it)])); return [...a.filter((it) => REWARDS[it.id]), ...a.filter((it) => !REWARDS[it.id])]; } // v6 s3: reward outfits first
+const PEN = '<svg class="t-pen" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.8 6.8l3.4 3.4" stroke="currentColor" stroke-width="1.8"/></svg>';
 function renderCreator() {
   const el = $("#creator"), Lc = G.crL || (G.crL = crLayout());
   $("#cr-skin").style.top = Lc.skinTop + "px";
@@ -3372,11 +3373,12 @@ function renderCreator() {
     const own = ownsLook(it.id), on = cur === it.id;
     const rp = rewardProg(it.id), cv = on ? save.look.col?.[lookTab] | 0 : 0;
     const art = it.tile ? `<img class="ti" src="${cv && tileColored(it, cv) || imgURL(tileKey(it))}" alt="">` : `<span class="tl" data-noglue><b>${it.th}</b></span>`;
-    const badge = on ? `<i class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`
-      : !own && rp ? `<img class="lk" src="${UI("ui-lock")}" alt=""><span class="pr rwp">${rp.pill}${rp.t === "stars3" ? `<small>${rp.have}/${rp.need}</small>` : ""}</span>`
-      : !own ? `<img class="lk" src="${UI("ui-lock")}" alt=""><span class="pr${save.coins < it.price ? " poor" : ""}"><img src="${COIN_IMG()}" alt="">${it.price}</span>` : "";
     const lp = LOOK_PERKS[it.id], perkBadge = lp ? `<span class="pkp">+${Math.round(lp.v * 100)}%</span>` : "";
-    return `<button class="crti${on ? " on" : ""}${own ? "" : " locked"}${rp ? " rw" : ""}${lp ? " pk" : ""}" data-id="${it.id}" aria-label="${it.en}${lp ? " · " + lookLine(it.id) : ""}${own ? "" : rp ? " · " + rp.en : " · " + it.price}">${art}${rp ? `<i class="rwb" aria-hidden="true">★</i>` : ""}${perkBadge}${badge}</button>`;
+    // r24: the picture has the card to itself, price / lock / state sit on a strip below it
+    const foot = on ? `<span class="crf on">ใส่อยู่</span>` : own ? `<span class="crf own">มีแล้ว</span>`
+      : rp ? `<span class="crf rwp"><img src="${UI("ui-lock")}" alt="">${rp.pill}${rp.t === "stars3" ? ` ${rp.have}/${rp.need}` : ""}</span>`
+      : `<span class="crf${save.coins < it.price ? " poor" : ""}"><img src="${COIN_IMG()}" alt="">${it.price}</span>`;
+    return `<button class="crti${on ? " on" : ""}${own ? "" : " locked"}${rp ? " rw" : ""}" data-id="${it.id}" aria-label="${it.en}${lp ? " · " + lookLine(it.id) : ""}${own ? "" : rp ? " · " + rp.en : " · " + it.price}"><span class="crp">${art}${perkBadge}</span>${foot}</button>`;
   }).join("");
   const sel = lookItem(cur);
   const vs = sel && sel.layer ? variantsFor(sel, IMG["chef/l-" + sel.layer]) : [], cc = save.look.col?.[lookTab] | 0, base = sel && sel.layer && IMG["chef/l-" + sel.layer] ? analyze(IMG["chef/l-" + sel.layer]).avg.map(Math.round) : [200, 170, 130];
@@ -3387,7 +3389,8 @@ function renderCreator() {
   { // polish-1202: the grid only fades when it really scrolls (the fade leaves once you reach the bottom); a grid that fits has no fade
     const gr = $("#cr-grid"), fit = () => { const more = gr.scrollHeight > gr.clientHeight + 4 && gr.scrollTop + gr.clientHeight < gr.scrollHeight - 6; gr.classList.toggle("more", more); };
     requestAnimationFrame(fit); if (!gr.dataset.w) { gr.dataset.w = 1; gr.addEventListener("scroll", fit, { passive: true }); } }
-  $("#cr-names").innerHTML = `<button class="nmb" data-k="chef"><small>ชื่อเชฟ</small><b>${esc(save.names.chef)}</b><i aria-hidden="true">✎</i></button><button class="nmb" data-k="shop"><small>ชื่อร้าน</small><b>${esc(save.names.shop)}</b><i aria-hidden="true">✎</i></button>`;
+  $("#cr-names").innerHTML = [["chef", "ชื่อเชฟ"], ["shop", "ชื่อร้าน"]].map(([k, l]) => `<button class="nmb" data-k="${k}"><small>${l}</small><b>${esc(save.names[k])}</b>${PEN}</button>`).join("");
+  el.querySelectorAll(".nmb b").forEach((b) => { let fs = G.wide ? 19 : 16; const set = () => b.style.setProperty("font-size", fs + "px", "important"); set(); while (fs > 12 && b.scrollWidth > b.clientWidth) { fs--; set(); } });
   el.querySelectorAll(".nmb").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); tapRipple(e); audio.tap(); openNameCard(false); }));
   el.querySelectorAll(".sw").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); tapRipple(e); audio.tap(); buzz(6); setLook({ skin: +b.dataset.i }); }));
   el.querySelectorAll(".crt").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); tapRipple(e); audio.tap(); lookTab = b.dataset.k; renderCreator(); $("#cr-grid").scrollTop = 0; }));
@@ -4847,6 +4850,9 @@ export async function boot() {
   applyNames();
   resize();
   window.addEventListener("resize", resize);
+  document.querySelectorAll(".modal .scroll, .modal.scroll, .daily-panel").forEach((e) => { // r24: long cards fade at the bottom while there is more to read
+    const cue = () => { const more = /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight - e.scrollTop - e.clientHeight > 14; if (more !== e.classList.contains("more-below")) { e.style.setProperty("--pb", getComputedStyle(e).paddingBottom); e.classList.toggle("more-below", more); } };
+    e.addEventListener("scroll", cue, { passive: true }); new ResizeObserver(cue).observe(e); new MutationObserver(() => requestAnimationFrame(cue)).observe(e, { childList: true, subtree: true }); });
   window.addEventListener("orientationchange", () => setTimeout(resize, 200));
   if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
   // first touch anywhere unlocks WebAudio (iOS requires a user gesture)
