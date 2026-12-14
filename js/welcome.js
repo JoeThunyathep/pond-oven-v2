@@ -14,6 +14,9 @@ const SHOPS = ["ร้านพิซซ่าริมบึง", "เตาอ
 const DICE = `<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><g stroke="#6b3e2a" stroke-width="2.2" stroke-linejoin="round"><path d="M7.2 8.4 22.5 5.6c1.3-.2 2.4.6 2.6 1.9l2.5 14.6c.2 1.3-.6 2.4-1.9 2.6L10.6 27.4c-1.3.2-2.4-.6-2.6-1.9L5.3 11c-.2-1.3.6-2.4 1.9-2.6Z" fill="#fffaf0"/></g><g fill="#c8432f"><circle cx="11.4" cy="12.9" r="2"/><circle cx="20.4" cy="11.2" r="2"/><circle cx="16.4" cy="16.6" r="2"/><circle cx="12.8" cy="21.8" r="2"/><circle cx="21.8" cy="20.2" r="2"/></g></svg>`;
 const SOUND = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#6B3E2A" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" fill="none" stroke="#6B3E2A" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" fill="none" stroke="#C8432F" stroke-width="2.4" stroke-linecap="round" d="M16 9l5 6M21 9l-5 6"/></svg>`;
 
+/** one portrait card, the same on the welcome page and in Dress-up; u = picture ("" while it loads), i = its turn to pop in */
+const cardHTML = (h, on, u, i, txt = (th) => th) => `<button class="wl-c ${h.sprite ? "wd" : "wh"}${on ? " on" : ""}" role="radio" data-id="${h.id}" aria-checked="${on}" tabindex="${on ? 0 : -1}" aria-label="${h.th} · ${h.kind[0]} · ${h.en}, ${h.kind[1]}" style="--tint:${h.tint};--i:${i}"><span class="wl-p">${u ? `<img src="${u}" alt="">` : ""}</span><b>${txt(h.th, h.en)}${h.sprite ? "" : `<small>${txt(h.kind[0], h.kind[1])}</small>`}</b><i class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>`;
+
 export function createWelcome(A) {
   const { G, $, audio, txt } = A, save = () => A.save();
   let root = null, step = 1, sel = "girl", token = 0, greetT = 0, busy = false, popT = 9;
@@ -24,7 +27,7 @@ export function createWelcome(A) {
     root = $("#welcome");
     root.innerHTML = `<div id="wl-sign"><b id="wl-s1"></b><span id="wl-s2"></span><small id="wl-s3"></small></div>
       <div id="wl-say" data-noglue><span></span><small></small></div>
-      <div id="wl-tray"><div id="wl-pick" role="radiogroup"></div>
+      <div id="wl-tray"><div id="wl-pick" class="wl-cards" role="radiogroup"></div>
         <div id="wl-form" class="hide">
           <label for="wl-chef" id="wl-l1"></label><span class="wl-f"><input id="wl-chef" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" enterkeyhint="next"><button class="wl-dice" data-k="chef">${DICE}</button></span>
           <label for="wl-shop" id="wl-l2"></label><span class="wl-f"><input id="wl-shop" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" enterkeyhint="done"><button class="wl-dice" data-k="shop">${DICE}</button></span>
@@ -61,7 +64,7 @@ export function createWelcome(A) {
   const lookOf = (h) => ({ ...structuredClone(LOOK_DEFAULT), ...h.look });
   function cards() {
     const el = $("#wl-pick"), L = shown();
-    el.innerHTML = L.map((h, i) => `<button class="wl-c ${h.sprite ? "wd" : "wh"}${h.id === sel ? " on" : ""}" role="radio" data-id="${h.id}" aria-checked="${h.id === sel}" tabindex="${h.id === sel ? 0 : -1}" aria-label="${h.th} · ${h.kind[0]} · ${h.en}, ${h.kind[1]}" style="--tint:${h.tint};--i:${i}"><span class="wl-p">${heads[h.id] ? `<img src="${heads[h.id]}" alt="">` : ""}</span><b>${txt(h.th, h.en)}${h.sprite ? "" : `<small>${txt(h.kind[0], h.kind[1])}</small>`}</b><i class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>`).join("");
+    el.innerHTML = L.map((h, i) => cardHTML(h, h.id === sel, heads[h.id], i, txt)).join("");
     el.querySelectorAll(".wl-c").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); A.tapRipple(e); A.buzz(6); pick(b.dataset.id); }));
   }
   function head(h) { // fill one card as soon as its picture is here
@@ -124,7 +127,7 @@ export function createWelcome(A) {
     const im = IMG[W ? "bg-shop-wide" : "bg-shop-portrait"] || IMG["bg-shop"], row = W ? 748 : 1004, fy = A.ovInv(feet - 2), k = Math.max((e.x1 - e.x0) / im.width, (e.y1 - e.y0) / im.height, (e.y1 - fy) / (im.height - row) * 0.72, (fy - e.y0) / row); // the last bit of floor, behind the tray, is the painted stones mirrored
     v.room = { im, k, w: im.width * k, h: im.height * k, x: clamp(195 - im.width * k / 2, e.x1 - im.width * k, e.x0), y: Math.min(e.y0, fy - row * k) };
     const o = W ? [0.815, 0.515, 0.045] : [769 / 1024, 684 / 1536, 66 / 1024]; v.oven = { x: v.room.x + v.room.w * o[0], y: v.room.y + v.room.h * o[1], r: v.room.w * o[2] };
-    G.L.wl = v; delete G.bgs.welcome;
+    G.L.wl = v; delete G.bgs.welcome; $("#wl-pick").classList.toggle("one", W);
     root.className = `${G.scene === "welcome" ? "" : "hide "}s${step} ${W ? "w" : low ? "p low" : "p"}`;
     const px = (q2, o2) => { const el = $(q2); for (const p in o2) el.style[p] = o2[p] == null ? "" : o2[p].toFixed(1) + "px"; };
     px("#wl-sign", { left: v.sx, top: v.sy, width: v.sw, height: v.sh }); px("#wl-tray", { left: v.tx, width: v.tw, height: v.th, bottom: v.tb });
@@ -202,4 +205,44 @@ export function createWelcome(A) {
     /** for the checks: who is on the stage and the box the figure fills (stage px) */
     state() { const d = G.chef, v = G.L.wl, s = H(); return { step, sel, v, heads: Object.keys(heads).filter((k) => heads[k]).length, sprite: d && d.look.sprite, feet: v.feet, top: v.feet - (d ? A.duckH(d) : 0), half: (d ? A.duckH(d) : 0) * (s.sprite ? 0.33 : 0.2) }; },
   };
+}
+
+// ── Dress-up: change the character later ──
+// The button #btn-cr-hero in the tab row opens a sheet with the seven portraits. A duck wears its own outfit, so over the wardrobe it gets a card with the same
+// portraits and three poses. game.js calls sync() whenever Dress-up is drawn.
+export function createHeroPicker(A) {
+  const { $, G, audio } = A, cache = new Map(), POSE = [["wave", "ทักทาย"], ["cheer", "ดีใจ"], ["flap", "กระพือปีก"]]; let sheet = null, card = null, asked = false, mark = "";
+  const face = (h) => { // portraits follow the clothes the two children wear right now
+    if (h.sprite) { if (!IMG[h.sprite + "-neutral"]) return null; } else if (h.body && !IMG[h.body]) return null;
+    const look = h.sprite ? null : A.lookFor(h.id), k = h.sprite || A.lookKey(look, h.id); if (look) { const need = A.lookLayerKeys(look).filter((q) => !IMG[q]); if (need.length) { loadLazy(need).then(() => { if (need.every((q) => IMG[q])) redraw(); }); return ""; } }
+    if (!cache.has(k)) cache.set(k, A.heroHead(h.id, look, 2)); return cache.get(k); };
+  const opened = () => sheet && !sheet.classList.contains("hide");
+  function fill(el) { // a character whose picture is missing is not offered
+    const now = A.save().hero; el.innerHTML = HEROES.map((h, i) => { const u = face(h); return u == null ? "" : cardHTML(h, h.id === now, u, i); }).join("");
+    el.querySelectorAll(".wl-c").forEach((b) => { b.addEventListener("click", (e) => { e.stopPropagation(); A.tapRipple(e); A.buzz(6); choose(b.dataset.id); });
+      b.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const L = [...el.querySelectorAll(".wl-c")]; L[(L.indexOf(b) + d + L.length) % L.length].focus(); }); });
+  }
+  const art = () => { if (asked) return; asked = true; loadLazy(HEROES.flatMap((h) => (h.sprite ? [h.sprite + "-neutral", h.sprite + "-happy"] : heroKeys(h.id)))).then(() => { redraw(); asked = HEROES.every((h) => !h.sprite || IMG[h.sprite + "-neutral"]); }); }; // once; again later only if something did not arrive
+  function redraw() { mark = ""; if (opened()) fill(sheet.querySelector(".wl-cards")); if (G.scene === "creator") sync(); }
+  async function choose(id) {
+    const el = opened() ? sheet : card; el.querySelectorAll(".wl-c").forEach((b) => { const on = b.dataset.id === id; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    await A.setHero(id); if (opened()) setTimeout(close, 260); // the new chef cheers on the rug, so get out of the way
+  }
+  function close() { A.show("#heropick", false); $("#btn-cr-hero")?.focus({ preventScroll: true }); }
+  function open() {
+    if (!sheet) { sheet = document.createElement("div"); sheet.id = "heropick"; sheet.className = "modal hide"; sheet.innerHTML = `<div class="hp-card" role="dialog" aria-modal="true" aria-label="เลือกตัวละคร · Choose your character"><div class="set-ribbon">เลือกตัวละคร<small>Choose your character</small></div><div class="wl-cards" role="radiogroup" aria-label="ตัวละคร"></div><p>ปิ๊งกับต้นแต่งตัวได้ทุกชิ้น น้องเป็ดใส่ชุดเก่งของตัวเอง</p><button id="hp-x" class="btn cream">ปิด</button></div>`;
+      document.body.appendChild(sheet); A.wireBtn("#hp-x", close); sheet.addEventListener("pointerdown", (e) => { if (e.target === sheet) close(); }); addEventListener("keydown", (e) => { if (e.key === "Escape" && opened()) close(); }); }
+    sheet.querySelector(".wl-cards").classList.toggle("one", G.wide); sheet.classList.toggle("w", G.wide); fill(sheet.querySelector(".wl-cards")); art(); A.show("#heropick"); A.animIn(sheet.querySelector(".hp-card")); audio.pop(1.1); sheet.querySelector(".wl-c.on")?.focus({ preventScroll: true });
+  }
+  function sync() {
+    const b = $("#btn-cr-hero"), el = $("#creator"), duck = A.heroDuck(), h = heroDef(A.save().hero); el.classList.toggle("duck", !!duck); if (sheet) { sheet.classList.toggle("w", G.wide); sheet.querySelector(".wl-cards").classList.toggle("one", G.wide); }
+    if (b) { b.classList.remove("hide"); b.hidden = false; b.onclick = (e) => { e.stopPropagation(); A.tapRipple(e); A.buzz(6); open(); }; const im = b.querySelector("img"), u = face(h); if (im && u) im.src = u; }
+    if (!duck) { if (card) card.classList.add("hide"); mark = ""; return; } art();
+    if (!card) { card = document.createElement("div"); card.id = "cr-duck"; card.innerHTML = `<div class="cd-h"><b></b><small></small></div><div class="wl-cards" role="radiogroup" aria-label="ตัวละคร"></div><div class="cd-p"></div><p>อยากแต่งตัว เลือกปิ๊งหรือต้นได้เลย</p>`; el.appendChild(card);
+      card.querySelector(".cd-p").innerHTML = POSE.map(([k, th]) => `<button data-k="${k}">${th}</button>`).join(""); card.querySelectorAll(".cd-p button").forEach((q) => q.addEventListener("click", (e) => { e.stopPropagation(); A.tapRipple(e); const d = G.chef; if (!d) return; d.actor.act = null; play(d.actor, q.dataset.k); d.sqv -= 2; audio.quack(heroDef(A.save().hero).pitch, q.dataset.k !== "flap"); })); }
+    card.classList.remove("hide"); card.querySelector(".cd-h b").textContent = `${h.th} · ${h.kind[0]}`; card.querySelector(".cd-h small").textContent = "ใส่ชุดเก่งของตัวเองมาแล้ว";
+    const p = $("#cr-panel"); Object.assign(card.style, { left: p.offsetLeft + "px", top: p.offsetTop + "px", width: p.offsetWidth + "px", height: p.offsetHeight + "px" }); // exactly where the wardrobe would be
+    const m = h.id + HEROES.map((q) => (face(q) ? 1 : 0)).join(""); if (m !== mark) { mark = m; fill(card.querySelector(".wl-cards")); }
+  }
+  return { open, sync };
 }

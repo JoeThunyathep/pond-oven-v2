@@ -32,8 +32,9 @@
 /* the counter tray with the seven portraits */
 #wl-tray { background: var(--grain), linear-gradient(#fff9ea, #f9e6c1); border: 3px solid #8f5730; border-radius: 26px; box-shadow: 0 5px 0 #6f4020, 0 12px 24px rgba(50,20,8,.3), inset 0 0 0 4px rgba(255,255,255,.55); padding: 11px; transform: translateY(calc(0px - var(--wl-lift))); transition: transform .2s; }
 #wl-tray.shake { animation: shake .35s; } #wl-tray.in { animation: wlTray .32s cubic-bezier(.3,1.5,.5,1); } @keyframes wlTray { 0% { transform: translateY(26px); opacity: .2; } 100% { transform: none; opacity: 1; } }
-#wl-pick { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-end; gap: 7px; height: 100%; }
-#welcome.w #wl-pick { flex-wrap: nowrap; gap: 8px; align-items: center; }
+.wl-cards { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-end; gap: 7px; height: 100%; --r1: 64px; --r2: 86px; --cw: 92px; --ch: 108px; }
+#welcome .wl-cards { --r1: inherit; --r2: inherit; --cw: inherit; --ch: inherit; }
+.wl-cards.one { flex-wrap: nowrap; gap: 8px; align-items: center; }
 .wl-c { position: relative; padding: 0; border: 2.5px solid #c99a62; border-radius: 18px; background: var(--grain), #fffdf6; box-shadow: 0 3px 0 #c99a62; font-family: var(--th); color: #5a2f1c; cursor: pointer; display: flex; flex-direction: column; align-items: stretch; transition: transform .16s cubic-bezier(.3,1.7,.5,1), box-shadow .16s, border-color .16s; animation: wlCard .42s cubic-bezier(.3,1.5,.5,1) backwards; animation-delay: calc(.12s + var(--i) * .05s); }
 @keyframes wlCard { 0% { transform: translateY(26px) scale(.8); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .wl-p { flex: 1; min-height: 0; border-radius: 14px 14px 10px 10px; background: radial-gradient(circle at 50% 32%, #fff, var(--tint) 78%); overflow: hidden; display: flex; justify-content: center; align-items: flex-end; }
@@ -43,10 +44,10 @@
 .wl-c.on { border-color: #2c7a61; background: var(--grain), #e4f5e8; box-shadow: 0 3px 0 #1e5a47, 0 0 0 4px rgba(111,191,157,.5); transform: translateY(-3px); z-index: 1; } .wl-c.on .ck { transform: scale(1); } 
 @media (hover: hover) { .wl-c:not(.on):hover { transform: translateY(-3px); box-shadow: 0 6px 0 #c99a62; }  }
 .wl-c:active { transform: translateY(1px); box-shadow: 0 1px 0 #c99a62; }
-#welcome.p .wl-c { width: 61.4px; height: var(--r2); } #welcome.p .wl-c.wh { width: calc(50% - 4px); height: var(--r1); flex-direction: row; align-items: center; }
-#welcome.p .wl-c.wh .wl-p img { object-fit: contain; object-position: 50% 100%; } #welcome.p .wl-c.wh .wl-p { flex: 0 0 42%; height: 100%; border-radius: 14px 10px 10px 14px; } #welcome.p .wl-c.wh b { flex: 1; font-size: 19px; line-height: 1.35; } .wl-c b small { font-size: 12.5px; line-height: 1.3; } #welcome.w .wl-c b small { display: none; }
-#welcome.p .wl-c.wd b { font-size: 12.5px; letter-spacing: -.2px; }
-#welcome.w .wl-c { width: var(--cw); height: var(--ch); } #welcome.w .wl-c b { font-size: 15.5px; }
+.wl-cards:not(.one) .wl-c { width: 61.4px; height: var(--r2); } .wl-cards:not(.one) .wl-c.wh { width: calc(50% - 4px); height: var(--r1); flex-direction: row; align-items: center; }
+.wl-cards:not(.one) .wl-c.wh .wl-p img { object-fit: contain; object-position: 50% 100%; } .wl-cards:not(.one) .wl-c.wh .wl-p { flex: 0 0 42%; height: 100%; border-radius: 14px 10px 10px 14px; } .wl-cards:not(.one) .wl-c.wh b { flex: 1; font-size: 19px; line-height: 1.35; } .wl-c b small { font-size: 12.5px; line-height: 1.3; } .wl-cards.one .wl-c b small { display: none; }
+.wl-cards:not(.one) .wl-c.wd b { font-size: 12.5px; letter-spacing: -.2px; }
+.wl-cards.one .wl-c { width: var(--cw); height: var(--ch); } .wl-cards.one .wl-c b { font-size: 15.5px; }
 
 /* names */
 #wl-form { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; height: 100%; gap: 1px 14px; padding: 0 4px; } #welcome.p:not(.low) #wl-form { padding-top: 22px; }
@@ -66,14 +67,13 @@
 @media (hover: hover) { #wl-go:hover { transform: scale(1.04); } }
 body.rm #welcome *, body.rm #welcome *::before { animation: none !important; transition: none !important; }
 
-/* ── Dress-up: the character tab, and what a duck gets instead of a wardrobe ── */
-.cr-grid.heroes { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 9px 7px !important; padding: 8px 4px 12px; } body.wide #creator .cr-grid.heroes { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)) !important; }
-#creator .hc { position: relative; padding: 0; border: 2.5px solid #c99a62; border-radius: 17px; background: var(--grain), #fffdf6; box-shadow: 0 3px 0 #c99a62; font-family: var(--th); color: #5a2f1c; cursor: pointer; display: flex; flex-direction: column; overflow: visible; touch-action: pan-y; }
-.hc span { display: block; aspect-ratio: 1 / 1.02; border-radius: 14px 14px 8px 8px; overflow: hidden; background: radial-gradient(circle at 50% 32%, #fff, var(--tint) 78%); } .hc img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; display: block; }
-.hc b { font-size: 13.5px; line-height: 1.6; white-space: nowrap; text-align: center; } .hc .ck { position: absolute; right: -3px; top: -6px; width: 23px; height: 23px; border-radius: 50%; background: #3f9b7c; border: 2.5px solid #fff9ec; display: grid; place-items: center; }
-#creator .hc.on { border-color: #2c7a61; background: var(--grain), #e4f5e8; box-shadow: 0 3px 0 #1e5a47, 0 0 0 3px rgba(111,191,157,.5); } .hc:active { transform: translateY(2px); } .hc:focus-visible, .ps:focus-visible { outline: 3px solid #1e6a5c; outline-offset: 2px; }
-.cr-hnote { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.6; text-align: center; color: #6a4636; text-wrap: balance; padding: 4px 6px 0; }
-#creator.duck .cr-tabs, #creator.duck #btn-cr-fav, #creator.duck .cr-foot { display: none; } #creator.duck .cr-name { justify-content: center; text-align: center; padding-top: 4px; } #creator.duck .cr-name b { font-size: 18px; }
-#creator .ps { flex: 1 1 0; min-width: 0; height: 38px; border: 2px solid #c99a62; border-radius: 19px; background: linear-gradient(#fff6df, #f8dfae); box-shadow: 0 2px 0 #c99a62; font-family: var(--th); font-size: 15px; color: #5a2f1c; padding: 0 4px 2px; white-space: nowrap; cursor: pointer; } .ps:active { transform: translateY(2px); box-shadow: none; }
-body:not(.wide) #creator:not(.duck) .hc span { aspect-ratio: 1 / .76; } body:not(.wide) #creator:not(.duck) .cr-grid.heroes { padding-bottom: 6px; } body:not(.wide) #creator:not(.duck) .cr-hnote { display: none; }
-#creator .crt-i img.hd { object-fit: cover; object-position: 50% 20%; padding: 0; }
+/* ── Dress-up: the sheet with the characters, and the card a duck gets instead of the wardrobe ── */
+#heropick { z-index: 45; } .hp-card { position: relative; box-sizing: border-box; transform: scale(var(--s)); width: 364px; padding: 40px 13px 14px; text-align: center; background: var(--grain), linear-gradient(#fff9ea, #f9e6c1); border: 3px solid #8f5730; border-radius: 26px; box-shadow: 0 6px 0 #6f4020, 0 14px 30px rgba(50,20,8,.35), inset 0 0 0 4px rgba(255,255,255,.5); }
+#heropick.w .hp-card { width: 760px; padding: 48px 20px 18px; } .hp-card.in { animation: bubbleIn .32s cubic-bezier(.3,1.6,.5,1); } .hp-card .wl-cards { height: auto; } .hp-card .wl-c, #cr-duck .wl-c { pointer-events: auto; touch-action: manipulation; animation: none; }
+.hp-card p, #cr-duck p { margin: 0; font-size: 14px; line-height: 1.6; color: #6a4636; text-wrap: balance; } .hp-card p { margin: 12px 6px 0; } .hp-card #hp-x { margin-top: 10px; min-width: 130px; min-height: 44px; font-size: 17px; }
+.hp-card .wl-c:focus-visible, #cr-duck button:focus-visible { outline: 3px solid #1e6a5c; outline-offset: 2px; }
+#creator.duck .cr-panel, #creator.duck .cr-skin { visibility: hidden; } #creator.duck .cr-panel *, #creator.duck .cr-skin * { visibility: hidden; pointer-events: none !important; }
+#cr-duck { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 11px; padding: 10px 12px; text-align: center; background: var(--grain), linear-gradient(#fff9ea, #f9e6c1); border: 3px solid #8f5730; border-radius: 26px; box-shadow: 0 5px 0 #6f4020, 0 10px 22px rgba(50,20,8,.28), inset 0 0 0 4px rgba(255,255,255,.55); }
+#cr-duck .cd-h b { display: block; font-size: 21px; line-height: 1.4; color: #5a2f1c; } #cr-duck .cd-h small { font-size: 14px; } #cr-duck .wl-cards { height: auto; }
+.cd-p { display: flex; gap: 8px; } #creator .cd-p button { flex: 1 1 0; min-width: 0; min-height: 44px; border: 2.5px solid #c99a62; border-radius: 18px; background: var(--grain), linear-gradient(#fff1cf, #f7d694); box-shadow: 0 3px 0 #c99a62; font-family: var(--th); font-size: 16px; color: #5a2f1c; white-space: nowrap; cursor: pointer; pointer-events: auto; } #creator .cd-p button:active { transform: translateY(2px); box-shadow: 0 1px 0 #c99a62; }
+body.rm .hp-card, body.rm .wl-c { animation: none !important; transition: none !important; }
