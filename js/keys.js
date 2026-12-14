@@ -65,6 +65,6 @@ export function createKeys(ctx) {
     if (G.scene === "dough" ? stroke : G.scene !== "oven") { const p = at(); ctx.drawHand(c, p.x, p.y, 1, 0); }
   }
   addEventListener("keydown", press); addEventListener("keyup", release); addEventListener("blur", drop);
-  addEventListener("click", (e) => { if (e.detail > 0 && STEPS.includes(G.scene)) e.target.closest?.("button")?.blur(); }); // a button pressed with the mouse gives Space and Enter back to the pizza
+  addEventListener("click", (e) => { if (e.detail > 0 && STEPS.includes(G.scene)) e.target.closest?.("button")?.blur(); }, true); // a button pressed with the mouse gives Space and Enter back to the pizza
   return { update, draw, drop: () => { drop(); on = false; }, active: () => on };
 }
