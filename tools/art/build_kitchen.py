@@ -13,10 +13,20 @@ def light(f): # drawn with light on black: the brighter, the less see-through
     return np.dstack([(a/np.maximum(al,.04)[...,None]).clip(0,255)*.85+255*.15,al*255])
 def fine(f): # for pieces with no blue (or magenta) of their own: the backdrop is taken out by its share in every pixel, also between bristles and stalks
     a=np.asarray(Image.open(D+f+'.webp').convert('RGB')).astype(float); bg=np.median(a[:12].reshape(-1,3),axis=0); blue=bg[0]<99
-    q=lambda v:v[...,2]-np.maximum(v[...,0],v[...,1]) if blue else np.minimum(v[...,0],v[...,2])-v[...,1]
-    al=1-(q(a)/q(bg)*1.06).clip(0,1); al=((al-.06)/.9).clip(0,1); v=((a-bg*(1-al[...,None]))/np.maximum(al,.05)[...,None]).clip(0,255); s=(v[...,2]-v[...,1] if blue else q(v)).clip(0)
+    q=lambda v:v[...,2]-.9*v[...,1] if blue else np.minimum(v[...,0],v[...,2])-v[...,1]
+    al=1-(q(a)/q(bg)*1.06).clip(0,1); al=((al-.06)/.9).clip(0,1); v=((a-bg*(1-al[...,None]))/np.maximum(al,.05)[...,None]).clip(0,255); s=(v[...,2]-.9*v[...,1] if blue else q(v)).clip(0)
     for c in ((2,) if blue else (0,2)): v[...,c]-=s
     return np.dstack([v.clip(0,255),al*255])
+def crumbs(a,src): # the plate's own crumbs had lobes like a sparkle: rounded ones from the crumb drawing take their places
+    lab,n=nd.label(a[...,3]>40); l2,m=nd.label(src[...,3]>40); pool=sorted(((l2==i).sum(),i) for i in range(1,m+1)); pool=[i for z,i in pool if z>1000][:7]; box=nd.find_objects(l2); k=0; o=a.copy()
+    for i,b in enumerate(nd.find_objects(lab),1):
+        w=b[1].stop-b[1].start; h=b[0].stop-b[0].start
+        if max(w,h)>60: continue
+        o[b][lab[b]==i]=0
+        if max(w,h)<14: continue
+        q=box[pool[k%len(pool)]-1]; c=src[q].copy(); c[...,3]*=l2[q]==pool[k%len(pool)]; c=np.rot90(c,k%4); k+=1; t=np.asarray(fit(c,round(max(w,h)*1.1))).astype(float); y,x=b[0].start,b[1].start; y=min(y,o.shape[0]-t.shape[0]); x=min(x,o.shape[1]-t.shape[1])
+        v=o[y:y+t.shape[0],x:x+t.shape[1]]; v[t[...,3]>0]=t[t[...,3]>0]
+    return o
 def save(im,f,q=86):
     os.makedirs(os.path.dirname(A+f),exist_ok=True); im.save(A+f+'.webp',quality=q,alpha_quality=92,method=6); print(f,im.size,os.path.getsize(A+f+'.webp')//1024,'KB')
 def glass(a,lo): # oil and sauce let the ground through, their highlights don't
@@ -38,7 +48,7 @@ def build():
     B=light('k3-bubbles')
     for i,w in enumerate((220,100,280)): save(fit(grid(B,3,1,i),w),f'clean/bubble-{i}')
     # what is left on the plate: a layer for every plate, and today's plate with it
-    P=Image.open(A+'plate.webp').convert('RGBA'); m=fit(glass(grid(fine('k3-mess'),1,1,0),.9),round(P.width*.71)); L=Image.new('RGBA',P.size); L.paste(m,((P.width-m.width)//2,(P.height-m.height)//2)); save(L,'plate-mess'); P.alpha_composite(L); save(P,'plate-dirty',90)
+    P=Image.open(A+'plate.webp').convert('RGBA'); m=fit(glass(crumbs(grid(fine('k3-mess'),1,1,0),R),.9),round(P.width*.71)); L=Image.new('RGBA',P.size); L.paste(m,((P.width-m.width)//2,(P.height-m.height)//2)); save(L,'plate-mess'); P.alpha_composite(L); save(P,'plate-dirty',90)
 def ref(d):
     for n,bg in (('magenta',(255,0,255)),('blue',(0,0,255)),('black',(0,0,0))):
         sh=Image.new('RGB',(1500,1000),bg)
