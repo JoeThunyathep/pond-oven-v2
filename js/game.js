@@ -1,22 +1,22 @@
-import { unglue } from "./textfix.js?v=20261214r24";
-import { PondAI } from "./pond-ai.js?v=20261214r24";
-import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r24";
-import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r24";
-import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r24";
-import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r24";
-import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r24";
-import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r24";
-import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r24";
-import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r24";
-import { prepareTiers, composite } from "./cookbook.js?v=20261214r24";
-import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r24";
-import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r24";
-import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r24";
-import { drawTiltedPizza } from "./pizza3d.js?v=20261214r24";
-import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r24";
-import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r24";
-import { Audio } from "./audio.js?v=20261214r24";
-import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r24";
+import { unglue } from "./textfix.js?v=20261214r25";
+import { PondAI } from "./pond-ai.js?v=20261214r25";
+import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r25";
+import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r25";
+import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r25";
+import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r25";
+import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r25";
+import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r25";
+import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r25";
+import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r25";
+import { prepareTiers, composite } from "./cookbook.js?v=20261214r25";
+import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r25";
+import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r25";
+import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r25";
+import { drawTiltedPizza } from "./pizza3d.js?v=20261214r25";
+import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r25";
+import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r25";
+import { Audio } from "./audio.js?v=20261214r25";
+import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r25";
 
 const $ = (s) => document.querySelector(s);
 const cv = $("#cv");
@@ -1660,19 +1660,23 @@ function drawPizzaAt(c, x, y, scale = 1, sy = 1) {
 const SCENES = {};
 
 // r24: the home page in an upright window. Everything is measured from the stage height (never from window px), so any phone gets a place for each
-// piece: tiles, daily card and Start from the bottom up, the logo from the top down, the characters in what is left. Under TITLE_TALL there is no room
-// for a chef below a centred logo: logo, shop sign and speech move into a left column and the chef gets the right one.
-const TITLE_TALL = 790;
+// piece: tiles, daily card and Start from the bottom up, the logo from the top down, the characters in what is left.
+// r25: the logo always stands in the middle: the chef on its right, Uncle Na on its left. It is as wide as it can be while the chef stays whole and big:
+// either it fits between the two of them, or there is room for her below it.
+const TITLE_TALL = 790, LOGO_H = 0.826; // logo + hanging sign: height per width
+const logoTall = (w) => w * 0.552 + Math.max(w * 0.84, 162) * 0.3256; // the sign never gets narrower than a 16-letter shop name needs (css: .logo-panel)
 function titleFit() {
-  const H = G.H, u = clamp((H - 640) / 170), side = H < TITLE_TALL;
+  const H = G.H, u = clamp((H - 640) / 170), side = H < TITLE_TALL, room = Math.min(64, Math.max(0, extents().x1 - 390 - 6));
   const tb = Math.max(10, G.sb - 2 - lerp(10, 0, u)), th = lerp(76, 95, u), db = tb + th + 4, dh = lerp(66, 78, u), sb = db + dh + lerp(9, 12, u), sh = lerp(68, 84, u);
-  const feet = Math.round(H - sb - sh - 7), lw = side ? 200 + 10 * u : Math.min(296, 262 + (H - TITLE_TALL) * 0.42);
-  return { side, tb, th, db, dh, sb, sh, feet, lw, lx: side ? 10 : 195 - lw / 2, ly: G.st + (side ? 33 : 46) }; // the chef's hat of the logo reaches up between the purse and the edge
+  const feet = Math.round(H - sb - sh - 7), ly = G.st + 48, cx = 313 + room, beside = 2 * (cx - 39 - 195), below = (feet - 258 - ly) / LOGO_H;
+  const lw = clamp(Math.max(beside, below), 150, 290);
+  return { side, tb, th, db, dh, sb, sh, feet, lw, lx: 195 - lw / 2, ly, cx, room, top: lw > beside + 1 ? ly + logoTall(lw) + 4 : G.st + 62 };
 }
 function layoutTitle() { // r23: everything that depends on the window's shape is set here, on entry and on every resize (the chef used to keep the wide x on a phone-shaped window)
   const el = $("#title-ui"), T = G.L.tt;
   el.classList.toggle("side", !!T && T.side);
   const w = T ? T.lw : clamp(G.H * 0.44, 286, 360), v = T ? { lx: T.lx, ly: T.ly, lw: w, tb: T.tb, th: T.th, db: T.db, dh: T.dh, bb: T.sb, bh: T.sh } : { lx: 195 - w / 2, ly: G.st + 10, lw: w };
+  v.sw = Math.max(w * 0.84, 162); v.sh = v.sw * 0.3256; // Safari makes the sign taller than its aspect-ratio when it has padding: give it both sides
   for (const k in v) el.style.setProperty("--t-" + k, v[k].toFixed(1) + "px");
   fitShopName();
   if (!G.chef) return;
@@ -1680,16 +1684,16 @@ function layoutTitle() { // r23: everything that depends on the window's shape i
   if (!$("#chef-say").classList.contains("hide")) positionChefSpeech();
 }
 function layoutTitlePhone() { // phones and upright tablets: whole figures, shoes on the stone floor just above the Start sign
-  const ch = G.chef, T = G.L.tt, td = $("#title-duck"), lg = $(".logo"), top = T.side ? G.st + 62 : lg.offsetTop + lg.offsetHeight + 6;
-  ch.y = T.feet; ch.scale = clamp(T.feet - top, 150, T.side ? 262 : 290) / DUCK_H; ch.x = T.side ? 302 : 244;
-  if (td) td.style.bottom = Math.round(G.H - T.feet - 4) + "px";
+  const ch = G.chef, T = G.L.tt, td = $("#title-duck");
+  ch.y = T.feet; ch.scale = clamp(T.feet - T.top, 150, T.room > 30 ? 285 : 262) / DUCK_H; ch.x = T.cx;
+  if (td) { td.style.bottom = Math.round(G.H - T.feet - 4) + "px"; td.style.left = Math.round(14 - T.room * 0.7) + "px"; }
 }
 function layoutTitleChef() {
   const ch = G.chef; if (!ch) return;
   ch.x = 440; ch.scale = 300 / DUCK_H;
   // r14: both title characters stand on the same painted stone-floor row of the wide room (image-anchored, incl. the r13 overscale)
   ch.y = Math.round(clamp(ovY(G.L.bgRoom ? G.L.bgRoom.toY(FLOOR_WIDE) : G.H * .84), G.H * .76, G.H - 56));
-  const td = $("#title-duck"); if (td) td.style.bottom = Math.round(G.H - ch.y - 4) + "px";
+  const td = $("#title-duck"); if (td) { td.style.bottom = Math.round(G.H - ch.y - 4) + "px"; td.style.left = ""; }
 }
 SCENES.title = {
   enter() {
@@ -2911,7 +2915,7 @@ function renderCookbook(anim) {
   h += `<div class="cb-selected-recipe" style="top:${B+66}px"><span>พิซซ่า${rec.th}</span><div>${Object.entries(rec.need).map(([t,n])=>`<span class="cb-ingredient"><img src="${G.toppingIcons[t]}" alt="">${TOPPINGS[t].th} ×${n}</span>`).join("") || '<span class="cb-ingredient">แป้ง · ซอส · ชีส</span>'}</div></div>`;
   h += `<button id="cb-play" class="btn plank cb-play" style="top:${B+150}px">เล่นด่าน ${selected}</button>`;
   // tile bar (icon set C)
-  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r24` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
+  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r25` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
   h += Lt.compact ? `</div>` : `<div class="cb-foot" style="top:${Lt.tilesTop}px">${curN ? `ด่านที่เล่นอยู่: ด่าน ${curN} · ${LV(curN).th}` : "ผ่านครบทุกด่านแล้ว"} · หน้า ${page}/4</div></div>`;
   // r16 (Nadda): the 4-button dock uses the SAME geometry as the homepage (.t-tiles, bottom-centre)
   h += `<div class="tiles t-tiles cb-dock">${tile("t-dress", "tile-dress", "แต่งตัวเชฟ", "Dress up")}${tile("t-tools", "tile-tools", "สกิลเชฟ", "Skills")}${tile("t-ducks", "tile-ducks", "สมุดลูกค้า", "Customers")}${tile("t-rank", "tile-rank", "อันดับ", "Rankings")}</div>`;
@@ -4247,7 +4251,7 @@ function renderRankings() {
     : `${rkIco("star")}<span>ตามหลังอันดับ ${ahead.rank} (<span class="rk-nw">${esc(ahead.chef)}</span>) อยู่ <b>${fmtN(ahead.score - mine.score + (ahead.score === mine.score ? 1 : 0))}</b> คะแนน</span>`;
   $("#rk-me").innerHTML = `<div class="rk-me-top"><span class="rk-pic"><img src="${mine.av}" alt=""></span>
     <span class="rk-who"><b>${esc(mine.chef)}</b><span class="rk-shop">${esc(mine.shop)}</span><em>ลีกเชฟริมบึง${pl ? " · " + pl : ""}</em></span>
-    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r24" alt="">${fmtN(mine.score)}</span></span></div>
+    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r25" alt="">${fmtN(mine.score)}</span></span></div>
     <div class="rk-stats">${rkTab === "challenge" ? `<span>${rkIco("star")}<b>${mine.score}/100</b><small>คะแนนดีที่สุด</small></span><span>${rkIco("flag")}<b>${mine.seconds === 9999 ? "—" : mine.seconds + " วิ"}</b><small>เวลา</small></span><span>${rkIco("coin")}<b>${mine.rank===1?500:mine.rank===2?300:mine.rank===3?150:mine.rank<=10?50:0}</b><small>รางวัลเหรียญ</small></span>` : `<span>${rkIco("star")}<b>${fmtN(mine.stars)}</b><small>ดาวรวม</small></span><span>${rkIco("pizza")}<b>${fmtN(mine.pizzas)}</b><small>พิซซ่าที่อบ</small></span><span>${rkIco("coin")}<b>${fmtN(mine.coins)}</b><small>เหรียญสะสม</small></span>`}</div>
     <div class="rk-chase">${chase}</div>`;
   const row = (r) => `<div data-rank="${r.rank}" class="rk-row${r.me ? " me" : ""}${r.rank <= 3 ? " top" + r.rank : ""}"><span class="rk-n">${r.rank <= 3 ? rkMedal(r.rank) : r.rank}</span>

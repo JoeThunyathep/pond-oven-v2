@@ -2,6 +2,10 @@
 Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-haus.github.io/pond-oven-v2/. Development stays on the web; the latest web version is the reference for a future native app port (P'Joe). All times are ICT (UTC+7).
 
 
+## 20261214r25 · Logo in the middle · 14 Dec 2026
+- Home: the logo stands in the middle at every window size, a little smaller on short screens, with the chef on its right and Uncle Na on its left.
+- Uncle Na's eyes: the last four-point star highlights are round now.
+
 ## 20261214r24 · Logo, hanging shop sign, new Dress-up page · 14 Dec 2026
 - Home: the chalkboard is now the Pond Oven logo, and the player's shop name hangs under it on a swinging wooden sign (tap to rename).
 - Home: the chef and Uncle Na are whole on every phone, tablet and window. Short screens put logo, sign and speech on the left and the chef on the right; all sizes are worked out from the stage height (`titleFit()`), no longer from window pixels.
