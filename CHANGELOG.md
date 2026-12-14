@@ -12,6 +12,7 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - Undo (ย้อน, or Ctrl/Cmd+Z) takes back the last topping or cut. A touch the phone interrupts no longer drops a topping or makes a cut.
 - The first bake: the needle waits for the tutorial card, and a tap anywhere now closes it.
 - Customers book: every guest you serve grows a friendship. Five hearts (at 1, 4, 10, 20 and 35 servings), a letter for each, and small coin gifts from the second on. Tap a card to meet the guest, who waves and answers a tap. The cards are two across on phones, so their text fits in Safari too.
+- The whole pizza can be made from the keyboard: arrows stretch, move and aim, Space pours and cuts, 1-5 pick a bowl, Enter goes on, Backspace undoes. The first key on a step says which ones it uses (`js/keys.js`).
 - `js/bite.js` is the meal, `js/friends.js` the friendship (claimed gifts live in the save's `rewardSeen`); `tools/qa/eat.mjs`, `tools/qa/undo.mjs` and `tools/qa/friends.mjs` check them.
 
 ## 20261214r27 · Choose your chef: a welcome page and seven characters · 14 Dec 2026

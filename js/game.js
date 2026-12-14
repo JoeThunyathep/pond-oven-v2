@@ -16,6 +16,7 @@ import { drawTiltedPizza } from "./pizza3d.js?v=20261214r29";
 import { newBite, stepBite, drawBite, lifted, verdictAt } from "./bite.js?v=20261214r29";
 import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r29";
 import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r29";
+import { createKeys } from "./keys.js?v=20261214r29";
 import { createFriends, heartsFor } from "./friends.js?v=20261214r29";
 import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r29";
 import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r29";
@@ -2730,7 +2731,7 @@ SCENES.serve = {
       if (s.tier === "happy") {
         quackDuck(d, true); play(d.actor, "cheer"); d.hop = 0.45; buzz([20, 40, 20]); if (G.chef) play(G.chef.actor, "cheer");
         setTimeout(() => { if (G.scene === "serve") { d.hop = 0.45; d.sqv -= 2.5; } }, 520);
-        burst("heart", d.x, d.y - duckH(d) * 0.85, 7, 130, { max: 1.6, size: 1.3, g: -60, drag: 1.5 });
+        burst("heart", d.x, d.y - duckH(d) * 1.0, 7, 130, { max: 1.6, size: 1.3, g: -60, drag: 1.5 });
       } else if (s.tier === "neutral") { quackDuck(d, !s.burnt); play(d.actor, s.burnt ? "shake" : "nod"); d.sqv -= 1.2; buzz(12); }
       else { quackDuck(d, false); play(d.actor, "shake"); buzz(15); }
       // fix1201: the coins now arc to the counter on the result screen (flyCoins), after the stars
@@ -3917,6 +3918,7 @@ function frame(now) {
   G.t += dt; G.sceneT += dt;
   const S = SCENES[G.scene];
   if (S && S.update) S.update(dt);
+  cookKeys.update(dt);
   if (STEP_SCENES.includes(G.scene)) {
     syncUndo();
     G.cookT = (G.cookT || 0) + dt;
@@ -4096,6 +4098,7 @@ function render() {
     if (sc === "serve" && G.pizza?.bake > 0.55) drawWisps(ctx, SERVE_PLATE_X + (G.wide ? 62 : 0), counterNow() + (G.wide ? 2 : -6), G.L.R * serveK() * 0.8, 0.9);
     if (sc !== "order") drawDuckS(ctx, G.chef);
   } else if (S && S.draw) { S.draw(ctx); if (sc === "slice" && G.pizza?.bake > 0.55 && G.L.px != null) drawWisps(ctx, G.L.px, G.L.py, G.L.R * Math.max(1, G.pizza.dough || 1) * 0.8, 0.85); }
+  if (STEP_SCENES.includes(sc)) cookKeys.draw(ctx);
   if (G.mini && STEP_SCENES.includes(sc)) drawMini(ctx);
   if (G.tut && STEP_SCENES.includes(sc)) drawTut(ctx);
   drawParts(ctx);
@@ -4159,10 +4162,12 @@ function drawCounterLayer() {
 
 // ── input ──────────────────────────────────────────────────
 let activeId = null;
+const cookKeys = createKeys({ G, $, scene: () => SCENES[G.scene], toast, tutHide, drawHand, drawCutter, undo: undoStep, busyPointer: () => activeId !== null,
+  done: () => { const b = $("#btn-done"); if (G.scene === "oven") SCENES.oven.pull(); else if (!b.classList.contains("off")) SCENES[G.scene].finish(); } });
 cv.addEventListener("pointerdown", (e) => {
   e.preventDefault();
   if (activeId !== null || G.trans) return;
-  activeId = e.pointerId;
+  activeId = e.pointerId; cookKeys.drop();
   try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   if (G.tut) G.tut.touched = true;
   const S = SCENES[G.scene];
