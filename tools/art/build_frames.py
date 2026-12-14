@@ -78,9 +78,45 @@ def build(name,gd=False):
         print(name,'k',round(k,3),[ (round(x,3)) for x in ks],[a.shape for a in fs])
     for key,(r,ey,a,w,wr) in list(rig.items()):
         if key.startswith(name+'-') and 'nk' not in r: r['fy']=round(feet(a)[2]-2.0,1); neck(key,r,ey,name,gd)
+# ── the player's duck chefs: two sheets each (hero-mood-<id>: neutral, happy, meh; hero-wave-<id>: one wing out, one wing up, both up)
+HERO=dict(butter=dict(nk=.505),mallard=dict(nk=.47,vivid=1),berry=dict(nk=.485),mocha=dict(nk=.45),snow=dict(nk=.5,up=478)) # nk = where the head turns, as a share of the neutral figure's height
+EYE_UP=455 # every duck: eyes this many px above the feet, so the bodies are the same size whatever the hat (snow has a longer neck)
+def vivid(a): # the mallard's head came out a little grey: richer green, nothing else
+    f=a[...,:3].astype(float); g=np.clip((f[...,1]-np.maximum(f[...,0],f[...,2])-4)/22,0,1)[...,None]; l=(f@np.array([.3,.59,.11]))[...,None]; f=f*(1-g)+((f-l)*1.5+l*1.02)*np.array([.86,1.02,1.12])*g; a=a.copy(); a[...,:3]=f.clip(0,255); return a
+def unspill(im,r): # backdrop colour left between feather tips and in tiny gaps: take that share of it out of the pixel and make the pixel as much clearer
+    a=np.asarray(im.convert('RGB')).astype(float); bg=np.median(a[:12].reshape(-1,3),axis=0); green=bg[1]>bg[0]
+    s=((a[...,1]-np.maximum(a[...,0],a[...,2])) if green else (np.minimum(a[...,0],a[...,2])-a[...,1]))/255; al=r[...,3]/255.
+    lab,n=nd.label(s>.06); strong=np.isin(lab,np.unique(lab[s>.32])) & (lab>0); near=nd.distance_transform_edt(al>.05)<9 # only next to the cut edge or where the bare backdrop shows
+    m=(al>0)&(s>.015)&(strong|near); s=np.where(m,np.clip(s*1.06,0,1),0); s[s>.86]=1; c=np.where(s[...,None]<1,(a-bg*s[...,None])/np.maximum(1-s[...,None],.1),0)
+    o=r.astype(float); o[...,:3]=np.where(m[...,None],c,o[...,:3]); o[...,3]=np.where(m,np.minimum(al,1-s)*255,o[...,3])
+    v=o[...,:3]; sp=((v[...,1]-np.maximum(v[...,0],v[...,2])) if green else (np.minimum(v[...,0],v[...,2])-v[...,1])).clip(0)*(m|near)
+    if green: v[...,1]-=sp
+    else: v[...,0]-=sp*.6; v[...,2]-=sp
+    return o.clip(0,255).astype('uint8')
+def bleed(p): # see-through edge pixels (and the empty ones behind them) carry the colour of the nearest solid pixel: no purple or green thread in the rim
+    al=p[...,3]; solid=nd.binary_erosion(al>236,iterations=1); i=nd.distance_transform_edt(~solid,return_distances=False,return_indices=True); near=p[i[0],i[1],:3].astype(float)
+    k=np.clip((236-al.astype(float))/90,0,1)[...,None]; o=p.copy(); o[...,:3]=(p[...,:3]*(1-k)+near*k).clip(0,255); return o
+def hero_frames(f): # every gap goes too: a patch of backdrop between a wing and the body never touches the border
+    r=unspill(Image.open(f),key2(Image.open(f))); bx,lab=figures(r,3); out=[]
+    for b in bx: c=r[b[1]:b[3],b[0]:b[2]].copy(); l=lab[b[1]:b[3],b[0]:b[2]]; c[(l!=b[4])]=0; out.append(c)
+    return out
+def hero(name,o):
+    fs=dict(zip(['neutral','happy','meh','wave1','wave2','cheer'],hero_frames(D+f'hero-mood-{name}.webp')+hero_frames(D+f'hero-wave-{name}.webp')))
+    up=lambda a,e:feet(a)[2]-(e[0]['y']+e[1]['y'])/2
+    es={m:eyes(a,minr=14,maxr=48,it=3,thr=o.get('thr',78)) for m,a in fs.items() if m!='cheer'}; assert all(es.values()),(name,{m:bool(e) for m,e in es.items()})
+    E=o.get('up',EYE_UP); k0=E/up(fs['neutral'],es['neutral']); kw=E/((up(fs['wave1'],es['wave1'])+up(fs['wave2'],es['wave2']))/2); fx0=None
+    print('hero',name,'scale',round(k0,3),round(kw,3),'eye height per frame',{m:round(up(fs[m],e)*(k0 if m in('neutral','happy','meh') else kw)) for m,e in es.items()})
+    for m,a in fs.items():
+        a=resize(vivid(a) if o.get('vivid') else a,k0 if m in('neutral','happy','meh') else kw); c=feet(a)[0]; h,w=a.shape[:2]; H=max(720,h+8); half=int(math.ceil(max(c,w-c)))+4
+        p=np.zeros((H,half*2,4),'uint8'); x=int(round(half-c)); y=H-h-4; p[y:y+h,x:x+w]=a; p=bleed(p); e=eyes(p,head=(0,.62),minr=10,maxr=36,thr=o.get('thr',78)) if m!='cheer' else None
+        if e: p=glints(p,e)
+        put(f'hero-{name}-{m}',f'hero-{name}-{m}.webp',p,e,ax=feet(p)[0],save=False); Image.fromarray(p).save(A+f'hero-{name}-{m}.webp',quality=90,method=6,exact=True); r=rig[f'hero-{name}-{m}'][0]; r['fy']=round(feet(p)[2]-2.0,1); top=feet(p)[2]-feet(resize(fs['neutral'],k0))[3]
+        r['nk']=[round((e[0]['x']+e[1]['x'])/2 if e else r['ax'],1),round(top+(H-4-top)*o['nk'],1),34]
 names=['na','sali','klah','mali','foo','hoi']; g=['g-'+k for k in 'sunny berry moss momo bobby snowy ash avocado biscuit plum puddle rosie'.split()]
 for n in names: build(n)
 for n in g: build(n,True)
+for n,o in HERO.items():
+    if os.path.exists(D+f'hero-mood-{n}.webp') and os.path.exists(D+f'hero-wave-{n}.webp'): hero(n,o)
 out={}
 for k,(r,*_) in rig.items():
     if k.startswith('g-') and k.endswith('neutral'):
@@ -94,3 +130,17 @@ for i,k in enumerate(fs):
     for e in r.get('e',[]): dd.ellipse((x+(e[0]-e[2])*s,y+(e[1]-e[3])*s,x+(e[0]+e[2])*s,y+(e[1]+e[3])*s),outline=(255,0,0))
     dd.line((i%8*cell+125,i//8*cell+236,i%8*cell+125,i//8*cell+248),fill=(0,0,255)); dd.text((i%8*cell+3,i//8*cell+2),k,fill=(0,0,0))
 sh.save(OUT+'frames.png')
+
+# the duck chefs, every frame: eyes and neck marked, then clean on dark, light and coral, then at game size (230 px)
+HF=['neutral','happy','meh','wave1','wave2','cheer']; hs=[n for n in HERO if f'hero-{n}-neutral' in rig]
+if hs:
+    cw,ch=330,390; sh=Image.new('RGB',(cw*6,(ch+250)*len(hs)),(225,120,100)); dd=ImageDraw.Draw(sh); bgs=[(34,26,30),(255,250,240),(224,112,92)]
+    for j,n in enumerate(hs):
+        for i,m in enumerate(HF):
+            r,_,a,*_=rig[f'hero-{n}-{m}']; im=Image.fromarray(a); y0=j*(ch+250)
+            for s,cx,fy,bg,box in [(370/720,i*cw+cw//2,y0+ch-8,(205,220,205),(i*cw,y0,i*cw+cw,y0+ch)),(230/720,i*cw+cw//2,y0+ch+242,bgs[i%3],(i*cw,y0+ch,i*cw+cw,y0+ch+250))]:
+                dd.rectangle(box,fill=bg); t=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS); x=cx-round(r['ax']*s); y=fy-round(r['fy']*s); sh.paste(t,(x,y),t)
+                if s>.4:
+                    for e in r.get('e',[]): dd.ellipse((x+(e[0]-e[2])*s,y+(e[1]-e[3])*s,x+(e[0]+e[2])*s,y+(e[1]+e[3])*s),outline=(255,0,0))
+                    q=r['nk']; dd.line((x+q[0]*s-40,y+q[1]*s,x+q[0]*s+40,y+q[1]*s),fill=(0,0,255))
+    sh.save(OUT+'heroes.png')
