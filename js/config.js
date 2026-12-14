@@ -5,7 +5,7 @@
 export const GAME_TITLE = "Pond Oven";
 export const TAGLINE_TH = "ร้านพิซซ่าริมบึง ของเพื่อน ๆ เป็ด";
 export const TAGLINE_EN = "Pizza for the pond ducks";
-export const VERSION = "v2 · 20261214r29";
+export const VERSION = "v2 · 20261214r28";
 
 export const STORAGE_KEY = "dkp.save.v1"; // same key as v4: coins carry over
 

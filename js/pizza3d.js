@@ -1,8 +1,8 @@
 // r20: the pizza seen at an angle (on the peel, in the oven, served at the counter). The flat painting is split into crust + sauce, cheese and
 // toppings; each layer is laid on the tilted plane at its own height, so the crust has a baked side wall, the bed sits inside the rim and the
 // toppings stand up from the cheese. The result is cached per pizza version: only a change of the pizza itself re-composes it.
-import { TAU, clamp, mix, rng, makeCanvas } from "./util.js?v=20261214r29";
-import { renderPizza } from "./art.js?v=20261214r29";
+import { TAU, clamp, mix, rng, makeCanvas } from "./util.js?v=20261214r28";
+import { renderPizza } from "./art.js?v=20261214r28";
 
 const SPAN = 2.6, CRUST_H = 0.125, BED = 0.845; // flat canvas = 2.6 dough units wide; heights in dough units
 let cache = null;

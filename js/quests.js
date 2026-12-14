@@ -2,9 +2,9 @@
 // Day index = (local days since the first play) % 30 + 1, so every player starts on day 1 and loops after 30.
 // Missing a day loses nothing: no streaks, no pressure copy. Resets at local midnight.
 // Retry-safe: each quest credits a given order/level at most once (the best attempt counts, never the sum).
-import { DAILY_ROTATION } from "./quests-data.js?v=20261214r29";
+import { DAILY_ROTATION } from "./quests-data.js?v=20261214r28";
 export { DAILY_ROTATION };
-import { TOPPINGS, RECIPES, CUSTOMERS } from "./content.js?v=20261214r29";
+import { TOPPINGS, RECIPES, CUSTOMERS } from "./content.js?v=20261214r28";
 
 export const REWARD = { chest: { coins: 50, stars: 1 } };
 const SLOT_REWARD = [{ coins: 20, stars: 0 }, { coins: 30, stars: 0 }, { coins: 40, stars: 1 }];
