@@ -1,8 +1,8 @@
 // r20: living characters. Every painted sprite is drawn through a small WebGL2 warp: it breathes, leans, turns its head, looks around, blinks and
 // moves its wings, while the painting itself stays the painting. Big gestures (hello, cheer) swap to their own drawn frames (cust-<id>-wave1/wave2/cheer).
 // Eye positions per frame come from rig-data.js (measured on the art). No WebGL2, or reduced motion: the caller draws the plain sprite.
-import { clamp, makeCanvas, TAU } from "./util.js?v=20261214r23";
-import { RIG } from "./rig-data.js?v=20261214r23";
+import { clamp, makeCanvas, TAU } from "./util.js?v=20261214r24";
+import { RIG } from "./rig-data.js?v=20261214r24";
 
 const VS = `#version 300 es
 in vec2 a; out vec2 v; void main(){ v = a; gl_Position = vec4(a * 2. - 1., 0., 1.); }`;
