@@ -15,7 +15,7 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - Book 1, its guesses and the daily order stay as they were. The new pictures load with the first level that uses them. "Clear all 20 levels" still means book 1, so nobody loses the golden hat.
 - `js/books.js` joins the books, `js/levels/book02.js` holds the levels, `js/halves.js` and `js/halves-ui.js` the half and half; `tools/qa/lotus-data.mjs` and `tools/qa/lotus.mjs` check them. The server knows 30 levels; pages with 20 keep working.
 
-## 20261214r32 · Fairer stars, honest advice · Dec 2026
+## 20261214r32 · Fairer stars, honest advice · 14 Dec 2026
 From 130 pizzas made by three imperfect players (a careful one, an average one, a hurried child):
 - Taking the pizza out just after the "almost burnt" warning no longer counts as burnt (it was 64 points and one star). Burnt starts at the dark part of the gauge, as drawn.
 - A missing topping is named before you go on, and again on the result page. It cost the third star without a word. A topping dropped on the crust, and sauce on the crust, say so too.
@@ -27,6 +27,8 @@ From 130 pizzas made by three imperfect players (a careful one, an average one, 
 - Timed levels (16 to 20) have shorter times, and the bonus needs at least one star.
 - Guests do something while they wait: smell the oven, look around, sway, greet the chef, who waves back. On short phones a message goes below the pizza instead of over the instruction. The new-outfit message no longer covers the stars.
 - At the end of a level the chef dances for three stars, nods for one or two, and shakes it off and waves for none.
+- The gold seal of a new recipe no longer fills the card at the end of levels 5, 10, 15 and 20.
+- Sir Klah's helmet rivet and cape clasp are round.
 - `tools/qa/playtest.mjs` runs the three players on any level.
 
 ## 20261214r31 · A recipe book, and guests who say only a feeling · 14 Dec 2026
