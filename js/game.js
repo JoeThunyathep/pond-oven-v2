@@ -1714,6 +1714,7 @@ function layoutTitle() { // r23: everything that depends on the window's shape i
 function layoutTitlePhone() { // phones and upright tablets: whole figures, shoes on the stone floor just above the Start sign
   const ch = G.chef, T = G.L.tt, td = $("#title-duck");
   ch.y = T.feet; ch.scale = clamp(T.feet - T.top, 150, T.room > 30 ? 285 : 262) / DUCK_H; ch.x = T.cx;
+  if (heroDuck() && T.cx - duckH(ch) * 0.28 < 195 + Math.max(T.lw * 0.84, 162) / 2) ch.scale = Math.min(ch.scale, (T.feet - T.ly - logoTall(T.lw) - 3) / 0.97 / 0.86 / DUCK_H); // a duck is wider than the children: its hat stays under the shop sign
   if (td) { td.style.bottom = Math.round(G.H - T.feet - 4) + "px"; td.style.left = Math.round(14 - T.room * 0.7) + "px"; }
 }
 function layoutTitleChef() {
