@@ -16,6 +16,9 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
 - Wide layouts are drawn for at least `WIDE_MIN` design px across (`resize()` in `js/game.js`). Place things from `--wx0` / `--wx1`, not fixed numbers.
 - The cache version `?v=YYYYMMDDrNN` is one string in every file. Change it only with `tools/bump.sh`.
 
+- Typing on a phone (`js/keyboard.js`): while a text field has the focus the game is not laid out again, `<body>` has the class `typing`, and `--vt` / `--vb` say what the keyboard hides.
+  A new form with a text field sits between them, like `#namecard` in `css/welcome.css`; `node welcome.mjs ../out/keys keys` checks it.
+
 ## Characters
 - Sheets: `art-src/sheets/` (three figures on flat magenta). Prompt: `art-src/prompt-gesture-sheet.md`. Made with Codex (Granny Sali, icons) and Grok (the others).
 - A new or redrawn character: save its sheet as `wave-<id>.webp`, run `tools/art/build_frames.py`, look at `tools/out/frames.png`, then run the checks.

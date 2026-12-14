@@ -16,6 +16,7 @@ import { drawTiltedPizza } from "./pizza3d.js?v=20261214r25";
 import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r25";
 import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r25";
 import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r25";
+import { createKeyboard } from "./keyboard.js?v=20261214r25";
 import { createWelcome, createHeroPicker } from "./welcome.js?v=20261214r25";
 import { Audio } from "./audio.js?v=20261214r25";
 import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r25";
@@ -200,7 +201,7 @@ function minText(s) {
       st.setProperty("font-size", want ? Math.max(parseFloat(st.__fs), want).toFixed(2) + "px" : st.__fs, st.getPropertyPriority("font-size")); } }
 }
 function resize() {
-  const vw = window.innerWidth, vh = window.innerHeight;
+  const vw = window.innerWidth, vh = window.innerHeight; if (keys.hold(vw, vh)) return;
   const ins = insets();
   const aw = vw - ins.l - ins.r, ah = vh - ins.t - ins.b;
   let s = aw / 390, H = ah / s;
@@ -1714,7 +1715,7 @@ function layoutTitle() { // r23: everything that depends on the window's shape i
 function layoutTitlePhone() { // phones and upright tablets: whole figures, shoes on the stone floor just above the Start sign
   const ch = G.chef, T = G.L.tt, td = $("#title-duck");
   ch.y = T.feet; ch.scale = clamp(T.feet - T.top, 150, T.room > 30 ? 285 : 262) / DUCK_H; ch.x = T.cx;
-  if (heroDuck() && T.cx - duckH(ch) * 0.26 < 195 + Math.max(T.lw * 0.84, 162) / 2) ch.scale = Math.min(ch.scale, (T.feet - T.ly - logoTall(T.lw) - 3) / 0.97 / 0.86 / DUCK_H); // a duck is wider than the children: its hat stays under the shop sign
+  if (heroDuck()) ch.scale = Math.min(ch.scale, Math.max((T.feet - T.ly - logoTall(T.lw) - 3) / 0.97, (T.cx - 195 - Math.max(T.lw * 0.84, 162) / 2 - 3) / 0.256) / 0.86 / DUCK_H); // a duck is wider than the children: it stays below the shop sign or beside it
   if (td) { td.style.bottom = Math.round(G.H - T.feet - 4) + "px"; td.style.left = Math.round(14 - T.room * 0.7) + "px"; }
 }
 function layoutTitleChef() {
@@ -1757,7 +1758,8 @@ SCENES.title = {
   },
 };
 // r24: the welcome page (js/welcome.js), shown once to a brand-new save
-SCENES.welcome = createWelcome({ G, $, audio, save: () => save, persist, buzz, show, animIn, wireBtn, goto, tapRipple, reduced, txt, uiLang, checkName, applyNames, applySettings, extents, ovInv,
+const keys = createKeyboard({ G, cv, changed: () => { if (G.scene === "welcome") SCENES.welcome.layout(); }, naming: () => G.scene === "welcome" && SCENES.welcome.state().step === 2 });
+SCENES.welcome = createWelcome({ G, keys, $, audio, save: () => save, persist, buzz, show, animIn, wireBtn, goto, tapRipple, reduced, txt, uiLang, checkName, applyNames, applySettings, extents, ovInv,
   makeDuck, updateDuck, drawDuckS, duckH, HUMAN, heroHead, lookLayerKeys, drawAtmos, groundShadow, burst, track });
 const heroUI = createHeroPicker({ G, $, audio, save: () => save, buzz, show, animIn, wireBtn, tapRipple, heroHead, heroDuck, lookFor: (id) => lookFor(id), lookKey, lookLayerKeys, setHero: (id) => setHero(id), bonus: () => LOOK_TABS.some((t) => LOOK_PERKS[save.look[t.k]]) });
 function quackDuckSilent(d) { d.flapV += 4; d.sqv -= 1; }

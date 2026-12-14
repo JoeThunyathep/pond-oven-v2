@@ -19,7 +19,7 @@ const cardHTML = (h, on, u, i, txt = (th) => th) => `<button class="wl-c ${h.spr
 
 export function createWelcome(A) {
   const { G, $, audio, txt } = A, save = () => A.save();
-  let root = null, step = 1, sel = "girl", token = 0, greetT = 0, busy = false, popT = 9;
+  let root = null, roomKey = "", step = 1, sel = "girl", token = 0, greetT = 0, busy = false, popT = 9;
   const heads = {}, typed = { chef: false, shop: false }, gone = new Set(), H = () => heroDef(sel);
   const bi = (th, en) => (A.uiLang() === "en" ? `${en}` : `${th}<small>${en}</small>`);
 
@@ -43,9 +43,8 @@ export function createWelcome(A) {
       el.value = L[Math.floor(Math.random() * L.length)]; typed[k] = true; audio.plink(1.2); A.buzz(6); if (!A.reduced()) A.animIn(b, "roll"); names(); }));
     ["chef", "shop"].forEach((k) => { const el = $("#wl-" + k);
       el.addEventListener("input", () => { typed[k] = true; names(); });
-      el.addEventListener("focus", lift); el.addEventListener("blur", lift);
       el.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key !== "Enter" || e.isComposing) return; e.preventDefault(); if (k === "chef") $("#wl-shop").focus(); else { el.blur(); finish(); } }); });
-    if (window.visualViewport) { visualViewport.addEventListener("resize", lift); visualViewport.addEventListener("scroll", lift); }
+    root.addEventListener("mousedown", (e) => { if (A.keys.typing() && e.target.closest("button")) e.preventDefault(); }); // a tap on the dice or the big button leaves the keyboard, and so the page, where it is
     addEventListener("keydown", (e) => { // arrows walk along the characters from anywhere on the page
       if (G.scene !== "welcome" || G.trans || busy || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "Escape" && step === 2) { toStep(1); return; } if (step !== 1) return;
@@ -54,11 +53,6 @@ export function createWelcome(A) {
     });
   }
   const shown = () => HEROES.filter((h) => !gone.has(h.id)); // a character whose picture cannot be loaded is not offered
-  function lift() { // on a phone the keyboard must not hide the field being typed in
-    const v = window.visualViewport, a = document.activeElement, on = v && a && (a.id === "wl-chef" || a.id === "wl-shop") && v.height < innerHeight * 0.8;
-    const t = on ? $("#wl-tray").getBoundingClientRect() : null, cur = parseFloat(root.style.getPropertyValue("--wl-lift")) || 0;
-    root.style.setProperty("--wl-lift", on ? Math.max(0, cur + (t.bottom - (v.offsetTop + v.height - 6)) / G.s).toFixed(0) + "px" : "0px");
-  }
 
   // ── pictures ──
   const lookOf = (h) => ({ ...structuredClone(LOOK_DEFAULT), ...h.look });
@@ -103,7 +97,7 @@ export function createWelcome(A) {
     if (err && show) { audio.error(); A.animIn($("#wl-tray"), "shake"); $(a.ok ? "#wl-shop" : "#wl-chef").focus({ preventScroll: true }); }
     return err ? null : { chef: a.name, shop: b.name };
   }
-  function names() { check(false); words(); }
+  function names() { check(false); words(); if (A.keys.typing()) layout(); }
 
   // ── the stage ──
   /** every size and place for this window; resize() asks again */
@@ -127,13 +121,20 @@ export function createWelcome(A) {
     const im = IMG[W ? "bg-shop-wide" : "bg-shop-portrait"] || IMG["bg-shop"], row = W ? 748 : 1004, fy = A.ovInv(feet - 2), k = Math.max((e.x1 - e.x0) / im.width, (e.y1 - e.y0) / im.height, (e.y1 - fy) / (im.height - row) * 0.72, (fy - e.y0) / row); // the last bit of floor, behind the tray, is the painted stones mirrored
     v.room = { im, k, w: im.width * k, h: im.height * k, x: clamp(195 - im.width * k / 2, e.x1 - im.width * k, e.x0), y: Math.min(e.y0, fy - row * k) };
     const o = W ? [0.815, 0.515, 0.045] : [769 / 1024, 684 / 1536, 66 / 1024]; v.oven = { x: v.room.x + v.room.w * o[0], y: v.room.y + v.room.h * o[1], r: v.room.w * o[2] };
-    G.L.wl = v; delete G.bgs.welcome; $("#wl-pick").classList.toggle("one", W);
-    root.className = `${G.scene === "welcome" ? "" : "hide "}s${step} ${W ? "w" : low ? "p low" : "p"}`;
+    const kb = step === 2 && A.keys.typing(); if (kb) overKeyboard(v, H0, W);
+    const rk = [v.room.x, v.room.y, k, G.vw, G.vh].join(); if (rk !== roomKey) { roomKey = rk; delete G.bgs.welcome; } G.L.wl = v; $("#wl-pick").classList.toggle("one", W);
+    root.className = `${G.scene === "welcome" ? "" : "hide "}s${step} ${W ? "w" : low ? "p low" : "p"}${kb ? " kb" : ""}`;
     const px = (q2, o2) => { const el = $(q2); for (const p in o2) el.style[p] = o2[p] == null ? "" : o2[p].toFixed(1) + "px"; };
     px("#wl-sign", { left: v.sx, top: v.sy, width: v.sw, height: v.sh }); px("#wl-tray", { left: v.tx, width: v.tw, height: v.th, bottom: v.tb });
     px("#wl-name", { left: v.nx - v.nw / 2, top: v.ny, width: v.nw, height: v.nh }); px("#wl-go", { left: v.gx, width: v.gw, height: v.gh, bottom: v.gb });
     for (const c of ["cw", "ch", "r1", "r2"]) root.style.setProperty("--" + c, v[c] ? v[c].toFixed(1) + "px" : "0px");
     stand(); say(); fit();
+  }
+  /** while typing: the form and the big button sit on top of the keyboard, the chef looks over the form */
+  function overKeyboard(v, H0, W) {
+    const w = A.keys.view(), top = (w.top - G.oy) / G.s, bottom = Math.min(H0, (w.bottom - G.oy) / G.s), er = $("#wl-err"), eh = er.textContent ? Math.max(24, er.scrollHeight) : 0;
+    v.th = W ? 106 + eh : 160 + eh; v.gh = W ? 74 : 56; v.gb = H0 - bottom + (W ? 14 : 6); v.tb = W ? H0 - bottom + 8 : v.gb + v.gh + 6; if (W) v.gb = v.tb + (v.th - v.gh) / 2;
+    const space = H0 - v.tb - v.th - top - 10, part = H().sprite ? 0.56 : 0.42; v.hidden = space < 62; v.tall = clamp(space / part, 120, v.tall); v.feet = top + 8 + v.tall;
   }
   function stand() { // feet on the floor, the whole figure between the board and the ribbon
     const d = G.chef, v = G.L.wl; if (!d || !v) return; d.x = v.cx; d.y = v.feet; d.scale = 1; d.scale = (v.tall * (H().sprite ? 0.94 : 1)) / A.duckH(d);
@@ -196,8 +197,9 @@ export function createWelcome(A) {
       const v = G.L.wl, d = G.chef; if (!v || !d) return; const rm = A.reduced(), o = v.oven;
       back(); c.save(); c.globalCompositeOperation = "lighter"; drawGlow(c, o.x, o.y, o.r * 1.6, rm ? 0.24 : 0.24 + Math.sin(G.t * 2.1) * 0.04, "236,150,90"); c.restore(); base();
       A.drawAtmos(c, "title");
-      c.save(); drawGlow(c, v.cx, v.feet - v.tall * 0.52, v.tall * 0.78, 0.4, "255,244,214"); c.restore(); // a warm light behind the chosen one
+      if (!v.hidden) drawGlow(c, v.cx, v.feet - v.tall * 0.52, v.tall * 0.78, 0.4, "255,244,214"); // a warm light behind the chosen one
       A.groundShadow(c, v.cx, v.feet - 3, v.tall * 0.27, v.tall * 0.045);
+      if (v.hidden) return;
       const k = rm ? 1 : easeOutBack(clamp(popT / 0.36)); c.save(); if (k !== 1) { c.translate(v.cx, v.feet); c.scale(0.72 + 0.28 * k, 0.6 + 0.4 * k); c.translate(-v.cx, -v.feet); }
       A.drawDuckS(c, d, false); c.restore();
     },
