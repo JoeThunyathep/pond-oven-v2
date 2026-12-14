@@ -31,7 +31,7 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
   level come from the levels, `days`, `best` and `done`. A new recipe needs a line in `NOTE` there and an entry in `HINTS` of `js/guess.js`.
 - Guess orders (`js/guess.js`): `pickGuess(level, orders)` decides from the level alone, never from the save, so a retry asks the same. `when` in a hint is checked against the recipe's `need`: make it as wide
   as the words can be understood, because it decides which cards may stand next to the right one. The bonus is paid once (`save.paid["<level id>:<tray>:g"]`) and never touches score or stars.
-  A guess is never a mood order too: `makeCraving()` returns on `order.guess`. Other scripts that play level 6 or later can answer with `__game.pickCard(__game.guess().recipe)`.
+  A guess is never a mood order too: `startCustomer()` keeps a mood order that is due (`aiDue`) for the next tray, and `makeCraving()` returns on `order.guess`. Other scripts that play level 6 or later can answer with `__game.pickCard(__game.guess().recipe)`.
 
 ## Characters
 - Sheets: `art-src/sheets/` (three figures on flat magenta). Prompt: `art-src/prompt-gesture-sheet.md`. Made with Codex (Granny Sali, icons) and Grok (the others).

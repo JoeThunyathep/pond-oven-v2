@@ -119,7 +119,7 @@ const VOICE = {
   sali: { me: "ยาย", p: "จ้ะ", hi: "หลานจ๋า ", no: "ยังไม่ใช่จ้ะหลาน", yes: "ใช่เลยจ้ะ! หลานรู้ใจยายจริง ๆ", ok: "ใช่แล้วจ้ะหลาน ถาดนี้แหละ" },
   klah: { me: "ข้า", p: "", hi: "เจ้าเชฟ! ", no: "ยังไม่ใช่ถาดนั้น!", yes: "ใช่แล้ว! เจ้ารู้ใจข้ายิ่งนัก", ok: "ถาดนี้แหละที่ข้าตามหา" },
   mali: { me: "หนู", p: "ค่ะ", no: "อุ๊ย ยังไม่ใช่ค่ะ", yes: "ใช่เลยค่ะ! เชฟรู้ใจหนูที่สุด", ok: "ใช่แล้วค่ะ ถาดนี้แหละ" },
-  foo: { me: "ข้า", p: "", hi: "ฮึ ฮึ… ", no: "ฮึ… ยังไม่ใช่", yes: "ฮึ ฮึ ใช่เลย! เจ้าอ่านใจข้าออก", ok: "ฮึ ฮึ ถาดนี้แหละ" },
+  foo: { me: "ข้า", p: "", end: " ฮึ ฮึ", no: "ฮึ… ยังไม่ใช่", yes: "ฮึ ฮึ ใช่เลย! เจ้าอ่านใจข้าออก", ok: "ฮึ ฮึ ถาดนี้แหละ" },
   hoi: { me: "ข้า", p: "", hi: "ฮอย! ", no: "ฮอย… ยังไม่ใช่ลูกเรือ", yes: "ฮอย! ใช่เลยลูกเรือ รู้ใจกัปตันจริง ๆ", ok: "ใช่แล้วลูกเรือ ถาดนี้แหละ" },
 };
 const FRIEND = { me: "เรา", p: "นะ", no: "อืม… ยังไม่ใช่นะ", yes: "ใช่เลย! รู้ใจเราจริง ๆ", ok: "ใช่แล้ว ถาดนี้แหละ" };
@@ -131,7 +131,7 @@ const fill = (t, V) => t.replace("{me}", V.me).replace(/ ?\{p\}/, (m) => (V.p ? 
 /** what the guest says: the feeling (tries = 0), a clearer hint after a wrong card, and one last push when a single card is left */
 export function hintText(g, cust, tries = 0) {
   const V = voiceOf(cust), h = HINTS[g.recipe];
-  if (!tries) { const [th, en] = h.feel.say[g.v % h.feel.say.length]; return { th: (V.hi || "") + fill(th, V), en: (EN[cust] || "") + en }; }
+  if (!tries) { const [th, en] = h.feel.say[g.v % h.feel.say.length]; return { th: (V.hi || "") + fill(th, V) + (V.end || ""), en: (EN[cust] || "") + en }; }
   if (tries >= g.cards.length - 1) return { th: `${V.no} งั้นต้องเป็นถาดสุดท้ายแน่ ๆ เลย${V.p}`, en: "Not that one. Then it must be the last one!" };
   const [th, en] = h.clear.say[0]; return { th: `${V.no} ${fill(th, V)}`, en: `Not that one. ${en}` };
 }
@@ -156,7 +156,7 @@ export function createGuess(ctx) {
   function fill() { // after fillBubble(): the words and the cards instead of the order card
     const go = on(); box().classList.toggle("guess", go); if (!go) return;
     const sv = ctx.save(), seen = (sv.tut.seen ||= {}); if (!seen.guess) { seen.guess = true; cur.first = true; ctx.persist(); }
-    words(hintText(cur.g, cur.order.cust, 0)); $("#gs-ask").textContent = cur.first ? FIRST : ASK;
+    words(hintText(cur.g, cur.order.cust, 0)); $("#gs-ask").classList.remove("off"); $("#gs-ask").textContent = cur.first ? FIRST : ASK;
     $("#gs-cards").innerHTML = cur.g.cards.map((id, k) => `<button type="button" class="gs-c" data-id="${id}" aria-label="${k + 1}: พิซซ่า${esc(RECIPES[id].th)} · ${esc(RECIPES[id].en)}">${pizzaTag(id, 200)}<b>${esc(RECIPES[id].th)}</b><span class="gs-in">${Object.keys(RECIPES[id].need).map((t) => `<img src="${G.toppingIcons[t]}" alt="">`).join("")}</span></button>`).join("");
     ctx.pics.paint($("#gs-cards"));
   }
@@ -171,7 +171,7 @@ export function createGuess(ctx) {
     const first = cur.tries === 0, sv = ctx.save(), key = guessKey(G.day.def, G.day.i), pay = first && !sv.paid[key] ? GUESS_COINS : 0; cur.done = true; cur.pay = pay;
     if (pay) { sv.paid[key] = pay; sv.coins += pay; ctx.persist(); ctx.track("coins_earned", { n: pay, src: "guess" }); ctx.setCoins(true); ctx.audio.coin(0); setTimeout(() => ctx.audio.coin(1), 90); }
     ctx.track("guess", { level: G.day.n, recipe: id, ok: true, tries: cur.tries });
-    words(yesText(cur.order.cust, first)); $("#gs-cards").querySelectorAll(".gs-c").forEach((c) => { c.classList.remove("last"); c.disabled = true; if (c !== el) c.classList.add("dim"); }); el.classList.add("yes");
+    words(yesText(cur.order.cust, first)); $("#gs-cards").querySelectorAll(".gs-c").forEach((c) => { c.classList.remove("last"); c.disabled = true; if (c !== el) c.classList.add("dim"); }); el.classList.add("yes"); $("#gs-ask").classList.add("off"); // answered: the question goes, its room stays, so the cards don't jump
     if (pay) el.insertAdjacentHTML("beforeend", `<span class="gs-plus"><img src="${ctx.UI("ui-coin")}" alt="">+${pay}</span>`);
     ctx.layout(); ctx.happy(first);
     const show = () => { if (my !== token || G.scene !== "order" || G.trans) return; if (G.paused) { setTimeout(show, 200); return; } ctx.solved(); }; setTimeout(show, 1700); // the order card comes back as usual

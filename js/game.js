@@ -187,7 +187,7 @@ const G = {
 };
 const parts = [];
 const aiDirector = new PondAI.Director();
-let aiForced = false, aiSessionOrders = 0, aiFirstDay, brain;
+let aiForced = false, aiDue = false, aiSessionOrders = 0, aiFirstDay, brain;
 function aiPizza() {
   const P = G.pizza; if (!P) return null;
   return { dough:P.dough, topR:P.topR, sauceCov:coverage(P.sauceGrid,covRad()), cheeseCov:coverage(P.cheeseGrid,covRad()), cheese2:P.cheese2||0, spill:P.spill, cheeseAmt:P.cheeseAmt,
@@ -1565,7 +1565,9 @@ function startCustomer() {
   G.aiAdaptation=aiDirector.adaptation(); G.aiCritic=null;
   // Introduce it on tray two of the first day played, then every third served tray.
   if(!aiFirstDay) aiFirstDay=G.day;
-  if (!G.memory && !order.craving && (aiForced || (G.day===aiFirstDay && G.day.i===1) || (aiSessionOrders>1 && (aiSessionOrders-1)%3===0))) makeCraving(order);
+  const moodNow = (G.day===aiFirstDay && G.day.i===1) || (aiSessionOrders>1 && (aiSessionOrders-1)%3===0);
+  if (order.guess && moodNow) aiDue=true; // a guess order is never a mood order too: the mood order that was due waits for the next tray
+  if (!G.memory && !order.craving && (aiForced || (!order.guess && (aiDue || moodNow)))) { aiDue=false; makeCraving(order); }
   layoutTrays();
   fillBubble(def, order); layoutCustomer();
   G.step = -1;
