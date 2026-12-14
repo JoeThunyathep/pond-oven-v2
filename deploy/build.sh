@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds deploy/dist for https://pondoven.aspire-haus.com (Cloudflare Worker "pondoven-web", static files only).
 # The game source keeps its GitHub Pages address; only the copy in dist/ gets this site's address.
-#   ./deploy/build.sh && (cd deploy && npx wrangler@latest deploy)
+#   ./deploy/ship.sh runs this, pushes main and deploys
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DIST=deploy/dist

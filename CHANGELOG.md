@@ -2,6 +2,12 @@
 Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-haus.github.io/pond-oven-v2/. Development stays on the web; the latest web version is the reference for a future native app port (P'Joe). All times are ICT (UTC+7).
 
 
+## 20261214r23 · Resizing the window keeps every page right · 14 Dec 2026
+- Shrinking a big window to a phone shape no longer loses the chef on the home page: her place, size and speech bubble are set again for the new shape, and the other way round.
+- Same cause, same fix: the recipe map, the guest on the result page, the chef's corner picture, the tutorial card and the guest's speech bubble.
+- The guest's portrait stays visible beside the tutorial card on wide windows.
+- `tools/qa/resize.mjs` compares every page after a resize with a window opened at that size. `deploy/ship.sh` pushes main and puts it live.
+
 ## 20261214r22 · Smoother gestures, lighter oven, tools in the repo · 14 Dec 2026
 - Hello and cheer frames melt into each other instead of popping, and the twelve small guests keep their round shape while waving.
 - The baking pizza is re-composed only when its shade changes and reuses its canvases (phones keep their memory).

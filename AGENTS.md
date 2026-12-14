@@ -22,9 +22,11 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
 `cd tools/qa && npm i && npx playwright install chromium webkit`, then (add `WK=1` for the Safari engine):
 - `node tour.mjs ../out/shots 1258x1000,390x844,1000x864,1920x1080,360x640` photographs every page and lists overlaps, cut text and covered buttons. It must say `issues 0`.
 - `node play.mjs` plays a level with real drags in both engines. It must say `failures 0`.
+- `node resize.mjs ../out/resize` resizes the window on every page and compares it with one opened at that size. It must say `resize issues 0`. Anything placed in a scene's `enter()` must also be placed again from `resize()`.
 - `node cast.mjs ../out/cast`, `smooth.mjs`, `hats.mjs`, `popups.mjs ../out/popups`, `fps.mjs`, `fallbacks.mjs`, `unlock.mjs` cover the rest. Look at the pictures too.
 
 ## Release
-Bump the version, add a CHANGELOG entry, run the checks, then `./deploy/build.sh && (cd deploy && npx wrangler@latest deploy)`.
+Bump the version, add a CHANGELOG entry, run the checks, commit on `main`, then `./deploy/ship.sh`.
 Roll back with `npx wrangler@latest rollback <version id>` in `deploy/`.
-Pushing to `main` is always fine without asking (Joe, 2026-12-14). A push does not change the live game: the Worker has no Git link, only the deploy command above does.
+Pushing to `main` is always fine without asking, and every push to `main` goes live (Joe, 2026-12-14). Cloudflare has no Git link, so a plain
+`git push` changes nothing on the site: commit on `main`, then run `./deploy/ship.sh`, which builds, pushes, deploys and checks the live files.

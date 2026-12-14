@@ -1,22 +1,22 @@
-import { unglue } from "./textfix.js?v=20261214r22";
-import { PondAI } from "./pond-ai.js?v=20261214r22";
-import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r22";
-import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r22";
-import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r22";
-import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r22";
-import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r22";
-import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r22";
-import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r22";
-import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r22";
-import { prepareTiers, composite } from "./cookbook.js?v=20261214r22";
-import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r22";
-import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r22";
-import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r22";
-import { drawTiltedPizza } from "./pizza3d.js?v=20261214r22";
-import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r22";
-import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r22";
-import { Audio } from "./audio.js?v=20261214r22";
-import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r22";
+import { unglue } from "./textfix.js?v=20261214r23";
+import { PondAI } from "./pond-ai.js?v=20261214r23";
+import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r23";
+import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r23";
+import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r23";
+import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, DECOR_POS, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r23";
+import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r23";
+import { PERKS, DECOR_PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, BONUS_CAP, bonusTotal, decorTotal, decorLine, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r23";
+import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r23";
+import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r23";
+import { prepareTiers, composite } from "./cookbook.js?v=20261214r23";
+import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r23";
+import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r23";
+import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r23";
+import { drawTiltedPizza } from "./pizza3d.js?v=20261214r23";
+import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r23";
+import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r23";
+import { Audio } from "./audio.js?v=20261214r23";
+import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r23";
 
 const $ = (s) => document.querySelector(s);
 const cv = $("#cv");
@@ -287,8 +287,11 @@ function resize() {
   if (G.cust && (G.scene === "order" || G.scene === "serve")) layoutCustomer();
   if (G.scene === "result") layoutResult();
   if (G.scene === "shop") layoutShopChef();
-  if (G.scene === "title" && G.chef && G.wide) layoutTitleChef();
-  if (G.scene === "title" && G.chef && !G.wide) layoutTitlePhone();
+  if (G.scene === "title") { fitShopName(); layoutTitle(); }
+  if (G.scene === "shop") fitShopTitle();
+  if (G.chef && G.chef.peek) placePeek(G.chef);
+  if (STEP_SCENES.includes(G.scene)) { placeInstr(); if (G.tut) placeTut(); }
+  if (G.scene === "cookbook" || G.scene === "result") { clearTimeout(G.refit); G.refit = setTimeout(() => { if (G.scene === "result") blurShop(); else if (G.scene === "cookbook" && !G.trans) renderCookbook(); }, 80); } // drawn for one size: draw them again
   if (G.scene === "creator") { G.crL = crLayout(); const C = G.crL.chef; if (G.chef) { G.chef.x = C.x; G.chef.y = C.feet; G.chef.scale = C.h / DUCK_H; } renderCreator(); }
   $("#rotate").classList.toggle("hide", !(vw > vh && vh < 520 && matchMedia("(pointer: coarse)").matches));
 }
@@ -750,9 +753,11 @@ const HUMAN = { sprite: "human", pitch: 1 };
 // spanning ±0.195·h around the centre; the peek shows the top `show` part (head, torso, held item) with nothing cut at the side.
 const PEEK_S = 1.25, PEEK_HALF = 0.2 * DUCK_H * PEEK_S;
 function chefPeek(side, s = PEEK_S, show = 0.5) {
-  if (G.wide) side = "R"; // round 4: on desktop windows the chef avatar always sits in the same (bottom-right) corner
-  const h = DUCK_H * s, half = 0.2 * h, x = side === "L" ? half + 4 : 390 - half - 4;
-  const d = makeDuck(HUMAN, x, G.H - G.sb + h * (1 - show), s); d.peek = true; return d;
+  const d = makeDuck(HUMAN, 0, 0, s); d.peek = { side, s, show }; placePeek(d); return d;
+}
+function placePeek(d) { // on desktop windows the chef avatar always sits in the same (bottom-right) corner
+  const { side, s, show } = d.peek, h = DUCK_H * s, half = 0.2 * h;
+  d.x = side === "L" && !G.wide ? half + 4 : 390 - half - 4; d.y = G.H - G.sb + h * (1 - show);
 }
 const SKIN_BASE = [236, 176, 121]; // mean skin colour of the body layer (measured on chef/l-skinmask)
 const LAYER_ORDER = ["bottom", "top", "shoes", "hair", "hat", "acc"]; // polish-1202: tops overlap bottoms
@@ -1273,7 +1278,7 @@ function dqRender() {
   html += "</div>";
   if (pk) html += `<div class="dq-recipe">${Object.entries(S.need).map(([t, n]) => `<span class="chip"><img src="${G.toppingIcons[t]}" alt="">×${n}</span>`).join("")}<span class="chip dqb">${SMI.flame}${S.bakeTh}</span><span class="chip dqb">${SMI.wheel(S.slices)}${S.slices} ชิ้น</span></div>`;
   $("#o-chips").innerHTML = html;
-  const oh = $("#order").offsetHeight; if (oh) $("#instr").style.top = Math.round(G.st + Math.max(58, oh) + 8) + "px";
+  placeInstr();
 }
 function dqTick(dt) {
   const q = G.dq; if (!q) return;
@@ -1292,14 +1297,14 @@ function orderChips() {
     if(S.secret) { const cnt=toppingCounts(), live=G.step>=3;
       $('#o-chips').innerHTML=Object.entries(S.need).map(([t,n])=>{const have=cnt[t]||0;return `<span class="chip ${live?(have===n?'ok':have>n?'over':''):''}" data-t="${t}"><img src="${G.toppingIcons[t]}" alt="">${live?have+'/'+n:'×'+n}</span>`;}).join(''); }
     else $('#o-chips').innerHTML='<span class="ai-free">เลือกหน้าได้ตามใจเชฟ</span>';
-    const oh=$('#order').offsetHeight; if(oh) $('#instr').style.top=Math.round(G.st+Math.max(58,oh)+8)+'px';
+    placeInstr();
     return;
   }
   const need = G.order.need, counts = toppingCounts(), live = G.step >= 3;
   if (G.memory) { // memory decree: no counts are shown, only a '?' memory card
     const reqs = G.order.reqs.map((r) => `<span class="chip req">${reqIcon(r)}<em>${reqText(r).th}</em></span>`);
     $("#o-chips").innerHTML = `<span class="chip mem"><b>?</b><em>วางจากความจำ</em></span>` + reqs.join("");
-    const oh = $("#order").offsetHeight; if (oh) $("#instr").style.top = Math.round(G.st + Math.max(58, oh) + 8) + "px";
+    placeInstr();
     return;
   }
   const chips = Object.entries(need).map(([t, n]) => {
@@ -1312,9 +1317,9 @@ function orderChips() {
   const reqs = G.order.reqs.map((r) => `<span class="chip req">${reqIcon(r)}<em>${reqText(r).th}</em></span>`);
   $("#o-chips").innerHTML = chips.join("") + reqs.join("");
   // the order panel may wrap to two chip rows: keep the instruction card just below it
-  const oh = $("#order").offsetHeight;
-  if (oh) $("#instr").style.top = Math.round(G.st + Math.max(58, oh) + 8) + "px";
+  placeInstr();
 }
+function placeInstr() { const oh = $("#order").offsetHeight; if (oh) $("#instr").style.top = Math.round(G.st + Math.max(58, oh) + 8) + "px"; }
 function toppingCounts() {
   const c = {};
   if (G.pizza) G.pizza.toppings.forEach((p) => { c[p.type] = (c[p.type] || 0) + 1; });
@@ -1652,9 +1657,19 @@ function drawPizzaAt(c, x, y, scale = 1, sy = 1) {
 // ── individual scenes ──────────────────────────────────────
 const SCENES = {};
 
-function layoutTitlePhone() { // r14: phone title — shoes on the portrait room's stone floor (re-run on every resize)
-  const P = !G.wide && G.L.bgPort, ch = G.chef, td = $("#title-duck"); if (!P || !ch) return;
-  ch.y = Math.round(Math.min(ovY(P.toY(1022)), G.H - (innerHeight <= 720 ? 108 : G.sb + 96) - 70)); if (td) td.style.bottom = Math.round(G.H - ch.y - 4) + "px";
+function layoutTitle() { // r23: everything that depends on the window's shape is set here, on entry and on every resize (the chef used to keep the wide x on a phone-shaped window)
+  if (!G.chef) return;
+  if (G.wide) layoutTitleChef(); else layoutTitlePhone();
+  if (!$("#chef-say").classList.contains("hide")) positionChefSpeech();
+}
+function layoutTitlePhone() { // phones and upright tablets
+  const ch = G.chef, P = G.L.bgPort, td = $("#title-duck"), b = $("#btn-start"), r = G.L.bgTitle, low = G.H - (innerHeight <= 720 ? 108 : G.sb + 96) - 70;
+  // polish-1202: the chef stands right of centre so the hello bubble sits beside her head; feet stay above the Start button + the bottom card bar
+  ch.x = 238; ch.scale = clamp((G.H - 170 - 300) / 190, 0.9, 1.45) * (ch.look === HUMAN ? 0.9 : 1);
+  // v5c push2: feet on the painted stone floor, never on the counter face. r10/r14: shoes on the portrait room's floor; Uncle Na stands on the same line
+  ch.y = Math.round(Math.min(P ? ovY(P.toY(1022)) : Math.max(r.toY(BG.shop.counterY + 218) + 12, r.toY(BG.shop.counterY + 307)), low));
+  if (td) td.style.bottom = P ? Math.round(G.H - ch.y - 4) + "px" : "";
+  if (b && b.offsetHeight) ch.y = Math.min(ch.y, b.offsetTop - 6); // polish-1202: the shoes stay clear of the «เริ่มเลย!» sign
 }
 function layoutTitleChef() {
   const ch = G.chef; if (!ch) return;
@@ -1662,25 +1677,12 @@ function layoutTitleChef() {
   // r14: both title characters stand on the same painted stone-floor row of the wide room (image-anchored, incl. the r13 overscale)
   ch.y = Math.round(clamp(ovY(G.L.bgRoom ? G.L.bgRoom.toY(FLOOR_WIDE) : G.H * .84), G.H * .76, G.H - 56));
   const td = $("#title-duck"); if (td) td.style.bottom = Math.round(G.H - ch.y - 4) + "px";
-  if (!$("#chef-say").classList.contains("hide")) positionChefSpeech();
 }
 SCENES.title = {
   enter() {
-    // v5c push2: feet planted on the painted stone floor in front of the counter (bg-image coords), never on the counter face
-    { const r = G.wide ? G.L.bgShop : G.L.bgTitle, base = r.toY(BG.shop.counterY + 218), floor = r.toY(BG.shop.counterY + 307);
-      // v5c creator: the human chef (same height as the old duck so the hello bubble keeps its room; body centred, peel left)
-      // polish-1202: feet stay above the Start button + the bottom card bar; chef stands right of centre so the hello bubble sits beside her head
-      G.chef = makeDuck(IMG["chef/l-body"] ? HUMAN : CHEF, 238, Math.round(Math.min(Math.max(base + 12, floor), G.H - (innerHeight <= 720 ? 108 : G.sb + 96) - 70)), clamp((G.H - 170 - 300) / 190, 0.9, 1.45));
-      if (G.chef.look === HUMAN) G.chef.scale *= 0.9;
-      // r10: portrait room — shoes on the stone floor just in front of the counter, so its top lands at the chef's waist; Uncle Na stands on the same floor line
-      const P = !G.wide && G.L.bgPort, td = $("#title-duck");
-      if (P) layoutTitlePhone(); else if (!G.wide) td.style.bottom = ""; }
+    G.chef = makeDuck(IMG["chef/l-body"] ? HUMAN : CHEF, 238, 0, 1); layoutTitle();
     G.chef.idleBob = true; G.chef.entrance = 0; G.chef.actor.hand = 1; // her hello never hides behind the speech bubble on her left
-    // polish-1202: the chef's shoes stay clear of the «เริ่มเลย!» sign (never stand behind its top edge)
-    requestAnimationFrame(() => { const b = $("#btn-start"), ch = G.chef; if (!b || !ch || G.scene !== "title") return;
-      if (G.wide) { layoutTitleChef(); return; }
-      const r = b.getBoundingClientRect(); if (!r.height) return;
-      const top = (r.top - G.oy) / G.s; if (ch.y > top - 6 && !(G.wide && ch.x > (r.right - G.ox) / G.s + 20)) ch.y = Math.round(top - 6); });
+    requestAnimationFrame(() => { if (G.scene === "title") layoutTitle(); }); // again once the sign is measurable
     $("#t-title").textContent = GAME_TITLE;
     $("#t-shopname").textContent = save.names.shop;
     $("#t-sub").textContent = TAGLINE_EN;
@@ -2663,6 +2665,7 @@ function layoutResult() {
   if (G.wide) { // round 4: two columns — the plate on the left, the order card / stars / score / buttons on the right
     const colTop = G.st + 88, colBot = G.H - G.sb - 26, R0 = 160;
     G.L.resX = 195 - 196;
+    for (const q of ["#result-duck", "#result-duck-sh"]) { const e = $(q); if (e) Object.assign(e.style, { left: "", top: "", width: "", height: "" }); } // the phone layout's numbers don't belong here
     bub.style.top = colTop + "px";
     $('#result').classList.remove('ai-tight');
     if(G.order.craving && colTop+bub.offsetHeight+rb.offsetHeight+12 > Math.min(nb.offsetTop,sh.offsetTop)-10) $('#result').classList.add('ai-tight');
@@ -2704,15 +2707,18 @@ function snapShare() {
   G.shareSnap = { img: c, score: { ...G.score }, def: G.cust.def, recipe: G.order.recipe };
 }
 function layout0Res() { const H = G.H, st = G.st, sb = G.sb; return { R: Math.max(80, Math.min(112, Math.floor((H - st - 70 - 142 - sb - 250) / 2))) }; }
+function blurShop() {
+  let src = bg("shop"); const steps = [];
+  for (let i = 0; i < 4; i++) { const c2 = makeCanvas(src.width / 2, src.height / 2); const g2 = c2.getContext("2d"); g2.imageSmoothingQuality = "high"; g2.drawImage(src, 0, 0, c2.width, c2.height); steps.push(c2); src = c2; }
+  for (let i = steps.length - 2; i >= 0; i--) { const c2 = makeCanvas(steps[i].width, steps[i].height); const g2 = c2.getContext("2d"); g2.imageSmoothingQuality = "high"; g2.drawImage(src, 0, 0, c2.width, c2.height); src = c2; }
+  G.blur = src;
+}
 SCENES.result = {
   enter() {
     const s = G.score, def = G.cust.def, rec = RECIPES[G.order.recipe];
     // blurred snapshot of the shop behind the popup
     // progressive down- then up-scaling = smooth, cheap blur (ctx.filter is not reliable on iOS)
-    let src = bg("shop"); const steps = [];
-    for (let i = 0; i < 4; i++) { const c2 = makeCanvas(src.width / 2, src.height / 2); const g2 = c2.getContext("2d"); g2.imageSmoothingQuality = "high"; g2.drawImage(src, 0, 0, c2.width, c2.height); steps.push(c2); src = c2; }
-    for (let i = steps.length - 2; i >= 0; i--) { const c2 = makeCanvas(steps[i].width, steps[i].height); const g2 = c2.getContext("2d"); g2.imageSmoothingQuality = "high"; g2.drawImage(src, 0, 0, c2.width, c2.height); src = c2; }
-    G.blur = src;
+    blurShop();
     loadPoses(def.sprite); G.cust.mood = s.tier; G.cust.walking = false;
     show("#result");
     $("#result").classList.toggle("ai-result",!!s.craving);
@@ -2773,6 +2779,7 @@ SCENES.result = {
     if (G.day.daily && last) finishDaily();
     $("#btn-next").innerHTML = G.day.daily ? (last ? "ดูผลออเดอร์พิเศษ<small>Challenge result</small>" : "ถาดต่อไป<small>Next order</small>") : G.day.secret ? "กลับตำรา<small>Back to cookbook</small>" : last ? "สรุปด่าน<small>Day summary</small>" : "ถาดต่อไป<small>Next order</small>";
     layoutResult(); requestAnimationFrame(layoutResult);
+    if (window.ResizeObserver && !G.resWatch) { G.resWatch = new ResizeObserver(() => layoutResult()); G.resWatch.observe($(".r-bubble")); G.resWatch.observe($(".r-bottom")); } // a line that wraps later (Thai line breaks, fonts) moves the rest with it
     snapShare();
     G.resPop = 0;
     setTimeout(() => { if (G.scene !== "result") return; quackDuck(G.cust, s.tier === "happy"); if (s.tier === "happy") { play(G.cust.actor, "cheer"); G.cust.hop = 0.45; } }, 300);
@@ -2891,7 +2898,7 @@ function renderCookbook(anim) {
   h += `<div class="cb-selected-recipe" style="top:${B+66}px"><span>พิซซ่า${rec.th}</span><div>${Object.entries(rec.need).map(([t,n])=>`<span class="cb-ingredient"><img src="${G.toppingIcons[t]}" alt="">${TOPPINGS[t].th} ×${n}</span>`).join("") || '<span class="cb-ingredient">แป้ง · ซอส · ชีส</span>'}</div></div>`;
   h += `<button id="cb-play" class="btn plank cb-play" style="top:${B+150}px">เล่นด่าน ${selected}</button>`;
   // tile bar (icon set C)
-  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r22` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
+  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r23` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
   h += Lt.compact ? `</div>` : `<div class="cb-foot" style="top:${Lt.tilesTop}px">${curN ? `ด่านที่เล่นอยู่: ด่าน ${curN} · ${LV(curN).th}` : "ผ่านครบทุกด่านแล้ว"} · หน้า ${page}/4</div></div>`;
   // r16 (Nadda): the 4-button dock uses the SAME geometry as the homepage (.t-tiles, bottom-centre)
   h += `<div class="tiles t-tiles cb-dock">${tile("t-dress", "tile-dress", "แต่งตัวเชฟ", "Dress up")}${tile("t-tools", "tile-tools", "สกิลเชฟ", "Skills")}${tile("t-ducks", "tile-ducks", "สมุดลูกค้า", "Customers")}${tile("t-rank", "tile-rank", "อันดับ", "Rankings")}</div>`;
@@ -3657,16 +3664,18 @@ function tutShow(key) {
   else { save.tut.seen[key] = true; persist(); }
   G.tut = { key, touched: false, t: 0 };
   $("#tut-th").textContent = TUT[key][0]; $("#tut-en").textContent = TUT[key][1];
-  const el = $("#tut"), ins = $("#instr");
+  const el = $("#tut");
   $(".tut-rib").innerHTML = tip ? "เคล็ดลับ<small>Tip</small>" : "บทสอน<small>How to play</small>";
   show("#btn-tut-skip", !tip);
   show("#tut"); document.body.classList.add("tut-on"); // the tutorial card says it once — the HUD instruction line waits
-  // sit in free table space: below the pizza (above the progress bar) — except toppings (bowls there) and oven
-  const L = G.L, h = el.offsetHeight, below = L.py + L.R * 1.12, barTop = G.H - G.sb - 64;
+  placeTut(); requestAnimationFrame(() => requestAnimationFrame(() => { if (G.tut) placeTut(); })); // again once the Thai line breaks are in
+  animIn(el);
+}
+function placeTut() { // sit in free table space: below the pizza (above the progress bar) — except toppings (bowls there) and oven
+  const key = G.tut.key, el = $("#tut"), ins = $("#instr"), L = G.L, h = el.offsetHeight, below = L.py + L.R * 1.12, barTop = G.H - G.sb - 64;
   if (["toppings", "oven", "oven2", "crisptip"].includes(key) || barTop - below < h) el.style.top = Math.round(ins.offsetTop + ins.offsetHeight + 30) + "px";
   else el.style.top = Math.round(Math.max(below, barTop - h - 6)) + "px";
   if (document.body.classList.contains("wsteps")) { const o = $("#order"); el.style.setProperty("--tutt", Math.round(Math.max(G.st + 96, (o.offsetHeight || 0) + G.st + 22)) + "px"); } // r20: wide: right under the order card, however many rows it has
-  animIn(el);
 }
 function tutHide() { G.tut = null; show("#tut", false); document.body.classList.remove("tut-on"); }
 function drawHand(c, x, y, a = 1, press = 0) {
@@ -4041,7 +4050,7 @@ const CARD = 58;
 const tutOn = () => {
   const t = $("#tut"); if (!G.tut || t.classList.contains("hide")) return false;
   const b = t.getBoundingClientRect(), top = (b.top - G.oy) / G.s, bot = (b.bottom - G.oy) / G.s, R = miniCard();
-  return top < R.y + R.s + 8 && bot > R.y - 8;
+  return top < R.y + R.s + 8 && bot > R.y - 8 && (b.right - G.ox) / G.s > R.x - 8;
 };
 function miniCard() {
   const el = $("#instr"), ib = el && el.offsetHeight ? el.offsetTop + el.offsetHeight : G.st + 154;
@@ -4054,6 +4063,7 @@ function react(mood) {
 }
 function drawMini(c) {
   const m = G.mini, def = G.cust && G.cust.def; if (!m || !def) return;
+  placeSay();
   if (tutOn()) return; // the tutorial card sits over this corner: hide instead of overlapping
   const im = IMG[`${def.sprite}-${m.mood}`] || IMG[`${def.sprite}-neutral`]; if (!im) return;
   const R = miniCard(), [fx0, fy0, fs] = def.face, rm = reduced();
@@ -4075,9 +4085,10 @@ function drawMini(c) {
   c.restore();
   c.strokeStyle = "#6B3E2A"; c.lineWidth = 2; c.lineJoin = "round"; rr(c, -h, -h, R.s, R.s, 14); c.stroke();
   c.restore();
-  // the speech bubble sits to the left of the card, its tail corner pointing at it
-  const pos = Math.round(390 - R.x + 4) + "," + Math.round(G.H - (R.y + R.s - 2));
-  if (pos !== G.sayPos) { G.sayPos = pos; const el = $("#say"); el.style.right = Math.round(390 - R.x + 4) + "px"; el.style.bottom = Math.round(G.H - (R.y + R.s - 2)) + "px"; }
+}
+function placeSay() { // the speech bubble sits to the left of the portrait card, its tail corner pointing at it
+  const R = miniCard(), right = Math.round(390 - R.x + 4) + "px", bottom = Math.round(G.H - (R.y + R.s - 2)) + "px", el = $("#say");
+  if (right + bottom !== G.sayPos) { G.sayPos = right + bottom; Object.assign(el.style, { right, bottom }); }
 }
 function drawCounterLayer() {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); bgXf(ctx); // r13: glued to the painted backdrop layer
@@ -4217,7 +4228,7 @@ function renderRankings() {
     : `${rkIco("star")}<span>ตามหลังอันดับ ${ahead.rank} (<span class="rk-nw">${esc(ahead.chef)}</span>) อยู่ <b>${fmtN(ahead.score - mine.score + (ahead.score === mine.score ? 1 : 0))}</b> คะแนน</span>`;
   $("#rk-me").innerHTML = `<div class="rk-me-top"><span class="rk-pic"><img src="${mine.av}" alt=""></span>
     <span class="rk-who"><b>${esc(mine.chef)}</b><span class="rk-shop">${esc(mine.shop)}</span><em>ลีกเชฟริมบึง${pl ? " · " + pl : ""}</em></span>
-    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r22" alt="">${fmtN(mine.score)}</span></span></div>
+    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r23" alt="">${fmtN(mine.score)}</span></span></div>
     <div class="rk-stats">${rkTab === "challenge" ? `<span>${rkIco("star")}<b>${mine.score}/100</b><small>คะแนนดีที่สุด</small></span><span>${rkIco("flag")}<b>${mine.seconds === 9999 ? "—" : mine.seconds + " วิ"}</b><small>เวลา</small></span><span>${rkIco("coin")}<b>${mine.rank===1?500:mine.rank===2?300:mine.rank===3?150:mine.rank<=10?50:0}</b><small>รางวัลเหรียญ</small></span>` : `<span>${rkIco("star")}<b>${fmtN(mine.stars)}</b><small>ดาวรวม</small></span><span>${rkIco("pizza")}<b>${fmtN(mine.pizzas)}</b><small>พิซซ่าที่อบ</small></span><span>${rkIco("coin")}<b>${fmtN(mine.coins)}</b><small>เหรียญสะสม</small></span>`}</div>
     <div class="rk-chase">${chase}</div>`;
   const row = (r) => `<div data-rank="${r.rank}" class="rk-row${r.me ? " me" : ""}${r.rank <= 3 ? " top" + r.rank : ""}"><span class="rk-n">${r.rank <= 3 ? rkMedal(r.rank) : r.rank}</span>
@@ -4708,6 +4719,7 @@ function exposeHook() {
     blink(k) { for (const d of [G.cust, G.chef, G.tduck, G.mini]) if (d) d.actor.hold = k; },
     act(who, name, at) { const d = who === "chef" ? G.chef : who === "title" ? G.tduck : who === "mini" ? G.mini : G.cust; if (!d) return null; play(d.actor, name); d.actor.act = name; d.actor.at = at || 0; return d.look.sprite; },
     freeze(on) { G.freeze = on; },
+    people() { const o = {}; for (const [n, d] of [["chef", G.chef], ["cust", G.cust], ["tduck", G.tduck], ["mini", G.mini]]) if (d) o[n] = { x: d.x, y: d.y, scale: d.scale * 100 }; if (G.ov) o.peel = { y: G.ov.y }; return o; },
     // v5c push5 QA: Chef Ping's sprite box (client px, without bob/hop) + the worn hat's rise above it
     chefPNG(look) { const a = chefArt({ ...save.look, ...look, col: { ...(look && look.col) } }); return a ? a.toDataURL("image/png") : null; },
     lookItems: () => LOOKS.map((i) => ({ id: i.id, kind: i.kind, layer: i.layer || null, slot: LOOK_SLOT[i.kind], nv: i.layer && IMG["chef/l-" + i.layer] ? variantsFor(i, IMG["chef/l-" + i.layer]).length : 0 })),
