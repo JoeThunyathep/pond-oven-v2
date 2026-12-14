@@ -2,6 +2,14 @@
 Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-haus.github.io/pond-oven-v2/. Development stays on the web; the latest web version is the reference for a future native app port (P'Joe). All times are ICT (UTC+7).
 
 
+## 20261214r24 · Logo, hanging shop sign, new Dress-up page · 14 Dec 2026
+- Home: the chalkboard is now the Pond Oven logo, and the player's shop name hangs under it on a swinging wooden sign (tap to rename).
+- Home: the chef and Uncle Na are whole on every phone, tablet and window. Short screens put logo, sign and speech on the left and the chef on the right; all sizes are worked out from the stage height (`titleFit()`), no longer from window pixels.
+- Dress-up: the chef is whole and up to half again as tall, skin colours sit in a small palette that fits, every item shows its picture with price, lock or state on a strip below it, and the names are wooden tags.
+- The quiet (cream) buttons are painted wood like the green ones. Long cards fade at the bottom while there is more to read.
+- Art for the coming character choice: boy chef and five duck chefs.
+- `tools/qa/title.mjs` checks the home page at 21 window shapes.
+
 ## 20261214r23 · Resizing the window keeps every page right · 14 Dec 2026
 - Shrinking a big window to a phone shape no longer loses the chef on the home page: her place, size and speech bubble are set again for the new shape, and the other way round.
 - Same cause, same fix: the recipe map, the guest on the result page, the chef's corner picture, the tutorial card and the guest's speech bubble.
