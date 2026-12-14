@@ -16,7 +16,8 @@ def cut(f,w,holes=40):
     return Image.fromarray(o.clip(0,255).astype('uint8'))
 if __name__=='__main__':
     L={k:cut(f'ui-logo-{k}.webp',1100) for k in 'bcd'}; S=cut('ui-shop-sign.webp',900)
-    L[CHOSEN].save(A+'ui/logo.webp',quality=90,method=6); S.save(A+'ui/shop-sign.webp',quality=90,method=6); print('logo',L[CHOSEN].size,'sign',S.size)
+    # the logo on the home page is made by logo.py since 2026-12-15 (art-src/brand/pond-oven-logo.png): only the sign is written here
+    S.save(A+'ui/shop-sign.webp',quality=90,method=6); print('logo',L[CHOSEN].size,'sign',S.size)
     a=np.asarray(S)[...,3][0]>128; print('ropes at the top edge, x:',[(int(q[0]),int(q[-1])) for q in np.split(np.where(a)[0],np.where(np.diff(np.where(a)[0])>3)[0]+1)])
     wall=Image.open(A+'bg-shop.webp').convert('RGB'); sh=Image.new('RGB',(1800,1500),(225,120,100))
     for i,k in enumerate('bcd'):
