@@ -18,6 +18,13 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
 - Sheets: `art-src/sheets/` (three figures on flat magenta). Prompt: `art-src/prompt-gesture-sheet.md`. Made with Codex (Granny Sali, icons) and Grok (the others).
 - A new or redrawn character: save its sheet as `wave-<id>.webp`, run `tools/art/build_frames.py`, look at `tools/out/frames.png`, then run the checks.
 
+## Guide pages for search engines and AI assistants (Joe, 2026-12-14)
+The game is one canvas, so its words live in the guide: `/guide` (Thai) and `/en/guide` (English), plus `/sitemap.xml` and `/llms.txt`.
+`deploy/pages.mjs` writes all four into `deploy/dist` at every build; nothing to commit. Guests, recipes, toppings, steps and level names
+come from `js/content.js`, `js/config.js` and `js/levels/book01.js`. The text around them is `COPY` in `pages.mjs`: change it when the price,
+the books, an account or the devices change. The settings page and the `<noscript>` text link to the guide. Look at it with
+`./deploy/build.sh && cd deploy && npx wrangler@latest dev`.
+
 ## Checks before a release
 `cd tools/qa && npm i && npx playwright install chromium webkit`, then (add `WK=1` for the Safari engine):
 - `node tour.mjs ../out/shots 1258x1000,390x844,1000x864,1920x1080,360x640` photographs every page and lists overlaps, cut text and covered buttons. It must say `issues 0`.

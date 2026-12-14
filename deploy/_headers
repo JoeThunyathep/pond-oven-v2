@@ -3,3 +3,9 @@
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /privacy
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+/guide
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/en/guide
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/llms.txt
+  Content-Type: text/plain; charset=utf-8

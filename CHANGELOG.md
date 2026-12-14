@@ -2,6 +2,10 @@
 Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-haus.github.io/pond-oven-v2/. Development stays on the web; the latest web version is the reference for a future native app port (P'Joe). All times are ICT (UTC+7).
 
 
+## Guide pages · 14 Dec 2026 (no new game version)
+- `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
+- Settings link to the guide. The game itself is unchanged.
+
 ## 20261214r25 · Logo in the middle · 14 Dec 2026
 - Home: the logo stands in the middle at every window size, a little smaller on short screens, with the chef on its right and Uncle Na on its left.
 - Uncle Na's eyes: the last four-point star highlights are round now.
