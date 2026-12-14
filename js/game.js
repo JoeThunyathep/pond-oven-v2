@@ -3311,7 +3311,13 @@ SCENES.dayend = {
       if (h < DUCK_H * 0.55) return;
       G.chef = makeDuck(HUMAN, 390 - (heroDuck() ? 0.33 : 0.2) * h - 12, feet, h / DUCK_H); G.chef.idleBob = true; if (stars >= 1) { const ch = G.chef; setTimeout(() => { play(ch.actor, "wave"); ch.hop = 0.45; }, 700); } }, 60);
   },
-  update(dt) { if (G.chef) updateDuck(G.chef, dt); if (Math.random() < dt * 1.5) fx("sparkle", Math.random() * 390, G.st + 40 + Math.random() * 200, { sp: 10 }); },
+  react(dt) { // the chef lives with the result: dances for three stars, looks at the card and nods for one or two, shakes it off and waves for none
+    const ch = G.chef, R = G.dayResult; if (!ch || !R || reduced()) return; ch.deT = (ch.deT ?? 3.2) - dt; if (ch.deT > 0 || ch.actor.act) return; ch.deT = 3.6 + Math.random() * 2.4; ch.deN = (ch.deN || 0) + 1;
+    if (R.stars === 3) { const k = ch.deN % 3; play(ch.actor, k === 1 ? "dance" : k === 2 ? "cheer" : "wave"); if (k === 2) ch.hop = 0.45; }
+    else if (R.stars) { lookAt(ch.actor, G.wide ? 0.9 : -0.5, -0.7, 1.4); play(ch.actor, ch.deN % 2 ? "nod" : "dance"); }
+    else if (ch.deN === 1) { lookAt(ch.actor, -0.4, 0.8, 1.2); play(ch.actor, "shake"); } else greet(ch);
+  },
+  update(dt) { if (G.chef) { updateDuck(G.chef, dt); this.react(dt); } if (Math.random() < dt * 1.5) fx("sparkle", Math.random() * 390, G.st + 40 + Math.random() * 200, { sp: 10 }); },
   draw(c) { shopDynamic(c); veil(c, 0.3); if (G.chef) drawDuckS(c, G.chef); },
 };
 
@@ -4858,6 +4864,8 @@ function exposeHook() {
     /** r29: hold the serve scene at second t of the meal (null = let it run, undefined = only ask) → seconds eaten so far, or null without a meal */
     serveTo(t) { if (t === null) G.paused = false; else if (t !== undefined && G.scene === "serve") { G.paused = true; for (let n = 0; n < 400 && G.serveT < t; n++) { const dt = 1 / 60; G.t += dt; SCENES.serve.update(dt); updateParts(dt); fxUpdate(dt); } render(); } return G.bite ? G.bite.t : null; },
     burn() { if (G.pizza) { G.pizza.bake = BAKE.burnt + 0.12; } },
+    /** jump to the level's end with this many stars */
+    endDay(stars) { const D = G.day, t = dayStarsTotal(D.def), tot = stars ? t[stars - 1] : 0, n = D.orders.length; D.results = D.orders.map((o) => ({ sec: 0, cust: o.cust, recipe: o.recipe, total: Math.ceil(tot / n), stars, coins: 5, pay: 5, tier: "happy", parts: {} })); goto("dayend"); },
     actNow(who) { const d = who === "chef" ? G.chef : who === "mini" ? G.mini : G.cust; return d?.actor.act || ""; },
     act(who, name, at) { const d = who === "chef" ? G.chef : who === "title" ? G.tduck : who === "mini" ? G.mini : G.cust; if (!d) return null; play(d.actor, name); d.actor.act = name; d.actor.at = at || 0; return d.look.sprite; },
     freeze(on) { G.freeze = on; },
