@@ -176,3 +176,7 @@ body.wide #creator .cr-names { gap: 5px; } body.wide #creator .nmb { min-height:
 #rankings { grid-template-columns: minmax(0, 100%); } #rankings .rk-panel { justify-self: center; margin-inline: -20px; }
 #chef-say.tight small { display: none; }
 #title-ui .logo-panel { width: var(--t-sw); height: var(--t-sh); aspect-ratio: auto; flex: none; }
+/* r27: one step back while placing toppings and cutting */
+#btn-undo { position: absolute; pointer-events: auto; z-index: 3; display: flex; align-items: center; gap: 5px; min-height: 40px; padding: 4px 13px 5px 10px; border: 2px solid #6B3E2A; border-radius: 20px; background: #FFF6E6; color: #5A3A2E; font: 700 15px/1 inherit; font-family: inherit; box-shadow: 0 2.5px 0 rgba(107,62,42,.55); cursor: pointer; touch-action: manipulation; }
+#btn-undo.hide { display: none; } #btn-undo:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(107,62,42,.55); }
+#btn-undo::after { content: ""; position: absolute; inset: -5px; }

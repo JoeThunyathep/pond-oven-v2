@@ -245,6 +245,13 @@ export class Audio {
       this._tone({ type: "sine", f0: 2200 + Math.random() * 1400, dur: 0.05, vol: 0.035, delay: i * 0.018 });
   }
   whoosh() { if (!this._ok("whoosh", 150)) return; this._noise({ dur: 0.4, vol: 0.18, f0: 300, f1: 1400, q: 0.9, attack: 0.08 }); }
+  /** r27: one bite of crisp crust, then a soft swallow on the last one */
+  nom(last = false) {
+    if (!this._ok("nom", 90)) return;
+    for (let i = 0; i < 3; i++) this._noise({ dur: 0.045, vol: 0.13 - i * 0.03, type: "bandpass", f0: 1500 + Math.random() * 900, q: 0.9, delay: i * 0.055 });
+    this._tone({ type: "sine", f0: 260, f1: 150, dur: 0.09, vol: 0.16 });
+    if (last) this._tone({ type: "sine", f0: 300, f1: 130, dur: 0.14, vol: 0.14, delay: 0.3 });
+  }
   thud() { if (!this._ok("thud", 80)) return; this._tone({ type: "sine", f0: 160, f1: 70, dur: 0.2, vol: 0.35 }); }
   chop() {
     if (!this._ok("chop", 80)) return;

@@ -94,11 +94,19 @@ const ACTS = { // frame timeline: [until, frame, swing]; swing = wing / arm wave
   wave: [[0.17, "wave1", 0], [1.5, "wave2", 1], [1.68, "wave1", 0]],
   cheer: [[0.16, "wave1", 0], [1.25, "cheer", 1], [1.42, "wave1", 0]],
   flap: [[0.5, "", 1]],
+  nod: [[0.85, "", 0]], shake: [[0.9, "", 0]], sniff: [[1.3, "", 0]], dance: [[2.4, "", 1]], // r27: small gestures on the resting art
+};
+const GEST = { // how far each gesture moves head and body at progress q (0..1), e = eased in and out
+  nod: (q, e) => ({ headY: -9 * e * Math.sin(q * TAU * 2) ** 2, head: 0.02 * e }),
+  shake: (q, e) => ({ head: 0.085 * e * Math.sin(q * TAU * 3) }),
+  sniff: (q, e) => ({ headY: e * (6 + 2.4 * Math.sin(q * TAU * 6)), lean: 0.02 * e, breath: 0.012 * e }),
+  dance: (q, e) => ({ lean: 0.035 * e * Math.sin(q * TAU * 3), head: -0.06 * e * Math.sin(q * TAU * 3), headY: 5 * e * Math.sin(q * TAU * 6) }),
 };
 export function makeActor(seed = Math.random()) {
-  return { t: seed * 10, blink: 0, nb: 0.8 + seed * 2, dbl: false, gx: 0, gy: 0, tx: 0, ty: 0, ng: 0.5, head: 0, ht: 0, act: null, at: 0, talk: 0, look: null, lookT: 0, sway: seed * 6 };
+  return { t: seed * 10, blink: 0, nb: 0.8 + seed * 2, dbl: false, gx: 0, gy: 0, tx: 0, ty: 0, ng: 0.5, head: 0, ht: 0, act: null, at: 0, talk: 0, chew: 0, look: null, lookT: 0, sway: seed * 6 };
 }
 export function play(A, name) { if (!A || (A.act === name && A.at < 0.4)) return; A.act = name; A.at = 0; }
+export const chew = (A, s = 0.4) => { if (A) { A.chew = s; A.talk = 0; } }; // the beak works on a mouthful
 export const talk = (A, s = 1.2) => { if (A) A.talk = Math.max(A.talk, s); };
 /** dir = where to look, −1..1 each way, for s seconds (pointer, pizza, the other character) */
 export function lookAt(A, x, y, s = 1) { if (A) { A.look = [clamp(x, -1, 1), clamp(y, -1, 1)]; A.lookT = s; } }
@@ -110,16 +118,21 @@ export function stepActor(A, dt, mood = "neutral") {
   else { A.ng -= dt; if (A.ng < 0) { const r = Math.random(); A.tx = r < 0.4 ? 0 : (Math.random() - 0.5) * 1.5; A.ty = r < 0.4 ? 0 : (Math.random() - 0.5) * 0.9; A.ht = (Math.random() - 0.5) * 0.085; A.ng = 0.9 + Math.random() * 2.2; } }
   const q = 1 - Math.exp(-dt * 17), s = 1 - Math.exp(-dt * 4.2); A.gx += (A.tx - A.gx) * q; A.gy += (A.ty - A.gy) * q;
   const lean = (A.lookT > 0 ? A.look[0] * 0.045 : A.ht) + (mood === "meh" ? 0.04 : 0); A.head += (lean - A.head) * s;
-  A.talk = Math.max(0, A.talk - dt);
+  A.talk = Math.max(0, A.talk - dt); A.chew = Math.max(0, A.chew - dt);
   if (A.act) { A.at += dt; const T = ACTS[A.act]; if (!T || A.at > T[T.length - 1][0]) A.act = null; }
 }
 /** the pose of this moment: { frame, swing, close, gaze, breath, … } */
 export function poseOf(A, mood = "neutral") {
   let frame = "", swing = 0; if (A.act) { const r = ACTS[A.act].find((x) => A.at <= x[0]); if (r) { frame = r[1]; swing = r[2]; } }
   const b = Math.sin(A.t * TAU / 3.3), tk = A.talk > 0 ? Math.max(0, Math.sin(A.t * 17) * 0.6 + Math.sin(A.t * 11.3) * 0.4) : 0, wv = Math.sin(A.at * TAU * 2.6);
-  return { frame, swing, wv, open: A.talk > 0 && tk > 0.18, talk: tk,
+  const T = A.act && GEST[A.act] ? ACTS[A.act] : null, q = T ? clamp(A.at / T[T.length - 1][0]) : 0, ge = T ? GEST[A.act](q, Math.min(1, Math.sin(q * Math.PI) * 1.6)) : null;
+  const ch = A.chew > 0 ? Math.sin(A.t * 24) : 0;
+  const m = { frame, swing, wv, open: A.talk > 0 && tk > 0.18, talk: tk,
     close: A.hold != null ? A.hold : A.blink > 0 ? Math.sin(Math.min(1, A.blink) * Math.PI) ** 0.6 : mood === "meh" ? 0.16 : 0,
     gx: A.gx * 0.2, gy: A.gy * 0.15, breath: 0.018 * b + (frame === "cheer" ? 0.012 * wv : 0), lean: 0.004 * Math.sin(A.t * 0.9 + A.sway) + (swing && frame !== "cheer" ? 0.008 * wv : 0),
     head: A.head + 0.012 * Math.sin(A.t * 1.3 + A.sway) + tk * 0.012 + (swing ? 0.028 * wv : 0), headY: 1.6 * b + tk * 2.2,
     wl: swing ? 0.2 * wv : 0.03 * Math.sin(A.t * 1.9 + 1) * (1 + (A.talk > 0 ? 2.2 : 0)), wr: frame === "cheer" ? -0.2 * wv : swing && !frame ? -0.2 * wv : 0.03 * Math.sin(A.t * 1.7 + 2) * (1 + (A.talk > 0 ? 2.2 : 0)) };
+  if (ch) { m.headY += 4 * ch; m.head += 0.014 * Math.sin(A.t * 12); m.close = Math.max(m.close, 0.5); } // eyes half shut: it tastes
+  if (ge) for (const k in ge) m[k] += ge[k];
+  return m;
 }

@@ -11,8 +11,9 @@ import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, F
 import { prepareTiers, composite } from "./cookbook.js?v=20261214r25";
 import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r25";
 import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r25";
-import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r25";
+import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt, chew } from "./rig.js?v=20261214r25";
 import { drawTiltedPizza } from "./pizza3d.js?v=20261214r25";
+import { newBite, stepBite, drawBite, lifted, verdictAt } from "./bite.js?v=20261214r25";
 import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r25";
 import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r25";
 import { Audio } from "./audio.js?v=20261214r25";
@@ -292,7 +293,7 @@ function resize() {
   if (G.scene === "title") layoutTitle();
   if (G.scene === "shop") fitShopTitle();
   if (G.chef && G.chef.peek) placePeek(G.chef);
-  if (STEP_SCENES.includes(G.scene)) { placeInstr(); if (G.tut) placeTut(); }
+  if (STEP_SCENES.includes(G.scene)) { placeInstr(); if (G.tut) placeTut(); if (!$("#btn-undo").classList.contains("hide")) placeUndo(); }
   if (G.scene === "cookbook" || G.scene === "result") { clearTimeout(G.refit); G.refit = setTimeout(() => { if (G.scene === "result") blurShop(); else if (G.scene === "cookbook" && !G.trans) renderCookbook(); }, 80); } // drawn for one size: draw them again
   if (G.scene === "creator") { G.crL = crLayout(); const C = G.crL.chef; if (G.chef) { G.chef.x = C.x; G.chef.y = C.feet; G.chef.scale = C.h / DUCK_H; } renderCreator(); }
   $("#rotate").classList.toggle("hide", !(vw > vh && vh < 520 && matchMedia("(pointer: coarse)").matches));
@@ -1340,7 +1341,7 @@ function say(kind, force = false) {
   const el = $("#say"); el.classList.remove("hide"); animIn(el); requestAnimationFrame(toastAvoidSay);
   clearTimeout(sayTimer); sayTimer = setTimeout(() => el.classList.add("hide"), 2300);
   const m = G.mini;
-  if (m) { react(kind === "good" ? "happy" : kind === "oops" || kind === "spicy" ? "meh" : "neutral"); quackDuck(m, kind === "good"); m.actor.act = null; talk(m.actor, 1.6); }
+  if (m) { react(kind === "good" ? "happy" : kind === "oops" || kind === "spicy" ? "meh" : "neutral"); quackDuck(m, kind === "good"); m.actor.act = null; talk(m.actor, 1.6); play(m.actor, kind === "good" ? "nod" : kind === "oops" ? "shake" : ""); }
 }
 
 // fix1201: every star in the UI is a hand-drawn sprite (no vector / glyph stars). Small = ui-star / ui-star0 (map kit),
@@ -1454,7 +1455,7 @@ const UI_SETS = {
   serve: ["#hud"], result: ["#hud"],
   creator: ["#hud", "#creator"], album: ["#hud", "#album"],
 };
-const ALL_UI = ["#ai-pantry", "#title-ui", "#hud", "#order", "#instr", "#bottom", "#tray-labels", "#btn-pull", "#bubble", "#btn-take", "#result", "#cookbook", "#intro", "#dayend", "#shop", "#say", "#btn-peek", "#mem-peek", "#creator", "#album"];
+const ALL_UI = ["#ai-pantry", "#title-ui", "#hud", "#order", "#instr", "#bottom", "#tray-labels", "#btn-pull", "#bubble", "#btn-take", "#result", "#cookbook", "#intro", "#dayend", "#shop", "#say", "#btn-peek", "#mem-peek", "#creator", "#album", "#btn-undo"];
 const STEP_SCENES = ["dough", "sauce", "cheese", "toppings", "oven", "slice"];
 
 function enterScene(name) {
@@ -2140,7 +2141,7 @@ SCENES.toppings = {
     P.toppings.forEach((t, i) => { const d = Math.hypot(L.px + t.x * L.R - p.x, L.py + t.y * L.R - p.y); if (d < bd) { bd = d; best = i; } });
     if (best >= 0 && bd < P.topR * L.R * 1.6) {
       const t = P.toppings.splice(best, 1)[0];
-      G.held = { type: t.type, x: p.x, y: p.y - 26, rot: t.rot, from: "pizza", sx: p.x, sy: p.y, moved: false };
+      G.held = { type: t.type, x: p.x, y: p.y - 26, rot: t.rot, from: "pizza", back: t, sx: p.x, sy: p.y, moved: false };
       P.dirty = true; audio.pop(0.9); buzz(6); this.prog();
     }
   },
@@ -2149,6 +2150,7 @@ SCENES.toppings = {
     h.x = p.x; h.y = p.y - 26;
     if (Math.hypot(p.x - h.sx, p.y - h.sy) > 10) h.moved = true;
   },
+  cancel() { const h = G.held; G.held = null; if (h && h.back) { G.pizza.toppings.push(h.back); G.pizza.dirty = true; this.prog(); } },
   up(p) {
     const h = G.held; if (!h) return;
     G.held = null;
@@ -2196,6 +2198,19 @@ SCENES.toppings = {
     this.prog();
   },
 };
+// r27: one step back, for a piece or a cut that landed wrong
+function canUndo() { const P = G.pizza; return !!P && !G.trans && ((G.scene === "toppings" && P.toppings.length > 0 && !G.held) || (G.scene === "slice" && P.cuts.length > 0 && !G.sliceFinished)); }
+function syncUndo() {
+  const on = canUndo() || (G.scene === "toppings" && !!G.held && G.pizza.toppings.length > 0), el = $("#btn-undo"); if (on === el.classList.contains("hide")) { show("#btn-undo", on); if (on) { placeUndo(); animIn(el, "pop"); } }
+}
+function placeUndo() { // left edge, just above the bowls (toppings) or the progress bar (cutting)
+  const bar = $("#bottom"), el = $("#btn-undo"), top = G.scene === "toppings" && !G.wide ? G.L.trayY - 86 : bar.offsetTop - el.offsetHeight - 8; el.style.left = (G.wide ? Math.round(G.wx0) : 8) + "px"; el.style.top = Math.round(top) + "px";
+}
+function undoStep() {
+  if (!canUndo()) return; const P = G.pizza, L = G.L; let x = L.px, y = L.py;
+  if (G.scene === "toppings") { const t = P.toppings.pop(); x += t.x * L.R; y += t.y * L.R; burst("flour", x, y, 5, 60, { max: 0.5 }); } else { P.cuts.pop(); P.sep = 0; G.sliceDoneT = 0; G.guideLit = null; P.ver = (P.ver || 0) + 1; }
+  P.dirty = true; audio.pop(0.7); buzz(8); SCENES[G.scene].prog(); syncUndo();
+}
 function stepJuiceSmall() { const L = G.L; burst("sparkle", L.px, L.py, 10, 180, { max: 0.8, size: 1.2 }); }
 function freeSpot() {
   const P = G.pizza;
@@ -2240,6 +2255,7 @@ SCENES.oven = {
       P.bake += (DF().rate || BAKE.rate) * dt; // loop r1: needle speed rises with the level
       P.dirtyT = (P.dirtyT || 0) + dt; if (P.dirtyT > 0.06) { P.dirty = true; P.dirtyT = 0; }
       if (Math.random() < dt * 9) audio.crackle();
+      if (prev < Z.lo - 0.22 && P.bake >= Z.lo - 0.22 && G.mini) { play(G.mini.actor, "sniff"); if (G.chef) play(G.chef.actor, "sniff"); } // the smell reaches the guest just before it is done
       if (prev < Z.lo && P.bake >= Z.lo) { audio.plink(1.5); buzz(12); toast(hasReq("crisp") ? "อีกนิดให้กรอบ…" : "ตอนนี้แหละ!", hasReq("crisp") ? "A bit more for crispy…" : "Now!"); }
       if (hasReq("crisp") && prev < Z.clo && P.bake >= Z.clo) { audio.plinkCrisp(); buzz(12); toast("กรอบแล้ว เอาออก!", "Crispy now!"); }
       if (prev < Z.hi && P.bake >= Z.hi) { audio.warnTick(1); audio.error(); toast("ใกล้ไหม้แล้ว! รีบเอาออก", "Almost burnt · take it out!", "warn"); react("meh"); } // review: clear pre-burn warning (+ gauge label / hot button below)
@@ -2317,6 +2333,7 @@ SCENES.oven = {
   },
   down(p) {
     const ov = G.ov, L = G.L;
+    if (ov.phase === "bake" && G.tut) { tutHide(); return; } // r27: the needle waits for the tutorial card, so a tap anywhere closes it
     if (ov.phase === "load" && Math.abs(p.y - ov.y) < L.R * 0.9 && Math.abs(p.x - L.px) < L.R * 1.1) { G.ptr = { ...p, y0: ov.y, py: p.y, t: G.t }; audio.tap(); buzz(5); }
     else if (ov.phase === "bake") G.ptr = { ...p, py: p.y, t: G.t, swipe: true };
   },
@@ -2457,6 +2474,7 @@ SCENES.slice = {
     });
     c.restore();
   },
+  cancel() { G.trail = null; G.ptr = null; },
   down(p) { G.trail = { x0: p.x, y0: p.y, x1: p.x, y1: p.y }; G.ptr = { ...p }; },
   move(p) { if (G.trail) { G.trail.x1 = p.x; G.trail.y1 = p.y; if (Math.random() < 0.3) audio.swish(); } },
   up(p) {
@@ -2466,7 +2484,7 @@ SCENES.slice = {
   },
   cut(t) {
     const L = G.L, P = G.pizza;
-    if (P.cuts.length >= 6 || G.sliceFinished) return;
+    if (G.sliceFinished) return; if (P.cuts.length >= 6) { toast("หั่นครบแล้ว กดย้อนถ้าอยากแก้", "Enough cuts · undo to change one", "warn"); return; }
     const dx = t.x1 - t.x0, dy = t.y1 - t.y0, len = Math.hypot(dx, dy);
     const d0 = Math.hypot(t.x0 - L.px, t.y0 - L.py), d1 = Math.hypot(t.x1 - L.px, t.y1 - L.py);
     if (len < L.R * 0.9) { if (len > 12) toast("ปาดให้ยาวผ่านพิซซ่านะ", "Swipe all the way across", "warn"); return; }
@@ -2507,12 +2525,12 @@ function cutRays() {
   G.pizza.cuts.forEach((k) => { rays.push(k.ang, k.ang + Math.PI); });
   return rays.sort((a, b) => a - b);
 }
-function drawSliced(c, x, y, scale, sy) {
+function drawSliced(c, x, y, scale, sy, skip = -1) {
   const P = G.pizza, L = G.L;
   const R = L.R * scale, S = PSPAN * R;
   if (!P.cuts.length) { drawPizzaAt(c, x, y, scale, sy); return; }
   const rays = cutRays();
-  if (sy < 0.99) { drawTiltedPizza(c, P, G.pcv, x, y, S, sy, G.t, { rays, sep: P.sep * 0.028 }); return; }
+  if (sy < 0.99) { drawTiltedPizza(c, P, G.pcv, x, y, S, sy, G.t, { rays, sep: P.sep * 0.028, skip }); return; }
   c.save(); c.translate(x, y); c.scale(1, sy);
   for (let i = 0; i < rays.length; i++) {
     const a0 = rays[i], a1 = i + 1 < rays.length ? rays[i + 1] : rays[0] + TAU;
@@ -2588,6 +2606,11 @@ function judgeRequests(P) {
     return { r, ok };
   });
 }
+const servePlate = () => ({ x: SERVE_PLATE_X + (G.wide ? 62 : 0), y: counterNow() + (G.wide ? 2 : -6), r: G.L.R * serveK() * G.pizza.dough, sy: 0.42 });
+function beakXY(d) { // where the beak is on the stage, from the eyes of the frame being drawn
+  const L = livePose(d), R = L.R; if (!R) return null; const k = duckH(d) / R.u, e = R.e, bx = e ? lerp(e[0][0], e[1][0], d.def?.guest ? 0.62 : 0.72) + R.u * (d.def?.guest ? 0 : 0.035) /* the small guests face us, the regulars look to the right */ : R.nk[0] + 30, by = e ? (e[0][1] + e[1][1]) / 2 + R.u * 0.075 : R.nk[1] - 60;
+  return { x: d.x + (bx - R.ax) * k, y: d.y - (R.fy - by) * k };
+}
 const serveK = () => G.wide ? Math.min(0.86, 118 / G.L.R) : 0.62; // the served pizza sits on the counter next to the guest, never wider than the guest is tall
 SCENES.serve = {
   enter() {
@@ -2647,6 +2670,9 @@ SCENES.serve = {
     G.cust.x = SERVE_CUST_X; G.cust.walking = false; G.cust.tilt = 0; G.cust.mood = "neutral";
     G.mini = null; show("#say", false);
     layoutCustomer();
+    pizzaRender(); G.bite = reduced() || !livePose(G.cust).R ? null : newBite(G.pcv, cutRays(), P.dough, tier); G.beak = null; Object.assign(G.cust.actor, { act: null, talk: 0, chew: 0 }); // the hello from the order page may have stopped half way
+    // r27: the guest eats a slice before the verdict
+    G.reactAt = G.bite ? verdictAt(tier) : 0.7;
     G.serveT = 0; G.reacted = false; fx("puff", SERVE_PLATE_X, counterNow(), { n: 3, size: .6, sp: 35 });
     G.chef = chefPeek("R"); // peeks bottom-right while the customer stands left
   },
@@ -2654,22 +2680,38 @@ SCENES.serve = {
     updateDuck(G.cust, dt); updateDuck(G.chef, dt);
     G.serveT += dt;
     const d = G.cust, L = G.L, s = G.score;
-    if (!G.reacted && G.serveT > 0.7) {
+    if (G.bite) this.eat(dt);
+    if (!G.reacted && G.serveT > G.reactAt) {
       G.reacted = true;
       d.mood = s.tier;
       if (s.tier === "happy") {
         quackDuck(d, true); play(d.actor, "cheer"); d.hop = 0.45; buzz([20, 40, 20]); if (G.chef) play(G.chef.actor, "cheer");
         setTimeout(() => { if (G.scene === "serve") { d.hop = 0.45; d.sqv -= 2.5; } }, 520);
         burst("heart", d.x, d.y - duckH(d) * 0.85, 7, 130, { max: 1.6, size: 1.3, g: -60, drag: 1.5 });
-      } else if (s.tier === "neutral") { quackDuck(d, true); d.sqv -= 1.2; buzz(12); }
-      else { quackDuck(d, false); buzz(15); }
+      } else if (s.tier === "neutral") { quackDuck(d, !s.burnt); play(d.actor, s.burnt ? "shake" : "nod"); d.sqv -= 1.2; buzz(12); }
+      else { quackDuck(d, false); play(d.actor, "shake"); buzz(15); }
       // fix1201: the coins now arc to the counter on the result screen (flyCoins), after the stars
     }
     if (G.reacted && s.tier === "happy" && Math.random() < dt * 3) emit("heart", d.x + (Math.random() - 0.5) * 80, d.y - duckH(d) * 0.9, { vy: -50, vx: (Math.random() - 0.5) * 30, max: 1.4, size: 0.9 });
     if (Math.random() < dt * 4) emit("steam", SERVE_PLATE_X + (Math.random() - 0.5) * 50, counterNow() - 8, { vy: -40, max: 1.2, size: 0.8 });
-    if (G.serveT > 2.3 && G.scene === "serve") { if (G.chef && G.chef.peek) { G.chef.away = true; render(); } goto("result", false); } // polish-1202: the blurred result backdrop has no half-hidden chef badge behind the buttons
+    if (G.serveT > G.reactAt + 1.6 && G.scene === "serve" && !G.trans) { if (G.chef && G.chef.peek) { G.chef.away = true; render(); } goto("result", false); } // polish-1202: the blurred result backdrop has no half-hidden chef badge behind the buttons
   },
-  draw(c) { shopDynamic(c); },
+  eat(dt) {
+    const d = G.cust, A = d.actor, was = G.serveT - dt;
+    stepBite(G.bite, dt, {
+      open: () => talk(A, 0.17),
+      bite: (n, last) => { chew(A, last ? 0.42 : 0.3); d.sqv += 0.7; audio.nom(last); buzz(8);
+        const b = G.beak; if (b) for (let i = 0; i < 6; i++) emit("crumb", b.x + 4, b.y, { vx: (Math.random() - 0.4) * 90, vy: -50 - Math.random() * 50, g: 320, max: 0.55, col: i % 2 ? "#D9983F" : "#F6DC93", size: 0.9, rot: Math.random() * TAU, vr: 6 }); },
+    });
+    if (G.serveT < G.reactAt) { lookAt(A, 0.9, G.bite.t < 0.9 ? 0.7 : 0.35, 0.2); const k = clamp(G.bite.t / 0.35) * (1 - clamp((G.bite.t - 0.5) / 0.4)); d.tilt = 0.05 * k; } // leans over the plate for the slice
+    else if (was < G.reactAt) d.tilt = 0;
+    const now = beakXY(d); if (now) G.beak = G.beak ? { x: lerp(G.beak.x, now.x, Math.min(1, dt * 14)), y: lerp(G.beak.y, now.y, Math.min(1, dt * 14)) } : now;
+  },
+  draw(c) { shopDynamic(c); if (G.bite && G.beak) drawBite(c, G.bite, servePlate(), G.beak); },
+  down() { // a tap moves on: first to the verdict, then to the score
+    if (G.serveT < 0.35) return;
+    if (!G.reacted) { G.serveT = G.reactAt; if (G.bite) { G.bite.t = Math.max(G.bite.t, G.reactAt); G.bite.gone = 1; G.cust.tilt = 0; } } else if (G.serveT > G.reactAt + 0.45) G.serveT = G.reactAt + 1.61;
+  },
 };
 
 // RESULT ──────────
@@ -2805,7 +2847,7 @@ SCENES.result = {
   update(dt) {
     G.resPop = Math.min(1, G.resPop + dt * 2.2);
     updateDuck(G.cust, dt); drawDuckBox("#result-duck", G.cust);
-    if (G.score.tier === "happy" && (G.cheerAt -= dt) < 0) { G.cheerAt = 4 + Math.random() * 3; play(G.cust.actor, Math.random() < 0.6 ? "cheer" : "wave"); } else if (Math.random() < dt * 0.5) lookAt(G.cust.actor, 0.8, 0.5, 1.2); // a happy guest keeps celebrating, and peeks at the pizza
+    if (G.score.tier === "happy" && (G.cheerAt -= dt) < 0) { G.cheerAt = 4 + Math.random() * 3; play(G.cust.actor, G.score.stars === 3 && Math.random() < 0.45 ? "dance" : Math.random() < 0.6 ? "cheer" : "wave"); } else if (Math.random() < dt * 0.5) lookAt(G.cust.actor, 0.8, 0.5, 1.2); // a happy guest keeps celebrating, and peeks at the pizza
     const L = G.L, X = L.resX ?? 195;
     if (G.score.tier !== "happy") return; // loop r1: celebration VFX only for the happy tier
     if (Math.random() < dt * 2) { const a = Math.random() * TAU; fx(Math.random() < 0.5 ? "sparkle" : "twinkle", X + Math.cos(a) * L.resR * 1.3, L.resY + Math.sin(a) * L.resR * 1.1, { sp: 10 }); }
@@ -3884,10 +3926,13 @@ function frame(now) {
   const S = SCENES[G.scene];
   if (S && S.update) S.update(dt);
   if (STEP_SCENES.includes(G.scene)) {
+    syncUndo();
     G.cookT = (G.cookT || 0) + dt;
     if (G.dq) dqTick(dt);
     if (G.tut) G.tut.t += dt;
-    if (G.mini) { if (G.mini.actor.lookT <= 0 && Math.random() < dt * 0.8) lookAt(G.mini.actor, -0.9, 0.7, 1.5); updateDuck(G.mini, dt); G.mini.popT = (G.mini.popT ?? 9) + dt; if (G.mini.moodT > 0 && (G.mini.moodT -= dt) <= 0) G.mini.mood = "neutral"; }
+    if (G.mini) { { const R = miniCard(), h = G.held || G.ptr; // r27: the guest's eyes follow your hand
+      if (h && Number.isFinite(h.x)) { const dx = h.x - R.x - R.s / 2, dy = h.y - R.y - R.s / 2, n = Math.hypot(dx, dy) || 1; lookAt(G.mini.actor, dx / n, dy / n, 0.35); } else if (G.mini.actor.lookT <= 0 && Math.random() < dt * 0.8) lookAt(G.mini.actor, -0.9, 0.7, 1.5); }
+       updateDuck(G.mini, dt); G.mini.popT = (G.mini.popT ?? 9) + dt; if (G.mini.moodT > 0 && (G.mini.moodT -= dt) <= 0) G.mini.mood = "neutral"; }
     if (G.day && G.day.def.time) { const lim = Math.round(G.day.def.time * (1 + getPerk("patience")) * (G.aiAdaptation?.patience||1)), n = Math.floor(G.cookT); if (n !== G.timerN) { G.timerN = n; $("#timer-n").textContent = n + "/" + lim; $("#timer").classList.toggle("late", n > lim); } }
   }
   // fps sample (QA + auto quality: below 45 fps the FX counts halve)
@@ -4050,7 +4095,7 @@ function render() {
       const L = G.L, k = serveK(), x = SERVE_PLATE_X + (G.wide ? 62 : 0), y = counterNow() + (G.wide ? 2 : -6); // round 4: bigger served pizza on desktop windows
       // v4: painted plate under the served pizza (pizza ≈ 80% of the plate radius so the floral rim shows)
       drawPlate(ctx, x, y + L.R * k * 0.1, L.R * k * Math.max(1, G.pizza.dough) * 1.27, 0.42, true, plateKey());
-      drawSliced(ctx, x, y, k, 0.42);
+      drawSliced(ctx, x, y, k, 0.42, lifted(G.bite));
     }
     drawAtmos(ctx, sc);
     if (sc === "order") { back(); shopDynamic(ctx, true); base(); ctx.save(); ctx.translate(fgX(), fgY()); if (G.cust) drawDuckS(ctx, G.cust); drawDuckS(ctx, G.chef); ctx.restore(); }
@@ -4141,7 +4186,8 @@ const endPtr = (e) => {
   if (e.pointerId !== activeId) return;
   activeId = null;
   const S = SCENES[G.scene];
-  if (S && S.up) S.up(toStage(e));
+  if (e.type === "pointercancel" && S && S.cancel) S.cancel(); // r27: the phone took the touch away (call, edge swipe): nothing is placed or cut
+  else if (S && S.up) S.up(toStage(e));
 };
 cv.addEventListener("pointerup", endPtr);
 cv.addEventListener("pointercancel", endPtr);
@@ -4512,6 +4558,8 @@ function wireUI() {
   wireBtn("#btn-done", () => { const S = SCENES[G.scene]; if (S && S.finish) S.finish(); });
   wireBtn("#btn-pull", () => SCENES.oven.pull());
   wireBtn("#btn-peek", () => peekMemory());
+  wireBtn("#btn-undo", () => undoStep());
+  addEventListener("keydown", (e) => { if ((e.key === "z" || e.key === "Z") && (e.ctrlKey || e.metaKey) && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !G.paused && canUndo()) { e.preventDefault(); undoStep(); } });
   { const oc = $("#o-chips"); oc.addEventListener("pointerdown", (e) => { if (e.target.closest("#dq-peek")) e.stopPropagation(); });
     oc.addEventListener("click", (e) => { const b = e.target.closest("#dq-peek"); if (!b || b.disabled || !G.dq || G.dq.peeked) return; e.stopPropagation(); audio.tap(); G.dq.peeked = true; G.dq.peekLeft = 4; orderChips(); track("daily_peek", {}); }); }
   wireBtn("#btn-next", () => { if (G.day.daily) { if (G.day.i + 1 < G.day.orders.length) { G.day.i++; goto("order"); } else showDailyResult(); return; } if (G.day.secret) { G.day = null; goto("cookbook"); return; } if (G.day.i + 1 < G.day.orders.length) { G.day.i++; goto("order"); } else goto("dayend"); });
@@ -4740,6 +4788,9 @@ function exposeHook() {
     toClient, rigReady, royalPending() { G.pendingUnlock = true; },
     fill() { const P = G.pizza; if (G.scene === "toppings") { let i = 0; for (const [t, n] of Object.entries(G.order.need)) for (let k = 0; k < n; k++, i++) { const a = i * 2.4, r = 0.16 + 0.13 * Math.sqrt(i); SCENES.toppings.place(t, Math.cos(a) * r, Math.sin(a) * r, a); } setTimeout(() => G.scene === "toppings" && SCENES.toppings.finish(), 700); } if (G.scene === "slice" && !P.cuts.length) P.cuts = sliceGuides().map((ang) => ({ ang, off: 0, snap: true })); },
     blink(k) { for (const d of [G.cust, G.chef, G.tduck, G.mini]) if (d) d.actor.hold = k; },
+    /** r27: hold the serve scene at second t of the meal (null = let it run, undefined = only ask) → seconds eaten so far, or null without a meal */
+    serveTo(t) { if (t === null) G.paused = false; else if (t !== undefined && G.scene === "serve") { G.paused = true; for (let n = 0; n < 400 && G.serveT < t; n++) { const dt = 1 / 60; G.t += dt; SCENES.serve.update(dt); updateParts(dt); fxUpdate(dt); } render(); } return G.bite ? G.bite.t : null; },
+    burn() { if (G.pizza) { G.pizza.bake = BAKE.burnt + 0.12; } },
     act(who, name, at) { const d = who === "chef" ? G.chef : who === "title" ? G.tduck : who === "mini" ? G.mini : G.cust; if (!d) return null; play(d.actor, name); d.actor.act = name; d.actor.at = at || 0; return d.look.sprite; },
     freeze(on) { G.freeze = on; },
     chefSay: (i) => chefSay(i),
@@ -4768,7 +4819,7 @@ function exposeHook() {
     },
     // QA helpers (the gesture test still plays through the UI; these only seed state)
     playLog: () => playLog(),
-    autoStep() { const S = SCENES[G.scene], P=G.pizza; if (P && G.order?.craving) { if(G.scene==="dough") P.dough=doughTarget(); if(G.scene==="sauce" || G.scene==="cheese") { for(let y=-.8;y<=.8;y+=.10) for(let x=-.8;x<=.8;x+=.10) if(Math.hypot(x,y)<P.dough*.82) { if(G.scene==="sauce") S.dab(x,y); else S.land({u:x,v:y,rot:0,len:.12}); } } if(G.scene==="toppings") { const all=Object.entries(G.order.craving.need || Object.fromEntries(G.order.trays.slice(0, 4).map((t, i) => [t, 4 - (i % 2)]))).flatMap(([type,n])=>Array(n).fill(type)); all.forEach((type,i)=>{const a=i*2.39996,r=.25+.4*Math.sqrt(i/all.length);S.place(type,Math.cos(a)*r,Math.sin(a)*r,a);}); } if(G.scene==="slice") P.cuts=Array.from({length:sliceCuts()},(_,i)=>({ang:i*Math.PI/sliceCuts(),off:0,snap:true})); } if (G.scene === "oven") { const ov = G.ov; $("#tut:not(.hide)") && tutHide(); if (ov.phase === "load") S.slideIn(); else if (ov.phase === "bake") { const Z = bakeZone(); P.bake = (Z.lo + Z.hi) / 2; S.pull(); } return; } if (S && S.finish) S.finish(); },
+    autoStep(full) { const S = SCENES[G.scene], P=G.pizza; if (P && (G.order?.craving || (full && G.scene !== "toppings" && G.scene !== "slice"))) { if(G.scene==="dough") P.dough=doughTarget(); if(G.scene==="sauce" || G.scene==="cheese") { for(let y=-.8;y<=.8;y+=.10) for(let x=-.8;x<=.8;x+=.10) if(Math.hypot(x,y)<P.dough*.82) { if(G.scene==="sauce") S.dab(x,y); else S.land({u:x,v:y,rot:0,len:.12}); } } if(G.scene==="toppings") { const all=Object.entries(G.order.craving.need || Object.fromEntries(G.order.trays.slice(0, 4).map((t, i) => [t, 4 - (i % 2)]))).flatMap(([type,n])=>Array(n).fill(type)); all.forEach((type,i)=>{const a=i*2.39996,r=.25+.4*Math.sqrt(i/all.length);S.place(type,Math.cos(a)*r,Math.sin(a)*r,a);}); } if(G.scene==="slice") P.cuts=Array.from({length:sliceCuts()},(_,i)=>({ang:i*Math.PI/sliceCuts(),off:0,snap:true})); } if (G.scene === "oven") { const ov = G.ov; $("#tut:not(.hide)") && tutHide(); if (ov.phase === "load") S.slideIn(); else if (ov.phase === "bake") { const Z = bakeZone(); if (P.bake <= Z.hi) P.bake = (Z.lo + Z.hi) / 2; S.pull(); } return; } if (S && S.finish) S.finish(); },
     resetSave() { save = structuredClone(DEFAULT_SAVE); persist(); setCoins(); },
     seedCoins(n) { save.coins = n; persist(); setCoins(); },
     setLang: setUiLang, uiLang,

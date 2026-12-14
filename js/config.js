@@ -48,7 +48,7 @@ export const INSTR = {
   sauce:    { th: "วนเป็นวงกลม ทาซอสให้ทั่วแป้ง", en: "Swirl to spread the sauce" },
   cheese:   { th: "แตะค้างแล้วลาก โรยชีสให้ทั่ว", en: "Hold and drag to sprinkle cheese" },
   cheeseX:  { th: "ชีสเยอะพิเศษ: โรยซ้ำให้หนาทั้งถาด", en: "Extra cheese: go over it twice" },
-  toppings: { th: "ลากท็อปปิ้งจากชามมาวางตามสูตร", en: "Drag toppings from the bowls · drag off to remove" },
+  toppings: { th: "ลากมาวางตามสูตร · ลากออกได้", en: "Drag toppings from the bowls · drag off to remove" },
   oven:     { th: "ดันพายขึ้นไปในเตา", en: "Swipe the peel up into the oven" },
   oven2:    { th: "แตะ “เอาออก!” ตอนเข็มอยู่ในช่องเขียว", en: "Tap “Take out!” in the green zone" },
   oven2c:   { th: "อบกรอบพิเศษ: เอาออกช่วงท้ายของช่องเขียว", en: "Extra crispy: take out late in the green zone" },

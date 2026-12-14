@@ -15,10 +15,10 @@ function tinted(name, src, stops) { // the layer's silhouette filled with a vert
   if (Array.isArray(stops)) { const gr = g.createLinearGradient(0, 0, src.width, 0); stops.forEach(([k, col]) => gr.addColorStop(k, col)); g.fillStyle = gr; } else g.fillStyle = stops;
   g.fillRect(0, 0, src.width, src.height); return c;
 }
-function sliceLayer(name, src, rays, sep, U) { // flat layer → the same layer with its slices eased apart
+function sliceLayer(name, src, rays, sep, U, skip = -1) { // flat layer → the same layer with its slices eased apart
   const S = src.width, c = scratch(name, S, S), g = c.getContext("2d"), gap = sep * U + U * 0.006;
   g.save(); g.translate(S / 2, S / 2);
-  rays.forEach((a0, i) => { const a1 = i + 1 < rays.length ? rays[i + 1] : rays[0] + TAU, m = (a0 + a1) / 2;
+  rays.forEach((a0, i) => { if (i === skip) return; const a1 = i + 1 < rays.length ? rays[i + 1] : rays[0] + TAU, m = (a0 + a1) / 2;
     g.save(); g.translate(Math.cos(m) * gap, Math.sin(m) * gap); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, U * 1.28, a0, a1); g.closePath(); g.clip(); g.drawImage(src, -S / 2, -S / 2); g.restore(); });
   g.restore(); return c;
 }
@@ -28,7 +28,7 @@ function compose(P, size, sy, t, cut) {
   const sq = P.squash, wb = P.wobble; P.squash = 0; P.wobble = 0;
   renderPizza(base, P, t, "base"); renderPizza(cheese, P, t, "cheese"); renderPizza(top, P, t, "top");
   P.squash = sq; P.wobble = wb;
-  if (cut) { base = sliceLayer("base2", base, cut.rays, cut.sep, U); cheese = sliceLayer("cheese2", cheese, cut.rays, cut.sep, U); top = sliceLayer("top2", top, cut.rays, cut.sep, U); }
+  if (cut) { base = sliceLayer("base2", base, cut.rays, cut.sep, U, cut.skip); cheese = sliceLayer("cheese2", cheese, cut.rays, cut.sep, U, cut.skip); top = sliceLayer("top2", top, cut.rays, cut.sep, U, cut.skip); }
   const T = CRUST_H * U * up, m = Math.ceil(T + U * 0.12), H = Math.ceil(S * sy + m), cy = H - (S * sy) / 2, cx = S / 2;
   const out = scratch("out", S, H), g = out.getContext("2d"); g.imageSmoothingQuality = "high";
   const lay = (im, z, k = 1, a = 1) => { g.globalAlpha = a; g.setTransform(k, 0, 0, sy * k, cx, cy - z); g.drawImage(im, -S / 2, -S / 2); g.globalAlpha = 1; };
@@ -56,7 +56,7 @@ function compose(P, size, sy, t, cut) {
   for (let i = 0; i < cn; i++) lay(under, bedZ + (ch * i) / cn);
   lay(cheese, bedZ + ch);
   ellipse(d * BED * 1.01, T); const sh = g.createLinearGradient(0, cy - T - d * BED * sy, 0, cy - T + d * BED * sy); // the rim's shade falls on the far bed, light pools in front
-  sh.addColorStop(0, "rgba(70,24,8,.42)"); sh.addColorStop(0.16, "rgba(70,24,8,.08)"); sh.addColorStop(0.55, "rgba(255,226,168,.10)"); sh.addColorStop(1, "rgba(70,24,8,.10)"); g.fillStyle = sh; g.fill();
+  sh.addColorStop(0, "rgba(70,24,8,.42)"); sh.addColorStop(0.16, "rgba(70,24,8,.08)"); sh.addColorStop(0.55, "rgba(255,226,168,.10)"); sh.addColorStop(1, "rgba(70,24,8,.10)"); g.fillStyle = sh; if (cut && cut.skip >= 0) g.globalCompositeOperation = "source-atop"; g.fill(); g.globalCompositeOperation = "source-over"; // nothing to shade where a slice is missing
   g.restore();
   const tz = bedZ + ch, th = U * 0.052 * up, tn = Math.max(3, Math.round(th / 1.3)), tSide = tinted("tSide", top, "rgba(116,52,20,.32)"), tSoft = tinted("tSoft", top, "rgba(60,22,8,1)");
   lay(tSoft, tz - U * 0.02, 1.004, 0.22); for (let i = 0; i < tn; i++) lay(tSide, tz + (th * i) / tn); lay(top, tz + th);
@@ -70,7 +70,7 @@ function compose(P, size, sy, t, cut) {
 }
 /** (x, y) = middle of the pizza on screen, S = width of the flat canvas in stage units, sy = vertical squash of the plane. */
 export function drawTiltedPizza(c, P, flat, x, y, S, sy, t, cut = null) {
-  const size = Math.min(900, flat.width), key = [Math.round(P.bake * 22), P.toppings.length, P.dough.toFixed(2), size, sy, cut ? cut.rays.length + ":" + cut.sep.toFixed(2) : ""].join("|"); // the bake shows in ~25 shades, not 16 times a second
+  const size = Math.min(900, flat.width), key = [Math.round(P.bake * 22), P.toppings.length, P.dough.toFixed(2), size, sy, cut ? cut.rays.length + ":" + cut.sep.toFixed(2) + ":" + (cut.skip ?? -1) : ""].join("|"); // the bake shows in ~25 shades, not 16 times a second
   if (!cache || cache.P !== P || cache.key !== key) cache = { P, key, im: compose(P, size, sy, t, cut) };
   const im = cache.im, k = S / im.S, r = im.d * k;
   c.save(); c.translate(x, y + r * 0.06); c.scale(1, sy); // contact shadow
