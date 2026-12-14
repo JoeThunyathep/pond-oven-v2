@@ -6,7 +6,7 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
 - Settings link to the guide. The game itself is unchanged.
 
-## 20261214r32 · Fairer stars, honest advice · Dec 2026
+## 20261214r32 · Fairer stars, honest advice · 14 Dec 2026
 From 130 pizzas made by three imperfect players (a careful one, an average one, a hurried child):
 - Taking the pizza out just after the "almost burnt" warning no longer counts as burnt (it was 64 points and one star). Burnt starts at the dark part of the gauge, as drawn.
 - A missing topping is named before you go on, and again on the result page. It cost the third star without a word. A topping dropped on the crust, and sauce on the crust, say so too.
@@ -18,6 +18,8 @@ From 130 pizzas made by three imperfect players (a careful one, an average one, 
 - Timed levels (16 to 20) have shorter times, and the bonus needs at least one star.
 - Guests do something while they wait: smell the oven, look around, sway, greet the chef, who waves back. On short phones a message goes below the pizza instead of over the instruction. The new-outfit message no longer covers the stars.
 - At the end of a level the chef dances for three stars, nods for one or two, and shakes it off and waves for none.
+- The gold seal of a new recipe no longer fills the card at the end of levels 5, 10, 15 and 20.
+- Sir Klah's helmet rivet and cape clasp are round.
 - `tools/qa/playtest.mjs` runs the three players on any level.
 
 ## 20261214r31 · A recipe book, and guests who say only a feeling · 14 Dec 2026
