@@ -6,6 +6,20 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
 - Settings link to the guide. The game itself is unchanged.
 
+## 20261214r27 · The guests eat your pizza · 14 Dec 2026
+- At the counter the guest takes a slice: it lifts off the plate on strings of melted cheese and is eaten in bites, with crumbs, before the verdict. A guest who finds it burnt or so-so tries it and puts the slice back. A tap skips ahead.
+- Guests nod when a step went well, shake their head when it did not, sniff when the pizza is nearly done and dance for three stars. Their eyes follow your hand while you cook.
+- Undo (ย้อน, or Ctrl/Cmd+Z) takes back the last topping or cut. A touch the phone interrupts no longer drops a topping or makes a cut.
+- The first bake: the needle waits for the tutorial card, and a tap anywhere now closes it.
+- `js/bite.js` is the meal; `tools/qa/eat.mjs` and `tools/qa/undo.mjs` check it.
+
+## 20261214r26 · See the shop while you decorate it · 14 Dec 2026
+- The decoration and corner tabs of the skills page open a page of their own: the painted room fills the screen and the pieces wait in a low tray that folds away.
+- Tap a piece you don't own to see it in the room first (dashed frame, its bonus, a buy button). Tap one you own to place it or put it away. The view moves so the piece is in sight.
+- Placed pieces and special corners now show in the room on the home page, at the order and when serving, on phones and in wide windows.
+- Plates: tap one and the chef holds it.
+- `js/decorate.js` holds the spots for the three rooms; `tools/qa/decorate.mjs` checks the page.
+
 ## 20261214r25 · Logo in the middle · 14 Dec 2026
 - Home: the logo stands in the middle at every window size, a little smaller on short screens, with the chef on its right and Uncle Na on its left.
 - Uncle Na's eyes: the last four-point star highlights are round now.

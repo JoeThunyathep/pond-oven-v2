@@ -32,7 +32,9 @@ the books, an account or the devices change. Its logo, shop and table are smalle
 - `node play.mjs` plays a level with real drags in both engines. It must say `failures 0`.
 - `node resize.mjs ../out/resize` resizes the window on every page and compares it with one opened at that size. It must say `resize issues 0`. Anything placed in a scene's `enter()` must also be placed again from `resize()`.
 - `node title.mjs ../out/title` opens the home page at 21 window shapes: chef and Uncle Na whole, nothing over their faces, no text outside its frame. It must say `title issues 0`.
+- `node decorate.mjs ../out/decorate` buys, previews, places and removes decorations at 11 sizes. It must say 0 failures.
 - `node cast.mjs ../out/cast`, `smooth.mjs`, `hats.mjs`, `popups.mjs ../out/popups`, `fps.mjs`, `fallbacks.mjs`, `unlock.mjs` cover the rest. Look at the pictures too.
+- `node eat.mjs ../out/eat` (add `meh` for a burnt pizza) and `node undo.mjs ../out/undo` play the meal at the counter and the undo button. Both must say `failures 0`.
 
 ## Release
 Bump the version, add a CHANGELOG entry, run the checks, commit on `main`, then `./deploy/ship.sh`.

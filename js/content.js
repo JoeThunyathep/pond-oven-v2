@@ -1,7 +1,7 @@
 // v5 game content: toppings, recipes, customers (voices), special requests, days, shop.
 // Everything Thai-first; English is the small second line.
-import { rng } from "./util.js?v=20261214r25";
-import { BOOK } from "./levels/book01.js?v=20261214r25";
+import { rng } from "./util.js?v=20261214r27";
+import { BOOK } from "./levels/book01.js?v=20261214r27";
 
 // sprite = image file under assets/img (checked by eye). spicy marks the chili.
 export const TOPPINGS = {
@@ -344,18 +344,6 @@ export const SHOP = [
 ];
 // v5 item ids → v5c ids (silent save migration; owners get tier 1 of the new perk item)
 export const SHOP_RENAME = { "hat-mint": "hat-sage", "hat-beanie": "hat-knead", "hat-royal": "hat-crown", "plate-sage": "plate-daisy", "plate-wood": "plate-board", "plate-lily": "plate-cream" };
-// decor anchors in bg-shop image px: bottom-centre (x, y) and height h
-export const DECOR_POS = {
-  "decor-lemon": { x: 818, y: 1012, h: 330, front: true },
-  "decor-lantern": { x: 700, y: 400, h: 260 },
-  "decor-painting": { x: 472, y: 392, h: 150 },
-  "decor-stool": { x: 250, y: 1080, h: 190, front: true },
-  "decor-herb": { x: 610, y: 792, h: 120 },
-  "decor-bunting": { x: 270, y: 335, h: 72 },
-  "decor-lotus": { x: 705, y: 1265, h: 195, front: true },
-  "decor-cat": { x: 560, y: 1215, h: 175, front: true },
-  "decor-board": { x: 410, y: 1305, h: 270, front: true },
-};
 
 // ── v5c: ONE mode. Difficulty knobs come from the level only (perks are applied in game.js via getPerk). ──
 export function difficulty(d) {
@@ -375,7 +363,7 @@ export const CORNERS = [
 // ── v6 creator: layered chef (body + hair + top + bottom + shoes + hat + held item). ALL cosmetic by default; coins buy looks only.
 // Kept OUT of SHOP; ownership lives in save.owned["c-…"]. Rows come from looks-data.js (generated with the art):
 // [kind, slug, th, en, price, hasLayer]. layer art = assets/img/chef/l-<kind>-<slug>.webp, tile = t-<kind>-<slug>.webp.
-import { LOOK_ROWS, CHEF_SPR } from "./looks-data.js?v=20261214r25";
+import { LOOK_ROWS, CHEF_SPR } from "./looks-data.js?v=20261214r27";
 export { CHEF_SPR };
 export const LOOK_TABS = [
   { k: "hair", kind: "c-hair", th: "ทรงผม", en: "Hair", ico: "bob" },
