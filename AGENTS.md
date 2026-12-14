@@ -23,6 +23,7 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
 - `node tour.mjs ../out/shots 1258x1000,390x844,1000x864,1920x1080,360x640` photographs every page and lists overlaps, cut text and covered buttons. It must say `issues 0`.
 - `node play.mjs` plays a level with real drags in both engines. It must say `failures 0`.
 - `node resize.mjs ../out/resize` resizes the window on every page and compares it with one opened at that size. It must say `resize issues 0`. Anything placed in a scene's `enter()` must also be placed again from `resize()`.
+- `node title.mjs ../out/title` opens the home page at 21 window shapes: chef and Uncle Na whole, nothing over their faces, no text outside its frame. It must say `title issues 0`.
 - `node cast.mjs ../out/cast`, `smooth.mjs`, `hats.mjs`, `popups.mjs ../out/popups`, `fps.mjs`, `fallbacks.mjs`, `unlock.mjs` cover the rest. Look at the pictures too.
 
 ## Release
