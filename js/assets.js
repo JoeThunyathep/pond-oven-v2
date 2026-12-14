@@ -14,7 +14,7 @@ Object.values(CUSTOMERS).forEach((c) => ["happy", "neutral", "meh"].forEach((m) 
 // v4: painted melted-mozzarella patches, used as stamps on the pizza
 export const CHEESE_KEYS = ["a-0", "a-1", "a-2", "b-0", "b-1", "b-2"];
 CHEESE_KEYS.forEach((k) => { LIST["cheese-" + k] = `cheese-${k}.webp`; });
-TOP_ORDER.forEach((t) => { const T = TOPPINGS[t]; LIST["top-" + t] = T.sprite + ".webp"; if (T.bowl) LIST["bowl-" + t] = T.bowl + ".webp"; });
+TOP_ORDER.forEach((t) => { const T = TOPPINGS[t]; if (T.book) return; /* a later book's: LAZY, see ensureTops */ LIST["top-" + t] = T.sprite + ".webp"; if (T.bowl) LIST["bowl-" + t] = T.bowl + ".webp"; });
 // v5c: cookbook page art, drawn UI kit (Codex), FX v2 sprites
 LIST["book/b01-page"] = "book/b01-page.webp";
 ["world-lotus", "world-wheat", "world-mushroom", "world-castle"].forEach((k) => { LIST["book/" + k] = `book/${k}.webp`; });
@@ -33,6 +33,7 @@ for (const key of Object.keys(LIST)) {
     LAZY[key] = LIST[key]; delete LIST[key];
   }
 }
+TOP_ORDER.forEach((t) => { if (TOPPINGS[t].book) LAZY["top-" + t] = TOPPINGS[t].sprite + ".webp"; });
 const DEFAULT_LAYERS = new Set(["hair-bob", "hat-chef", "top-starter", "bot-khaki", "shoes-sneaker"]);
 LOOKS.forEach((it) => {
   if (it.layer) { const k = "chef/l-" + it.layer, f = `chef/l-${it.layer}.webp?v=20261214r30`; if (DEFAULT_LAYERS.has(it.layer)) LIST[k] = f; else LAZY[k] = f; }
@@ -149,6 +150,12 @@ export async function preload(onProgress) {
 // so callers can skip that item (never a grey box), and are asked for again the next time.
 const lazyP = {};
 export function loadLazy(keys) { return Promise.all(keys.map((k) => lazyP[k] || (lazyP[k] = IMG[k] ? Promise.resolve() : load(k).then(() => { if (!IMG[k]) delete lazyP[k]; })))); }
+/** the toppings of a later book, fetched and cut the first time they are needed. → true when every one of them can be drawn; a picture that failed is asked for again the next time */
+export const hasTops = (list) => list.every((t) => TOP[t]);
+export async function ensureTops(list) {
+  const want = list.filter((t) => !TOP[t]); if (!want.length) return true;
+  await loadLazy(want.map((t) => "top-" + t)); want.forEach((t) => { if (!TOP[t]) { buildTop(t); buildBowl(t); } }); return hasTops(list);
+}
 // small data-URL icon per topping (order chips / recipe card)
 export function toppingIcon(t) {
   const T = TOP[t]; if (!T) return "";

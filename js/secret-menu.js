@@ -1,8 +1,11 @@
 // r11 · AI Secret Menu — on-device prompt-to-order engine. No network, no model service, no API key.
 // Transparent keyword/theme matching (Thai + English) + seeded fallback; output is always a valid playable order.
 import { PondAI } from './pond-ai.js?v=20261214r30';
+// ALL, THEMES and their toppings decide today's order for everybody (its prompt is a date, so it always takes the seeded fallback). Never add to them, or players with
+// an older page get another order than the rest. What came later sits in MORE and is used only when the caller's pantry (ctx.available) holds those toppings.
 const ALL = ['pepper','corn','tomato','mushroom','basil','olive','onion','chili','shrimp','pineapple'];
-const NAMES = {pepper:'พริกหยวก',corn:'ข้าวโพด',tomato:'มะเขือเทศ',mushroom:'เห็ด',basil:'โหระพา',olive:'มะกอก',onion:'หอมแดง',chili:'พริก',shrimp:'กุ้ง',pineapple:'สับปะรด'};
+const NAMES = {pepper:'พริกหยวก',corn:'ข้าวโพด',tomato:'มะเขือเทศ',mushroom:'เห็ด',basil:'โหระพา',olive:'มะกอก',onion:'หอมแดง',chili:'พริก',shrimp:'กุ้ง',pineapple:'สับปะรด',
+  ham:'แฮม',sausage:'ไส้กรอก',crab:'ปูอัด',squid:'ปลาหมึก',pumpkin:'ฟักทอง',lotus:'รากบัว',garlic:'กระเทียม',broccoli:'บรอกโคลี',morning:'ผักบุ้ง',mozza:'ชีสสด'};
 export const BAKES = {soft:{th:'ขอบนุ่ม',target:.89},golden:{th:'เหลืองกรอบกำลังดี',target:.97},crisp:{th:'กรอบพิเศษ',target:1.04}};
 // Each theme: trigger words, topping weights, default bake/slices, preferred customers, name parts, reason words.
 const THEMES = [
@@ -21,6 +24,13 @@ const THEMES = [
   {id:'tired', add:'เหนื่อยมาทั้งวันเลย', words:['เหนื่อย','งาน','ประชุม','สอบ','เครียด','ง่วง','tired','work','exam','stress','busy','monday'], tops:{mushroom:2,olive:2,onion:1,corn:1}, bake:'golden', slices:4, cust:['foo','klah'], name:'ชาร์จพลัง', tag:'ชาร์จพลัง', quote:'เหนื่อยมาทั้งวัน ขอพลังเต็มถาด'},
   {id:'magic', add:'แบบลึกลับนิด ๆ', words:['เวทมนตร์','พ่อมด','แปลก','ลึกลับ','magic','wizard','mystery','secret','weird','surprise'], tops:{olive:2,mushroom:2,pineapple:1,basil:1}, bake:'golden', slices:6, cust:['foo','mali'], name:'มนตร์ลับ', tag:'ลึกลับ', quote:'ขอสูตรลับที่ไม่มีใครเคยกิน'},
 ];
+const MORE = [
+  {id:'pond', add:'หอมกลิ่นน้ำในบึงด้วย', words:['บัว','บึง','ผักบุ้ง','พายเรือ','lotus','pond','river','boat'], tops:{lotus:3,morning:2,shrimp:1}, bake:'golden', slices:6, cust:['na','mali'], name:'ริมบึงบัว', tag:'บึงบัว', quote:'เพิ่งพายเรือกลับมา ขอของจากในบึงหน่อย'},
+  {id:'grill', add:'อยากได้กลิ่นควันด้วย', words:['ปิ้ง','ย่าง','แฮม','ไส้กรอก','ham','sausage','bacon','bbq','grill','meat'], tops:{sausage:3,ham:2,garlic:1}, bake:'crisp', slices:8, cust:['klah','hoi'], name:'ปิ้งย่าง', tag:'ปิ้งย่าง', quote:'ขอหอม ๆ เหมือนเพิ่งยกลงจากเตาย่าง'},
+  {id:'catch', add:'ขอของทะเลเต็ม ๆ', words:['ปลาหมึก','ปูอัด','ปู','squid','crab','octopus'], tops:{squid:3,crab:2,garlic:1}, bake:'golden', slices:6, cust:['hoi','foo'], name:'ขุมทรัพย์ทะเล', tag:'ทะเล', quote:'ขอของทะเลเต็มแห ไม่เอาแค่ตัวเดียว'},
+  {id:'golden', add:'หวานมันนิดนึง', words:['ฟักทอง','ฮาโลวีน','โคม','pumpkin','autumn','halloween','lantern'], tops:{pumpkin:3,mozza:2,basil:1}, bake:'soft', slices:6, cust:['sali','mali'], name:'โคมฟักทอง', tag:'หวานมัน', quote:'อยากได้รสหวานมันนุ่ม ๆ ใต้แสงโคม'},
+  {id:'forest', add:'ขอต้นไม้จิ๋วด้วย', words:['บรอกโคลี','ป่า','ต้นไม้','broccoli','forest','tree'], tops:{broccoli:3,mushroom:2,mozza:1}, bake:'golden', slices:6, cust:['mali','klah'], name:'ป่าจิ๋ว', tag:'ป่าจิ๋ว', quote:'อยากเคี้ยวป่าจิ๋วทั้งป่าเลย'},
+];
 const SOFT = ['นุ่ม','ละมุน','soft','fluffy','tender'], CRISP = ['กรอบ','กรุบ','crisp','crispy','crunchy'];
 const MIDS = ['กอด','ยิ้ม','ฟิน','หอม','อุ่น','ใจฟู','ปีกฟู','ละมุน'];
 function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
@@ -30,8 +40,8 @@ const clean = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\
 export function generateSecretOrder(prompt, ctx = {}) {
   const raw = clean(prompt), low = raw.toLowerCase(), available = (ctx.available || ALL).filter(t => NAMES[t]);
   const R = rand(hash(low || 'pond'));
-  const hits = THEMES.map(t => ({t, words:t.words.filter(w => low.includes(w))})).filter(h => h.words.length);
-  hits.sort((a, b) => b.words.length - a.words.length || THEMES.indexOf(a.t) - THEMES.indexOf(b.t));
+  const hits = [...THEMES, ...MORE.filter(m => Object.keys(m.tops).every(t => available.includes(t)))].map(t => ({t, words:t.words.filter(w => low.includes(w))})).filter(h => h.words.length);
+  hits.sort((a, b) => b.words.length - a.words.length || THEMES.indexOf(a.t) - THEMES.indexOf(b.t)); // (MORE is -1: a word that names a pond topping wins)
   const fallback = !hits.length, used = fallback ? [{t:THEMES[hash(low || 'x') % THEMES.length], words:[]}] : hits.slice(0, 2);
   const FEEL = ['heart','sunday','love','tired','cheese','healthy','crispy'], named = used.map(h => h.t).sort((a, b) => (FEEL.includes(b.id) ? 1 : 0) - (FEEL.includes(a.id) ? 1 : 0));
   // merge topping weights (primary theme counts double); tiny seeded jitter breaks ties per prompt

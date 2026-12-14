@@ -5,7 +5,7 @@ import { RECIPES, TOPPINGS, TOP_ORDER, CUSTOMERS, GUESTS, CORNERS, SPECIALS, day
 
 // ── what the levels say
 let seen = null;
-const scan = () => { if (!seen) { seen = {}; for (let n = 1; n <= DAY_COUNT; n++) for (const o of dayOrders(n)) { const L = (seen[o.recipe] ||= []); if (!L.includes(n)) L.push(n); } } return seen; };
+const scan = () => { if (!seen) { seen = {}; for (let n = 1; n <= DAY_COUNT; n++) for (const o of dayOrders(n)) { if (o.halves) continue; /* half a pizza is not the recipe */ const L = (seen[o.recipe] ||= []); if (!L.includes(n)) L.push(n); } } return seen; };
 /** every level with this recipe on its orders, first one first (the festival recipes have none) */
 export const levelsOf = (id) => scan()[id] || [];
 export const firstLevelOf = (id) => levelsOf(id)[0] || Infinity;
@@ -32,7 +32,7 @@ export function tipsFor(reqs = []) {
     ["dough", "แป้ง", has("thin") ? "แป้งบาง! แผ่ให้ถึงวงกลมวงนอกสุด" : "แผ่ให้ถึงเส้นวงกลมพอดี", !!has("thin")],
     ["sauce", "ซอส", "ทาให้ทั่ว แต่อย่าให้เลอะขอบ", false],
     ["cheese", "ชีส", has("cheese") ? "ชีสเยอะ! โรยซ้ำให้หนาทั้งถาด" : "โรยให้ทั่วจนไม่เหลือช่องว่าง", !!has("cheese")],
-    ["top", "หน้า", "วางให้ครบพอดี ไม่ขาด ไม่เกิน", false],
+    ["top", "หน้า", has("half") ? "ครึ่งใครครึ่งมัน! วางให้อยู่ฝั่งของตัวเอง" : "วางให้ครบพอดี ไม่ขาด ไม่เกิน", !!has("half")],
     ["oven", "อบ", has("crisp") ? "กรอบพิเศษ! เอาออกช่วงท้ายของช่องเขียว" : "เอาออกตอนเข็มอยู่กลางช่องเขียว", !!has("crisp")],
     ["slice", "หั่น", `ปาดผ่านกลาง ${n / 2} ครั้ง ได้ ${n} ชิ้นเท่า ๆ กัน`, n !== 8],
   ];
@@ -44,13 +44,16 @@ const NOTE = {
   knight: "อิ่มแบบอัศวิน เห็ดกับข้าวโพดต้องมาเต็ม", olive: "มะกอกเค็มมัน ตัดด้วยพริกหยวกกรุบ ๆ", wizard: "เผ็ดจริง! ถ้าลูกค้าบอกว่าไม่เผ็ด ให้เว้นพริกไว้",
   mushroom: "กลิ่นป่าเต็มถาด ปิดท้ายด้วยใบโหระพา", seafood: "กุ้งตัวโตจากเรือกัปตันหอย หอมใบโหระพา", shrimpbasil: "พริกใส่น้อยกว่าอย่างอื่น แค่ให้เผ็ดนิด ๆ",
   sweet: "หวานฉ่ำเหมือนขนม มะเขือเทศช่วยตัดรสไม่ให้เลี่ยน", shrimppine: "เค็มจากทะเล หวานจากผลไม้ อร่อยจนราชายังขอ", royal: "หกอย่าง อย่างละนิด ครบทุกหน้าในตำรา",
+  hawaii: "แฮมเค็มนิด สับปะรดฉ่ำหน่อย คู่นี้ไม่เคยทะเลาะกัน", sausage: "ไส้กรอกหอมควัน กัดแล้วเจอข้าวโพดหวานทุกคำ", morning: "กระเทียมเจียวหอม ๆ ต้องมาก่อน พริกค่อยตาม",
+  lotus: "ฝานรากบัวให้เห็นรู วางห่าง ๆ แล้วจะกรุบทุกชิ้น", pond: "ทั้งบึงในถาดเดียว รากบัว ผักบุ้ง แล้วก็กุ้ง", catch: "ปลาหมึกไม่ชอบเตานาน เอาออกตอนช่องเขียวพอดีนะ",
+  broccoli: "วางบรอกโคลีให้ตั้ง ๆ เหมือนป่าจิ๋ว แล้วซ่อนกุ้งไว้ข้างใน", pumpkin: "ฟักทองหวานมัน ตัดกับโหระพาหอม ชีสสดวางทีละก้อน", feast: "ของดีจากเรือสามลำ ส้ม เขียว ขาว ครบในถาดเดียว",
   krathong: "สูตรงานลอยกระทง อร่อยใต้แสงโคม", winter: "สูตรหน้าหนาว กินแล้วอุ่นถึงขนหาง",
 };
 
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // ── the pictures: a finished pizza painted by the game's own renderPizza, once per recipe. Every <canvas class="rb-pz" data-id data-dark> gets its copy.
-/** ctx: { newPizza, renderPizza, scatter(need, seed), makeCanvas } */
+/** ctx: { newPizza, renderPizza, scatter(need, seed), makeCanvas, ensureTops(list), hasTops(list) }. A later book's toppings may not be loaded yet: a silhouette does without them (and isn't kept as the picture), a met recipe waits for them. */
 export function createPizzaPics(ctx) {
   const S = 340, made = {}, dark = {}; let wait = [], run = 0;
   function bake(id) {
@@ -62,13 +65,15 @@ export function createPizzaPics(ctx) {
     const big = ctx.makeCanvas(S * 1.22, S * 1.22); ctx.renderPizza(big, P, 0);
     const c = ctx.makeCanvas(S, S); c.getContext("2d").drawImage(big, -(big.width - S) / 2, -(big.height - S) / 2); return c;
   }
-  const pic = (id) => (made[id] ||= bake(id));
+  const whole = (id) => ctx.hasTops(Object.keys(RECIPES[id].need)), pic = (id) => made[id] || (whole(id) ? (made[id] = bake(id)) : bake(id));
   function shade(id) { // not met yet: only its shape, in brown ink
     if (dark[id]) return dark[id]; const c = ctx.makeCanvas(S, S), g = c.getContext("2d"); g.drawImage(pic(id), 0, 0); g.globalCompositeOperation = "source-in";
     const f = g.createRadialGradient(S * 0.42, S * 0.36, 10, S / 2, S / 2, S * 0.5); f.addColorStop(0, "#a98563"); f.addColorStop(1, "#7a5338"); g.fillStyle = f; g.fillRect(0, 0, S, S); return (dark[id] = c);
   }
+  const asked = {}; // recipe → its toppings are on the way; they are asked for once per paint, so a failed download is tried again the next time the page is opened
+  const late = (cv) => { const id = cv.dataset.id; if (cv.dataset.dark || whole(id)) return false; (asked[id] ||= ctx.ensureTops(Object.keys(RECIPES[id].need)).finally(() => { delete asked[id]; })).then((ok) => { if (ok && cv.isConnected && !cv.classList.contains("ok")) { wait.push(cv); if (!run) run = requestAnimationFrame(step); } }); return true; };
   const draw = (cv) => { const src = cv.dataset.dark ? shade(cv.dataset.id) : pic(cv.dataset.id), g = cv.getContext("2d"); g.imageSmoothingQuality = "high"; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(src, 0, 0, cv.width, cv.height); cv.classList.add("ok"); };
-  const step = () => { run = 0; const t0 = performance.now(); while (wait.length && performance.now() - t0 < 12) { const cv = wait.shift(); if (cv.isConnected) draw(cv); } if (wait.length) run = requestAnimationFrame(step); };
+  const step = () => { run = 0; const t0 = performance.now(); while (wait.length && performance.now() - t0 < 12) { const cv = wait.shift(); if (cv.isConnected && !late(cv)) draw(cv); } if (wait.length) run = requestAnimationFrame(step); };
   /** paint the pizzas inside root: those already baked at once, the others a few per frame */
   return { paint(root) { root.querySelectorAll("canvas.rb-pz:not(.ok)").forEach((cv) => { if (made[cv.dataset.id]) draw(cv); else wait.push(cv); }); if (wait.length && !run) run = requestAnimationFrame(step); } };
 }
@@ -81,7 +86,9 @@ export const pizzaTag = (id, px, off = false) => `<canvas class="rb-pz" width="$
 export function createRecipes(ctx) {
   const { G, $, UI } = ctx; let on = false, cur = null, view = "index", ord = null, from = null, was = false;
   const root = () => $("#recipes"), wide = () => !!G.wide;
-  const can = (id) => reached(ctx.save(), id, ctx.stars()) || ord?.recipe === id;
+  const can = (id) => reached(ctx.save(), id, ctx.stars()) || mine(id);
+  /** what the order on screen asks of this recipe: { type: n }, its own half of a half-and-half one, or null when it is not on the order */
+  const mine = (id) => (!ord ? null : ord.halves ? ord.halves.find((h) => h.recipe === id)?.need || null : ord.recipe === id ? ord.need : null);
   const level = () => ord?.level || openLevel(ctx.save());
   const star = (n) => [1, 2, 3].map((k) => `<img class="mstar" src="${UI(k <= n ? "ui-star" : "ui-star0")}" alt="">`).join("");
   const where = (id) => { const c = cornerOf(id); return c ? { th: `${c.stars} ดาว`, long: `เก็บดาวให้ครบ ${c.stars} ดวง แล้วเปิด${c.th}` } : { th: `ด่าน ${firstLevelOf(id)}`, long: `จะได้เจอในด่าน ${firstLevelOf(id)}` }; };
@@ -94,9 +101,9 @@ export function createRecipes(ctx) {
     ctx.pics.paint($("#rb-grid"));
   }
   function ingredients(id) {
-    const mine = ord && ord.recipe === id, need = mine ? ord.need : countsFor(id, level());
+    const asked = mine(id), need = asked || countsFor(id, level());
     const out = TOP_ORDER.filter((t) => t in RECIPES[id].need);
-    return `<h3>วัตถุดิบ<em>${mine ? "จำนวนของออเดอร์นี้" : `จำนวนในด่าน ${level()}`}</em></h3><div class="rb-ings">${out.map((t) => `<div class="rb-ing${need[t] ? "" : " none"}"><img src="${G.toppingIcons[t]}" alt=""><b>${need[t] ? "×" + need[t] : "ไม่ใส่"}</b><span>${TOPPINGS[t].th}</span></div>`).join("")}</div>${mine ? "" : `<p class="rb-hint">แต่ละด่านใช้ไม่เท่ากัน ดูเลขจริงที่การ์ดออเดอร์นะ</p>`}`;
+    return `<h3>วัตถุดิบ<em>${asked ? (ord.halves ? "ครึ่งถาดของออเดอร์นี้" : "จำนวนของออเดอร์นี้") : `จำนวนในด่าน ${level()}`}</em></h3><div class="rb-ings">${out.map((t) => `<div class="rb-ing${need[t] ? "" : " none"}"><img src="${G.toppingIcons[t]}" alt=""><b>${need[t] ? "×" + need[t] : "ไม่ใส่"}</b><span>${TOPPINGS[t].th}</span></div>`).join("")}</div>${asked ? "" : `<p class="rb-hint">แต่ละด่านใช้ไม่เท่ากัน ดูเลขจริงที่การ์ดออเดอร์นะ</p>`}`;
   }
   function fans(id) {
     const sv = ctx.save(), known = (g) => (CUSTOMERS[g] ? sv.met?.[g] > 0 : sv.days?.[SPECIALS.find((s) => s.id === g)?.level] >= 1), all = fansOf(id), yes = all.filter(known), no = all.length - yes.length;
@@ -110,7 +117,7 @@ export function createRecipes(ctx) {
       const w = where(id), n = firstLevelOf(id);
       el.innerHTML = `<div class="rb-far"><span class="rb-pic">${pizzaTag(id, 340, true)}<i>?</i></span><h2 id="rb-name">สูตรนี้ยังเป็นความลับ<span class="rb-en">A secret for now</span></h2><p><img src="${UI("ui-lock")}" alt="">${esc(w.long)}</p>${Number.isFinite(n) ? `<p class="rb-lv">“${esc(dayDef(n).th)}”</p>` : ""}</div>`;
     } else {
-      const b = bestOf(ctx.save(), id), tips = tipsFor(ord && ord.recipe === id ? ord.reqs : []);
+      const b = bestOf(ctx.save(), id), tips = tipsFor(mine(id) ? ord.reqs : []);
       el.innerHTML = `<div class="rb-top"><span class="rb-pic">${pizzaTag(id, 340)}</span><div class="rb-tt"><h2 id="rb-name">${esc(R.th)}<span class="rb-en">${esc(R.en)}</span></h2><p class="rb-best">${b ? `<span>${star(b.stars)}</span><span>ดีที่สุด: ด่าน ${b.n}${b.avg ? ` · ${b.avg} คะแนน` : ""}</span>` : ctx.save().done?.[id] ? "เคยเสิร์ฟแล้ว รอดาวดวงแรกอยู่!" : "ยังไม่เคยเสิร์ฟ ไปลองอบกัน!"}</p><p class="rb-note">${NOTE[id] || ""}</p></div></div>
         <section class="rb-s1">${ingredients(id)}</section>
         <section class="rb-s2"><h3>ทำให้เพอร์เฟกต์</h3><ul class="rb-tips">${tips.map(([k, n, t, ask]) => `<li class="${ask ? "ask" : ""}"><span class="rb-ic">${ICON[k]()}</span><b>${n}</b><span class="rb-tx">${t}</span></li>`).join("")}</ul></section>

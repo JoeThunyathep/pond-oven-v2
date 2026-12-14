@@ -10,24 +10,37 @@ export const FLAVORS = {
   basil: [.25,.1,0,1,0,0,.15], olive: [.9,.05,.1,.35,0,0,.2],
   onion: [.4,.45,.1,.65,.1,0,.65], chili: [.25,.1,.05,.4,1,0,.3],
   shrimp: [1,.3,.2,.2,0,0,.35], pineapple: [.1,1,0,.9,0,0,.35],
+  // book 2
+  ham: [.9,.25,.35,.15,0,0,.1], sausage: [1,.15,.6,.05,.05,0,.3], crab: [.75,.4,.05,.25,0,0,.1], squid: [.9,.15,.15,.2,0,0,.3],
+  pumpkin: [.3,.9,.05,.3,0,0,.1], lotus: [.3,.3,.05,.65,0,0,.9], garlic: [.75,.2,.2,.3,.25,0,.2], broccoli: [.35,.15,.05,.95,0,0,.55],
+  morning: [.35,.1,.05,1,0,0,.45], mozza: [.55,.15,0,.3,0,.9,0],
   raw: [.1,.15,0,.1,0,0,0], soft: [.3,.2,.08,0,0,0,.3],
   golden: [.45,.2,.25,0,0,0,.65], crisp: [.5,.15,.55,0,0,0,1],
   burnt: [.1,0,1,0,0,0,.6],
 };
-const NAMES = {pepper:'พริกหยวก',corn:'ข้าวโพด',tomato:'มะเขือเทศ',mushroom:'เห็ด',basil:'โหระพา',olive:'มะกอก',onion:'หอมแดง',chili:'พริก',shrimp:'กุ้ง',pineapple:'สับปะรด'};
+const NAMES = {pepper:'พริกหยวก',corn:'ข้าวโพด',tomato:'มะเขือเทศ',mushroom:'เห็ด',basil:'โหระพา',olive:'มะกอก',onion:'หอมแดง',chili:'พริก',shrimp:'กุ้ง',pineapple:'สับปะรด',
+  ham:'แฮม',sausage:'ไส้กรอก',crab:'ปูอัด',squid:'ปลาหมึก',pumpkin:'ฟักทอง',lotus:'รากบัว',garlic:'กระเทียม',broccoli:'บรอกโคลี',morning:'ผักบุ้ง',mozza:'ชีสสด'};
 const MOODS = [
   {id:'rain', name:'ฝนพรำ', lines:['วันนี้ฝนตกปรอย ๆ','ฟังฝนแล้วหิวจัง'], desire:'อยากได้ชีสอุ่น ๆ', vector:[.8,.25,.3,.35,0,1,.5]},
   {id:'garden', name:'สวนริมบึง', lines:['เดินเล่นริมบึงมา','วันนี้คิดถึงสวนสีสดใส'], desire:'อยากได้ผักสดกรุบ ๆ', vector:[.4,.5,.1,1,0,.5,.6]},
   {id:'picnic', name:'ปิกนิก', lines:['แดดอุ่นเหมาะกับปิกนิก','วันนี้อารมณ์ดีจัง'], desire:'ขอรสหวานละมุนหน่อย', vector:[.4,1,.1,.7,0,.6,.5]},
   {id:'rest', name:'พักใจ', lines:['เดินทางมาเหนื่อย ๆ','วันนี้ขอพักปีกหน่อย'], desire:'ขอรสกลมกล่อมหอม ๆ', vector:[1,.3,.3,.4,0,.8,.5]},
+  // asked for only where one of these toppings is at hand (`needs`), so the moods of book 1 stay as they were
+  {id:'pond', name:'บึงบัว', lines:['เพิ่งพายเรือเล่นในบึงมา','ลมริมบึงเย็นสบายจัง'], desire:'อยากได้ของจากในน้ำ', vector:[.75,.25,.1,.75,0,.5,.6], needs:['lotus','morning','squid','crab']},
+  {id:'grill', name:'ปิ้งย่าง', lines:['ได้กลิ่นย่างลอยข้ามบึงมา','เดินตลาดเรือจนหิวเลย'], desire:'ขอรสเค็มหอมควันหน่อย', vector:[1,.2,.6,.2,0,.6,.5], needs:['ham','sausage']},
 ];
+// what must be on the pizza before a mood feels understood, and what the guest says when it isn't
+const MOOD_TOPS = {
+  garden: [['basil','pepper','tomato','onion','broccoli','morning','lotus'], 'ยังคิดถึงผักกรุบ ๆ'], picnic: [['corn','pineapple','pumpkin'], 'ยังขาดรสหวานละมุน'],
+  pond: [['lotus','morning','shrimp','squid','crab'], 'ยังไม่มีของจากในน้ำเลย'], grill: [['ham','sausage'], 'ยังไม่ได้กลิ่นปิ้งย่างเลย'],
+};
 function random(seed) { let n = seed >>> 0; return () => { n = (1664525*n+1013904223) >>> 0; return n/4294967296; }; }
 const cosine = (a,b) => { const den = Math.hypot(...a)*Math.hypot(...b); return den ? clamp(a.reduce((s,v,i)=>s+v*b[i],0)/den) : 0; };
 /** Seeded mood inference and 2–4 explicit desires; ingredients remain the player’s choice. */
 export function generateCravingOrder(ctx = {}) {
   const R = random(ctx.seed ?? Date.now()), A = ctx.adaptation || {complexity:2};
   const available = ctx.available || Object.keys(NAMES);
-  const pools = MOODS.filter(m => m.id !== 'picnic' || available.some(t=>['corn','pineapple'].includes(t)));
+  const pools = MOODS.filter(m => m.id !== 'picnic' || available.some(t=>['corn','pineapple'].includes(t))).filter(m => !m.needs || m.needs.some(t=>available.includes(t)));
   const mood = pools[(Math.floor(R()*pools.length)+(ctx.profile?.speed > .7 ? 1 : 0)) % pools.length];
   const bake = R() < .5 ? 'soft' : 'crisp';
   const constraints = [bake];
@@ -76,8 +89,7 @@ export function evaluatePizza(P, craving = null) {
   const misses=[];
   if(tops.some(t=>(C.forbidden||[]).includes(t.type))) { alignment-=.3; misses.push('ขอไม่เผ็ด แต่เจอพริก'); }
   if(constraints.includes('colorful') && new Set(tops.map(t=>t.type)).size<3) {alignment-=.12;misses.push('อยากได้สีเพิ่มอีกนิด');}
-  if(C.mood==='garden' && !tops.some(t=>['basil','pepper','tomato','onion'].includes(t.type))) {alignment-=.15;misses.push('ยังคิดถึงผักกรุบ ๆ');}
-  if(C.mood==='picnic' && !tops.some(t=>['corn','pineapple'].includes(t.type))) {alignment-=.15;misses.push('ยังขาดรสหวานละมุน');}
+  const wish=MOOD_TOPS[C.mood]; if(wish && !tops.some(t=>wish[0].includes(t.type))) {alignment-=.15;misses.push(wish[1]);}
   if(C.want) { const miss=Object.keys(C.want).filter(k=>!tops.some(t=>t.type===k)); if(miss.length) { alignment-=.1*miss.length; misses.push('ยังขาด'+miss.map(k=>NAMES[k]||'').join(' ')); } }
   const sauce=clamp(P.sauceCov||0), cheese=clamp(P.cheeseCov||0), extra=clamp(P.cheese2||0);
   let harmony=clamp(.45*sauce+.45*cheese+.1*(1-Math.abs(sauce-cheese))-(P.spill||0)*.015);

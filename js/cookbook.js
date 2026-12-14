@@ -5,7 +5,17 @@
 import { makeCanvas } from "./util.js?v=20261214r30";
 const T = { done: [1.1, 0.0, 1.0], cur: [0.6, 0.16, 1.03], todo: [0.28, 0.46, 1.05] };
 const CREAM = [250, 238, 214];
-const cache = { tiers: null, masks: null, comp: new Map(), outside: null };
+const cache = { src: null, tiers: {}, masks: null, comp: new Map(), outside: null };
+// Another book, the same painting in other colours: lotus = dusk over the pond. A teal cover and ribbon, greens that lean to water, reds to the rose of the flowers.
+// Made once, when one of its pages is opened.
+const unit = (v) => Math.max(0, Math.min(1, v));
+const LOOK = { lotus(d, i, x, y) {
+  const r = d[i], g = d[i + 1], b = d[i + 2], w = unit((Math.max(r, g, b) - Math.min(r, g, b) - 34) / 70), red = w * unit((r - g - 46) / 60);
+  if (red && ((x < 84 && y < 520) || x < 40 || x > 1004 || y > 1494)) { d[i] = r * (1 - red) + (r * 0.16 + 14) * red; d[i + 1] = g * (1 - red) + (r * 0.56 + 12) * red; d[i + 2] = b * (1 - red) + (r * 0.54 + 16) * red; return; } // the leather and the ribbon
+  const green = w * unit((g - r + 40) / 40); d[i] = r - 62 * green - 4; d[i + 1] = g + 6 * green + 26 * red; d[i + 2] = b + 66 * green + 58 * red + 5;
+} };
+function recolour(src, fn) { const c = makeCanvas(src.width, src.height), g = c.getContext("2d"); g.drawImage(src, 0, 0); const id = g.getImageData(0, 0, c.width, c.height), kx = 1024 / c.width, ky = 1536 / c.height; for (let i = 0, n = 0; i < id.data.length; i += 4, n++) fn(id.data, i, (n % c.width) * kx, Math.floor(n / c.width) * ky); g.putImageData(id, 0, 0); return c; }
+function tiersOf(look) { const k = LOOK[look] ? look : ""; if (!cache.tiers[k]) { const img = k ? recolour(cache.src, LOOK[k]) : cache.src; cache.tiers[k] = { done: tierImg(img, T.done), cur: tierImg(img, T.cur), todo: tierImg(img, T.todo) }; } return cache.tiers[k]; }
 function tierImg(src, [sat, wash, br]) {
   const W = src.width, H = src.height, c = makeCanvas(W, H), g = c.getContext("2d");
   g.drawImage(src, 0, 0);
@@ -39,23 +49,23 @@ function buildMasks(W, H, zones, rect) {
   return { masks, outside: toCanvas(blur(o)) };
 }
 export function prepareTiers(img, zones, rect) {
-  if (cache.tiers) return;
-  cache.tiers = { done: tierImg(img, T.done), cur: tierImg(img, T.cur), todo: tierImg(img, T.todo) };
+  if (cache.src) return; cache.src = img;
   const m = buildMasks(img.width, img.height, zones, rect); cache.masks = m.masks; cache.outside = m.outside;
 }
-function masked(tier, mask, W, H) {
+function masked(tier, mask) {
+  const W = tier.width, H = tier.height;
   const c = makeCanvas(W, H), g = c.getContext("2d");
-  g.drawImage(cache.tiers[tier], 0, 0); g.globalCompositeOperation = "destination-in"; g.imageSmoothingQuality = "high"; g.drawImage(mask, 0, 0, W, H);
+  g.drawImage(tier, 0, 0); g.globalCompositeOperation = "destination-in"; g.imageSmoothingQuality = "high"; g.drawImage(mask, 0, 0, W, H);
   return c;
 }
-/** composite for states e.g. ["done","done","cur","todo","todo"] (cached) */
-export function composite(states) {
-  const key = states.join(",");
+/** composite for states e.g. ["done","done","cur","todo","todo"] in the colours of a book (its slug) (cached) */
+export function composite(states, look = "") {
+  const key = look + ":" + states.join(","), tiers = cache.comp.has(key) ? null : tiersOf(look);
   if (cache.comp.has(key)) return cache.comp.get(key);
-  const base = cache.tiers.todo, W = base.width, H = base.height, c = makeCanvas(W, H), g = c.getContext("2d");
+  const base = tiers.todo, W = base.width, H = base.height, c = makeCanvas(W, H), g = c.getContext("2d");
   g.drawImage(base, 0, 0);
-  g.drawImage(masked("done", cache.outside, W, H), 0, 0);
-  states.forEach((s, i) => { if (s !== "todo") g.drawImage(masked(s, cache.masks[i], W, H), 0, 0); });
+  g.drawImage(masked(tiers.done, cache.outside), 0, 0);
+  states.forEach((s, i) => { if (s !== "todo") g.drawImage(masked(tiers[s], cache.masks[i]), 0, 0); });
   if (cache.comp.size > 12) cache.comp.delete(cache.comp.keys().next().value);
   cache.comp.set(key, c);
   return c;

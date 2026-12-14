@@ -60,7 +60,7 @@ export function questText(q) {
     case "serve_duck": return [`เสิร์ฟ${dn(p.d)} ${t} ครั้ง`, `Serve ${CUSTOMERS[p.d]?.en || ""} ×${t}`];
     case "clear_any": return [`ผ่านด่านไหนก็ได้ ${t} ด่าน`, `Clear any ${t} levels`];
     case "clear_new": return [`ผ่านด่านใหม่ ${t} ด่าน`, `Clear a new level`];
-    case "hard_level": return [`ผ่านด่านยาก (16–19) ${t} ด่าน`, `Clear a hard level`];
+    case "hard_level": return [`ผ่านด่านยาก (16 ขึ้นไป) ${t} ด่าน`, `Clear a hard level`];
     case "royal_star": return ["ได้ 2 ดาวขึ้นไปในถาดของราชา", "2+ stars on the royal order"];
     case "royal_try": return [`เล่นออเดอร์พิเศษจากราชา ${t} ครั้ง`, "Play the royal order"];
     case "replay_star": return [`เล่นด่านเก่าให้ได้ดาวเพิ่ม ${t} ดวง`, `Win ${t} more star(s) on old levels`];
@@ -100,9 +100,11 @@ function doable(q, ctx) {
 /** the 3 quests of a rotation day, with locked ones swapped for unused same-tier fallbacks */
 export function resolveDay(day, ctx) {
   const D = DAILY_ROTATION[(day - 1) % 30], used = new Set();
+  const fresh = Object.keys(TOPPINGS).filter((t) => TOPPINGS[t].book && ctx.tops.has(t)); // in the Lotus Pond "place so many …" asks for what the player cooks with now, every other time
   return D.quests.map((q, slot) => {
     let out = { ...q, slot, reward: q.reward || SLOT_REWARD[slot] };
-    if (!doable(q, ctx)) {
+    if (q.type === "use_topping" && fresh.length && day % 2 === 0) out = { ...out, id: `${q.id}-pond`, params: { t: fresh[day % fresh.length] }, target: Math.min(12, q.target) };
+    else if (!doable(q, ctx)) {
       const fb = FALLBACK[slot].find((f, i) => !used.has(i) && doable(f, ctx) && !D.quests.some((o) => o.type === f.type && JSON.stringify(o.params) === JSON.stringify(f.params)));
       const i = FALLBACK[slot].indexOf(fb); used.add(i);
       out = { ...fb, id: `${q.id}-fb${i}`, slot, reward: SLOT_REWARD[slot], fallback: true };
@@ -175,7 +177,7 @@ function levelValue(q, ev) {
   switch (q.type) {
     case "clear_any": return ev.stars >= 1 ? 1 : 0;
     case "clear_new": return ev.firstClear ? 1 : 0;
-    case "hard_level": return ev.stars >= 1 && ev.index >= 16 && ev.index <= 19 ? 1 : 0;
+    case "hard_level": return ev.stars >= 1 && ev.index >= 16 && !ev.royal ? 1 : 0;
     case "royal_star": return ev.royal && ev.stars >= 2 ? 1 : 0;
     case "royal_try": return ev.royal ? 1 : 0;
     case "replay_star": return Math.max(0, ev.stars - ev.prevStars) * (ev.prevStars > 0 ? 1 : 0);

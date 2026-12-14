@@ -9,11 +9,11 @@ export const GUESS_FROM = 6, GUESS_COINS = 10;
 export const guessKey = (def, i) => `${def.id}:${i}:g`; // in save.paid, next to the tray's own coins: paid once, and two devices keep the better one
 
 // ── hints. `when` says which recipes the words are true for, read from the recipe's own toppings: has = all of these, any = at least one, only = nothing else,
-// kinds = at least so many different toppings, festival = that festival's recipe. It is as wide as the words can be understood, so that a wrong card is really wrong.
+// kinds = at least so many different toppings, festival = that festival's recipe, or = any of these toppings makes them true as well. It is as wide as the words can be understood, so that a wrong card is really wrong.
 // {me} = how the guest says "I", {p} = the guest's closing word (see VOICE).
 const H = (when, ...say) => ({ when, say });
 export const HINTS = {
-  margherita: { feel: H({ has: ["basil"] },
+  margherita: { feel: H({ any: ["basil", "morning"] },
     ["{me}เดินผ่านแปลงสมุนไพรมา กลิ่นใบไม้หอม ๆ ยังติดใจอยู่เลย{p}", "I walked past the herb patch. I can still smell those leaves."],
     ["{me}คิดถึงครัวเก่าที่มีใบไม้หอม ๆ อยู่ริมหน้าต่างเลย{p}", "I miss an old kitchen with fragrant leaves by the window."]),
     clear: H({ has: ["tomato", "basil"] }, ["ขอมะเขือเทศแดง ๆ กับใบโหระพาหอม ๆ {p}", "Red tomato with fragrant basil."]) },
@@ -21,15 +21,15 @@ export const HINTS = {
     clear: H({ only: ["tomato"] }, ["ขอแค่ซอสกับมะเขือเทศพอ{p}", "Only sauce and tomato."]) },
   tomato: { feel: H({ has: ["tomato"] }, ["{me}คิดถึงสวนหลังบ้าน ตอนลูกแดง ๆ สุกเต็มต้นเลย{p}", "I miss the garden when the red fruit is ripe."]),
     clear: H({ only: ["tomato"] }, ["ขอมะเขือเทศสดล้วน ๆ เลย{p}", "Fresh tomato and nothing else."]) },
-  cheesy: { feel: H({ only: ["tomato"] }, ["{me}อยากได้อะไรยืด ๆ ดึงแล้วไม่ยอมขาดเลย{p}", "I want something stretchy that never lets go."]),
+  cheesy: { feel: H({ only: ["tomato"], or: ["mozza"] }, ["{me}อยากได้อะไรยืด ๆ ดึงแล้วไม่ยอมขาดเลย{p}", "I want something stretchy that never lets go."]),
     clear: H({ only: ["tomato"] }, ["ขอชีสยืด ๆ กับมะเขือเทศเลย{p}", "Stretchy cheese with tomato."]) },
-  basil: { feel: H({ has: ["basil"] }, ["ลมพัดกลิ่นใบไม้สดมา {me}เลยเดินตามมาถึงนี่เลย{p}", "The wind smelled of fresh leaves, so I followed it here."]),
+  basil: { feel: H({ any: ["basil", "morning"] }, ["ลมพัดกลิ่นใบไม้สดมา {me}เลยเดินตามมาถึงนี่เลย{p}", "The wind smelled of fresh leaves, so I followed it here."]),
     clear: H({ has: ["basil", "tomato"] }, ["ขอใบโหระพาเยอะ ๆ กับมะเขือเทศนิดหน่อย{p}", "Lots of basil and a little tomato."]) },
-  pepper: { feel: H({ any: ["pepper", "onion", "corn"] },
+  pepper: { feel: H({ any: ["pepper", "onion", "corn", "lotus", "broccoli", "morning"] },
     ["{me}อยากเคี้ยวผักกรุบ ๆ ให้ดังไปถึงริมบึงเลย{p}", "I want a vegetable crunch you can hear across the pond."],
     ["วันนี้{me}อารมณ์ดี อยากได้ผักกรุบ ๆ ทุกคำเลย{p}", "I'm in a good mood. Crunchy vegetables in every bite!"]),
     clear: H({ has: ["pepper", "tomato"] }, ["ขอพริกหยวกกรุบ ๆ กับมะเขือเทศ{p}", "Crunchy bell pepper with tomato."]) },
-  cornpep: { feel: H({ any: ["corn", "pineapple"] },
+  cornpep: { feel: H({ any: ["corn", "pineapple", "pumpkin"] },
     ["{me}เพิ่งเดินผ่านทุ่งสีทองตอนแดดเช้ามา ยังอุ่นใจอยู่เลย{p}", "I just crossed a golden field in the morning sun."],
     ["{me}อยากได้อะไรหวานกรุบ สดใสเหมือนแดดเช้าเลย{p}", "Something sweet and bright, like morning sun."]),
     clear: H({ has: ["corn", "pepper"] }, ["ขอข้าวโพดหวานกับพริกหยวก{p}", "Sweet corn with bell pepper."]) },
@@ -47,11 +47,11 @@ export const HINTS = {
     ["ฝนเพิ่งหยุด {me}คิดถึงกลิ่นป่าชื้น ๆ ตอนเช้าเลย{p}", "The rain just stopped. I miss the smell of the damp forest."],
     ["{me}อยากถือตะกร้าไปเดินเก็บของในป่ากับเพื่อน ๆ เลย{p}", "I want to go into the forest with a basket and my friends."]),
     clear: H({ has: ["mushroom", "basil"] }, ["ขอเห็ดเยอะ ๆ โรยใบโหระพาด้วย{p}", "Lots of mushroom, with basil on top."]) },
-  sweet: { feel: H({ any: ["pineapple", "corn"] },
+  sweet: { feel: H({ any: ["pineapple", "corn", "pumpkin"] },
     ["{me}อยากกินขนมหวาน แต่ก็อยากกินพิซซ่าด้วย{p}", "I want dessert, but I want pizza too."],
     ["วันนี้{me}อยากได้อะไรหวานฉ่ำเหมือนวันหยุดเลย{p}", "Something sweet and juicy, like a holiday."]),
     clear: H({ has: ["pineapple", "corn"] }, ["ขอสับปะรดหวาน ๆ กับข้าวโพด{p}", "Sweet pineapple with corn."]) },
-  corn: { feel: H({ any: ["corn", "pineapple"] },
+  corn: { feel: H({ any: ["corn", "pineapple", "pumpkin"] },
     ["{me}อยากได้เม็ดหวาน ๆ เคี้ยวแล้วแตกดังเป๊าะเลย{p}", "I want little sweet beads that pop when I bite."],
     ["เมื่อคืน{me}ฝันเห็นยุ้งที่เต็มไปด้วยเม็ดสีทองเลย{p}", "Last night I dreamed of a barn full of golden beads."]),
     clear: H({ has: ["corn", "onion"] }, ["ขอข้าวโพดเยอะ ๆ มีหอมแดงด้วย{p}", "Lots of corn, and some red onion."]) },
@@ -63,18 +63,55 @@ export const HINTS = {
     ["{me}อยากได้อะไรดำ ๆ เหมือนคืนไร้ดาวเลย{p}", "I want something as dark as a night without stars."],
     ["เมื่อคืน{me}ฝันเห็นวงแหวนสีดำลอยอยู่เต็มถาดเลย{p}", "Last night I dreamed of little black rings all over a pizza."]),
     clear: H({ has: ["olive", "mushroom"] }, ["ขอมะกอกดำกับเห็ด{p}", "Black olives with mushroom."]) },
-  shrimppine: { feel: H({ any: ["shrimp", "pineapple"] },
+  shrimppine: { feel: H({ any: ["shrimp", "pineapple", "squid", "crab"] },
     ["{me}ฝันว่าได้พักร้อนบนเกาะ มีทั้งทะเลและผลไม้ฉ่ำ ๆ เลย{p}", "I dreamed of an island holiday: the sea and juicy fruit."],
     ["{me}อยากใส่หมวกฟาง นอนฟังเสียงคลื่นทั้งวันเลย{p}", "I want a straw hat and the sound of waves all day."]),
     clear: H({ has: ["shrimp", "pineapple"] }, ["ขอกุ้งกับสับปะรด{p}", "Shrimp with pineapple."]) },
-  seafood: { feel: H({ has: ["shrimp"] },
+  seafood: { feel: H({ any: ["shrimp", "squid", "crab"] },
     ["วันนี้{me}คิดถึงทะเลจังเลย{p}", "I miss the sea today."],
     ["{me}ได้ยินเสียงคลื่นในเปลือกหอย แล้วก็หิวขึ้นมาเลย{p}", "I heard the waves in a shell, and it made me hungry."]),
     clear: H({ has: ["shrimp", "olive"] }, ["ขอกุ้งตัวโต ๆ กับมะกอกดำ{p}", "Big shrimp with black olives."]) },
-  shrimpbasil: { feel: H({ any: ["shrimp", "basil"] },
+  shrimpbasil: { feel: H({ any: ["shrimp", "basil", "squid", "crab", "morning"] },
     ["{me}อยากได้ลมทะเลที่มีกลิ่นใบไม้หอม ๆ ปนมาด้วย{p}", "I want a sea breeze with the scent of fresh leaves in it."],
     ["{me}คิดถึงครัวริมหาด มีของทะเลกับสมุนไพรสด ๆ เลย{p}", "I miss a beach kitchen with seafood and fresh herbs."]),
     clear: H({ has: ["shrimp", "basil", "chili"] }, ["ขอกุ้งกับใบโหระพา เผ็ดนิด ๆ ด้วย{p}", "Shrimp and basil, a little spicy."]) },
+  // book 2
+  hawaii: { feel: H({ any: ["ham", "sausage", "pineapple", "corn", "pumpkin"] },
+    ["{me}อยากได้เค็มกับหวานในคำเดียวกันเลย{p}", "I want salty and sweet in the same bite."],
+    ["{me}อยากกินมื้อเช้าริมหาด มีผลไม้ฉ่ำ ๆ ด้วย{p}", "Breakfast on the beach, with juicy fruit, please."]),
+    clear: H({ has: ["ham", "pineapple"] }, ["ขอแฮมกับสับปะรด{p}", "Ham with pineapple."]) },
+  sausage: { feel: H({ any: ["sausage", "ham", "corn", "squid", "shrimp"] },
+    ["{me}ยังติดใจกลิ่นย่างหอม ๆ จากงานวัดเมื่อคืนอยู่เลย{p}", "I can still smell the grill at last night's fair."],
+    ["{me}คิดถึงร้านปิ้งย่างหน้าโรงเรียนตอนเด็ก ๆ เลย{p}", "I miss the little grill cart by my old school."]),
+    clear: H({ has: ["sausage", "corn"] }, ["ขอไส้กรอกหอม ๆ กับข้าวโพด{p}", "Smoky sausage with corn."]) },
+  morning: { feel: H({ any: ["morning", "garlic", "chili", "broccoli"] },
+    ["{me}อยากได้ยินเสียงกระทะไฟลุกดังฟู่ หอมไปทั้งซอยเลย{p}", "I want to hear a hot wok roar and smell it down the lane."],
+    ["วันนี้{me}อยากกินผัดผักรสจัดจากร้านข้างทางเลย{p}", "I'm craving bold stir-fried greens from a street stall."]),
+    clear: H({ has: ["morning", "garlic"] }, ["ขอผักบุ้งกับกระเทียม{p}", "Morning glory with garlic."]) },
+  lotus: { feel: H({ any: ["lotus", "olive", "onion", "squid", "pepper", "morning"] },
+    ["{me}อยากเคี้ยวอะไรกรุบ ๆ ที่มีรูเหมือนล้อเกวียนเลย{p}", "Something crunchy, with holes like a little wheel."],
+    ["เมื่อเช้า{me}พายเรือผ่านดอกไม้สีชมพูบานเต็มน้ำเลย{p}", "This morning I rowed past pink flowers all over the water."]),
+    clear: H({ has: ["lotus", "mushroom"] }, ["ขอรากบัวกับเห็ด{p}", "Lotus root with mushroom."]) },
+  pond: { feel: H({ any: ["lotus", "morning", "shrimp", "squid", "crab"] },
+    ["{me}นั่งแช่ขาในน้ำทั้งวัน อยากกินทุกอย่างที่อยู่ในน้ำเลย{p}", "I sat with my feet in the water all day. I want all that lives in it."],
+    ["{me}หลับตาแล้วเห็นใบไม้กลม ๆ ลอยน้ำ มีกบนั่งอยู่ด้วย{p}", "I close my eyes and see round leaves on the water, and a frog."]),
+    clear: H({ has: ["lotus", "morning", "shrimp"] }, ["ขอรากบัวกับผักบุ้ง มีกุ้งด้วย{p}", "Lotus root and morning glory, with shrimp."]) },
+  catch: { feel: H({ any: ["squid", "crab", "shrimp"] },
+    ["{me}ฝันว่าดำน้ำไปเจอเพื่อนที่มีหนวดเต็มไปหมดเลย{p}", "I dreamed I dived and met a friend with many arms."],
+    ["วันนี้{me}อยากยกทะเลทั้งผืนมาไว้บนโต๊ะเลย{p}", "Today I want the whole sea on my table."]),
+    clear: H({ has: ["squid", "crab"] }, ["ขอปลาหมึกกับปูอัด{p}", "Squid with crab stick."]) },
+  broccoli: { feel: H({ any: ["broccoli", "mushroom", "morning", "basil", "pepper"] },
+    ["{me}อยากกินป่าจิ๋ว เคี้ยวต้นไม้เล็ก ๆ ทีละต้นเลย{p}", "I want to eat a tiny forest, one little tree at a time."],
+    ["{me}วิ่งรอบบึงมาสามรอบ อยากได้ของเขียว ๆ ให้มีแรงเลย{p}", "I ran three times around the pond. Something green to make me strong!"]),
+    clear: H({ has: ["broccoli", "shrimp"] }, ["ขอบรอกโคลีกับกุ้ง{p}", "Broccoli with shrimp."]) },
+  pumpkin: { feel: H({ any: ["pumpkin", "pineapple", "corn", "shrimp"] },
+    ["{me}อยากได้อะไรหวานมัน สีเหมือนพระอาทิตย์ตกน้ำเลย{p}", "Something sweet and rich, the colour of a sunset on water."],
+    ["คืนนี้{me}อยากจุดโคมยิ้มแฉ่ง แล้วกินอะไรนุ่ม ๆ อุ่น ๆ{p}", "Tonight I'll light a grinning lantern and eat something soft and warm."]),
+    clear: H({ has: ["pumpkin", "basil"] }, ["ขอฟักทอง โรยใบโหระพา มีชีสก้อนนุ่ม ๆ ด้วย{p}", "Pumpkin and basil, with soft lumps of cheese."]) },
+  feast: { feel: H({ kinds: 3 },
+    ["{me}แวะเรือมาสามลำ อยากได้ของจากทุกลำในถาดเดียวเลย{p}", "I stopped at three boats. Something from each, on one pizza!"],
+    ["{me}อยากได้ถาดที่มีสามสี เหมือนธงริมท่าน้ำเลย{p}", "I want three colours, like the flags on the pier."]),
+    clear: H({ has: ["pumpkin", "broccoli"] }, ["ขอฟักทองกับบรอกโคลี มีชีสก้อนนุ่ม ๆ ด้วย{p}", "Pumpkin and broccoli, with soft lumps of cheese."]) },
   krathong: { feel: H({ festival: "lantern" }, ["คืนนี้พระจันทร์เต็มดวง {me}อยากลอยความสุขไปกับสายน้ำเลย{p}", "The moon is full. I want to float my wishes down the river."]),
     clear: H({ festival: "lantern" }, ["ขอสูตรงานลอยกระทง มีข้าวโพดกับใบโหระพา{p}", "The Loy Krathong recipe, with corn and basil."]) },
   winter: { feel: H({ festival: "winter" }, ["หิมะตกในฝัน {me}อยากห่มผ้าแล้วกินอะไรอุ่น ๆ เลย{p}", "I dreamed of snow. A blanket and something warm, please."]),
@@ -82,7 +119,7 @@ export const HINTS = {
 };
 /** are the words of `when` true for this recipe? */
 export function fits(when, id) {
-  const R = RECIPES[id]; if (!R || !when) return false; const tops = Object.keys(R.need);
+  const R = RECIPES[id]; if (!R || !when) return false; const tops = Object.keys(R.need); if (when.or?.some((t) => tops.includes(t))) return true;
   return (!when.has || when.has.every((t) => tops.includes(t))) && (!when.any || when.any.some((t) => tops.includes(t))) && (!when.only || tops.every((t) => when.only.includes(t)))
     && (!when.kinds || tops.length >= when.kinds) && (!when.festival || R.festival === when.festival);
 }
@@ -92,7 +129,7 @@ const alsoMeans = (id, other) => fits(HINTS[id].feel.when, other) || fits(HINTS[
 /** why tray i of level n is no place for a guess ("" = it is one) */
 export function notHere(n, i, orders, def = dayDef(n)) {
   const o = orders[i], R = o && RECIPES[o.recipe]; if (!R || !HINTS[o.recipe]) return "no recipe";
-  if (n < GUESS_FROM) return "early level"; if (def.royal || R.royal) return "royal"; if (i === 0) return "first order"; if (o.festival || R.festival) return "festival"; if (o.craving) return "mood order";
+  if (n < GUESS_FROM) return "early level"; if (def.royal || R.royal) return "royal"; if (i === 0) return "first order"; if (o.festival || R.festival) return "festival"; if (o.craving) return "mood order"; if (o.halves) return "half and half";
   if (firstLevelOf(o.recipe) >= n) return "new recipe"; if (TOPPINGS[def.introduces] && def.introduces in R.need) return "new topping";
   const known = new Set(); for (let k = 1; k < n; k++) (dayDef(k).reqs || []).forEach((t) => known.add(t));
   if (o.reqs.some((r) => !known.has(r.type))) return "new request";

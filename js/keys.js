@@ -1,6 +1,6 @@
 // r29: the whole pizza can be made from the keyboard. The keys move a drawn hand and press it down, and every step receives the same down / move / up
 // it gets from a finger, so scores, hints and sounds are the same. Nothing here knows how a step works, only where its things are.
-//   dough: an arrow stretches that way · sauce, cheese: arrows move, hold Space to pour · toppings: 1-5 pick a bowl, or arrows + Space · oven: up, then Space
+//   dough: an arrow stretches that way · sauce, cheese: arrows move, hold Space to pour · toppings: 1-6 pick a bowl (half and half: left / right choose the half), or arrows + Space · oven: up, then Space
 //   cutting: left / right turn the line, Space cuts · Enter: done / next · Backspace: undo
 import { clamp } from "./util.js?v=20261214r30";
 
@@ -10,11 +10,12 @@ const HINT = {
   dough: ["กดลูกศรเพื่อยืดแป้ง", "Arrow keys stretch the dough"],
   sauce: ["ลูกศรเลื่อนมือ · กดเว้นวรรคค้างเพื่อทา", "Arrows move · hold Space to spread"],
   cheese: ["ลูกศรเลื่อนมือ · กดเว้นวรรคค้างเพื่อโรย", "Arrows move · hold Space to sprinkle"],
-  toppings: ["กดเลข 1-5 เพื่อวางจากชาม", "Keys 1-5 drop a topping"],
+  toppings: ["กดเลข 1-6 เพื่อวางจากชาม", "Keys 1-6 drop a topping"],
+  halves: ["ลูกศรซ้ายขวาเลือกครึ่ง · กดเลขเพื่อวางจากชาม", "Left / right pick a half · number keys drop a topping"],
   oven: ["กดลูกศรขึ้นเพื่อดันเข้าเตา", "Press Up to slide it in"],
   slice: ["ลูกศรซ้ายขวาหมุนเส้น · เว้นวรรคเพื่อหั่น", "Left / right turn the line · Space cuts"],
 };
-/** ctx: { G, $, scene(), guess(key), toast, done(), undo(), tutHide, reduced, drawHand, drawCutter, busyPointer() } */
+/** ctx: { G, $, scene(), guess(key), half (js/halves-ui.js), toast, done(), undo(), tutHide, reduced, drawHand, drawCutter, busyPointer() } */
 export function createKeys(ctx) {
   const { G, $ } = ctx, held = new Set(); let on = false, name = "", x = 0, y = 0, down = false, ang = Math.PI / 2, stroke = null;
   const S = () => ctx.scene(), vis = (q) => { const e = $(q); return !!e && e.offsetParent !== null && !e.classList.contains("hide"); };
@@ -37,13 +38,14 @@ export function createKeys(ctx) {
     if (!STEPS.includes(G.scene) || ctx.busyPointer()) return; enter();
     const mine = DIR[k] || k === " " || k === "Enter" || k === "Backspace" || (G.scene === "toppings" && /^[1-9]$/.test(k)); if (!mine || (onButton && (k === " " || k === "Enter"))) return; use();
     if (G.tut && vis("#tut")) { if (!e.repeat) ctx.tutHide(); return; } // the first key closes the tutorial card
-    if (!on) { on = true; const h = HINT[G.scene]; if (h && !(G.scene === "oven" && G.ov.phase !== "load")) ctx.toast(h[0], h[1]); }
+    if (!on) { on = true; const h = HINT[G.scene === "toppings" && ctx.half?.on() ? "halves" : G.scene]; if (h && !(G.scene === "oven" && G.ov.phase !== "load")) ctx.toast(h[0], h[1]); }
     if (k === "Enter") { if (!e.repeat) { lift(); ctx.done(); } return; }
     if (k === "Backspace") { if (!e.repeat) ctx.undo(); return; }
     if (G.scene === "dough") { const d = DIR[k] || (k === " " ? [0, -1] : null); if (d && !stroke) { stroke = { d, t: 0 }; S().down({ x: G.L.px, y: G.L.py }); } return; }
     if (G.scene === "toppings" && /^[1-9]$/.test(k)) { const t = G.L.trays[+k - 1]; if (t && !down && !e.repeat) { S().down({ x: t.x, y: t.y }); S().up({ x: t.x, y: t.y }); } return; }
     if (G.scene === "oven") { if (e.repeat) return; if (G.ov.phase === "load" && (k === "ArrowUp" || k === " ")) S().slideIn(); else if (G.ov.phase === "bake" && (k === " " || k === "ArrowDown")) S().pull(); return; }
     if (G.scene === "slice" && k === " ") { if (!e.repeat) cut(); return; }
+    if (G.scene === "toppings" && DIR[k]?.[0] && !down && ctx.half?.on()) { if (!e.repeat) ctx.half.choose(DIR[k][0] > 0 ? 1 : 0); }
     held.add(k);
   }
   function release(e) { held.delete(e.key); if (e.key === " ") lift(); }
