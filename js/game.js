@@ -4654,7 +4654,7 @@ function renderShareCard() {
   if(rows<3)g.fillText(text,302,y);
   for(let i=0;i<3;i++)drawStar(g,380+i*85,686,29,i<s.stars);
   g.textAlign="center";g.fillStyle="#5a3a2e";line("อบด้วยใจ ให้เพื่อนริมบึง",996,25);
-  line("natlada-haus.github.io/pond-oven-v2",1032,22);
+  line(location.host,1032,22);
   return c;
 }
 let _grainPat = null;
