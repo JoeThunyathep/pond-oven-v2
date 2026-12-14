@@ -6,6 +6,18 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
 - Settings link to the guide. The game itself is unchanged.
 
+## 20261214r30 · Fairer stars, honest advice · 14 Dec 2026
+From 130 pizzas made by three imperfect players (a careful one, an average one, a hurried child):
+- Taking the pizza out just after the "almost burnt" warning no longer counts as burnt (it was 64 points and one star). Burnt starts at the dark part of the gauge, as drawn.
+- A missing topping is named before you go on, and again on the result page. It cost the third star without a word. A topping dropped on the crust, and sauce on the crust, say so too.
+- "To practise" names the step that cost the most points, on the result page and at the end of a level. Guests speak their own lines again instead of asking for more toppings on a perfect pizza.
+- Mood orders no longer replace a tray with a special request, the royal order or a tray you try again. "Lots of cheese" in a mood order fills the bar like the cheese request does.
+- The Done button lights up when the step is good enough: sauce and cheese at 70%, dough at the ring, every cut made.
+- Daily order: each missing or extra piece costs 3 points and a wrong number of slices 8, so remembering the recipe matters.
+- Timed levels (16 to 20) have shorter times, and the bonus needs at least one star.
+- Guests do something while they wait: smell the oven, look around, sway, greet the chef, who waves back. On short phones a message goes below the pizza instead of over the instruction. The new-outfit message no longer covers the stars.
+- `tools/qa/playtest.mjs` runs the three players on any level.
+
 ## 20261214r29 · The guests eat your pizza and become friends · 14 Dec 2026
 - At the counter the guest takes a slice: it lifts off the plate on strings of melted cheese and is eaten in bites, with crumbs, before the verdict. A guest who finds it burnt or so-so tries it and puts the slice back. A tap skips ahead.
 - Guests nod when a step went well, shake their head when it did not, sniff when the pizza is nearly done and dance for three stars. Their eyes follow your hand while you cook.

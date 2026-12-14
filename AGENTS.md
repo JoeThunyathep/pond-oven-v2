@@ -51,6 +51,7 @@ the books, an account or the devices change. Its logo, shop and table are smalle
 - `node cast.mjs ../out/cast`, `smooth.mjs`, `hats.mjs`, `popups.mjs ../out/popups`, `fps.mjs`, `fallbacks.mjs`, `unlock.mjs` cover the rest. Look at the pictures too.
 - `node friends.mjs ../out/friends` checks the hearts, the guest card, the letters and the gifts of the customers book (both engines). It must say `failures 0`.
 - `node eat.mjs ../out/eat` (add `meh` for a burnt pizza) and `node undo.mjs ../out/undo` play the meal at the counter and the undo button, `node keys.mjs ../out/keys` makes a pizza from the keyboard. All must say `failures 0`.
+- `node playtest.mjs r.jsonl child,average 3,12,20` lets three imperfect players play levels with real touches (add `mouse` for a wide window, `daily` as a level). Run it after changing scores, stars, times or orders, and compare the stars.
 
 ## Release
 Bump the version, add a CHANGELOG entry, run the checks, commit on `main`, then `./deploy/ship.sh`.

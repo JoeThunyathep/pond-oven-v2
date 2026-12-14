@@ -1,0 +1,16 @@
+// r30: three imperfect players (careful, average, hurried child) make real pizzas with touch or mouse; prints points, stars and seconds for each tray and the level's tip.
+// node players.mjs is the library; run: node playtest.mjs results.jsonl child,average 3,12,20 [mouse]   (a level may be 'daily'). Pictures and the log: tools/out/players
+import fs from 'fs'; import { serve, openGame, playPizza, PLAYERS, rng, OUT } from './players.mjs';
+const [file, pl, lv, mode] = process.argv.slice(2); const { s, url } = await serve(); const F = OUT + '/' + file; const add = (o) => fs.appendFileSync(F, JSON.stringify(o) + '\n');
+fs.mkdirSync(OUT + '/shots', { recursive: true });
+for (const name of pl.split(',')) { const P = PLAYERS[name]; const V = mode === 'mouse' ? { vw: 1258, vh: 1000, touch: false } : {}; let G = await openGame(url, V);
+  for (const L of lv.split(',')) { const tag = `${mode === 'mouse' ? 'm-' : ''}${name}-${L}`; const R = rng([...tag].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7));
+    try { if (L === 'daily') { await G.p.evaluate(() => window.__game.goto('title')); await G.until('title'); await G.p.waitForTimeout(800); await G.tapEl('#t-daily-play'); await G.p.waitForSelector('#daily-start'); await G.p.waitForTimeout(900); await G.p.screenshot({ path: `${OUT}/shots/${tag}-card.png` }); await G.tapEl('#daily-start'); }
+      else await G.p.evaluate((n) => { window.__game.unlockDays(n); window.__game.startDay(n); }, +L);
+      await G.until('order'); for (let i = 0; i < 6; i++) { const log = await playPizza(G, P, R, { shot: `${OUT}/shots/${tag}-t${i + 1}.png`, shotOrder: `${OUT}/shots/${tag}-t${i + 1}-order.png` }); add({ name, L, tray: i + 1, mode: mode || 'touch', ...log }); const d = (await G.st()).day; const last = i + 1 >= d.orders; console.log(tag, i + 1, log.craving ? 'CRAVING' : '', log.r.total, log.r.stars, Object.values(log.steps).reduce((a, b) => a + b, 0).toFixed(0) + 's');
+        await G.tapEl('#btn-next'); if (last) break; await G.until('order'); }
+      if (L !== 'daily') { await G.until('dayend'); await G.p.waitForTimeout(2500); const e = await G.p.evaluate(() => ({ dayResult: window.__game.state().dayResult, tip: document.querySelector('#de-tip').textContent, total: document.querySelector('#de-total').textContent, next: !document.querySelector('#btn-de-next').classList.contains('hide') })); await G.p.screenshot({ path: `${OUT}/shots/${tag}-end.png` }); add({ name, L, end: true, mode: mode || 'touch', ...e }); console.log(tag, 'END', JSON.stringify(e.dayResult), e.tip); }
+      else { await G.p.waitForTimeout(1500); await G.p.screenshot({ path: `${OUT}/shots/${tag}-end.png` }); add({ name, L, end: true, mode, text: await G.p.evaluate(() => document.querySelector('#daily-content').innerText) }); }
+    } catch (e) { console.log('ERR', tag, e.message.split('\n')[0], await G.p.evaluate(() => window.__game.scene).catch(() => '')); add({ name, L, err: e.message.split('\n')[0] }); await G.p.screenshot({ path: `${OUT}/shots/${tag}-ERR.png` }).catch(() => {}); await G.b.close().catch(() => {}); G = await openGame(url, V); }
+  } if (G.errs.length) console.log('page errors', name, G.errs.slice(0, 4)); await G.b.close(); }
+s.close();

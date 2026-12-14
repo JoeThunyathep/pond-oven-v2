@@ -1,6 +1,6 @@
 // r11 · AI Secret Menu — on-device prompt-to-order engine. No network, no model service, no API key.
 // Transparent keyword/theme matching (Thai + English) + seeded fallback; output is always a valid playable order.
-import { PondAI } from './pond-ai.js?v=20261214r29';
+import { PondAI } from './pond-ai.js?v=20261214r30';
 const ALL = ['pepper','corn','tomato','mushroom','basil','olive','onion','chili','shrimp','pineapple'];
 const NAMES = {pepper:'พริกหยวก',corn:'ข้าวโพด',tomato:'มะเขือเทศ',mushroom:'เห็ด',basil:'โหระพา',olive:'มะกอก',onion:'หอมแดง',chili:'พริก',shrimp:'กุ้ง',pineapple:'สับปะรด'};
 export const BAKES = {soft:{th:'ขอบนุ่ม',target:.89},golden:{th:'เหลืองกรอบกำลังดี',target:.97},crisp:{th:'กรอบพิเศษ',target:1.04}};

@@ -1,13 +1,13 @@
 // r24: the welcome page, shown once to a brand-new save before the home page. Two small steps on one painted stage: pick the chef (seven characters), then
 // name the chef and the shop. The character is drawn on the game canvas with the same rig as everywhere else; cards, fields and the sign are DOM.
 // game.js hands over what it owns (save, makeDuck, sounds …) as one object, so this file never imports it back.
-import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r29";
-import { LOOK_DEFAULT } from "./content.js?v=20261214r29";
-import { IMG, loadLazy } from "./assets.js?v=20261214r29";
-import { clamp, lerp, easeOutBack } from "./util.js?v=20261214r29";
-import { drawGlow } from "./art.js?v=20261214r29";
-import { fx } from "./fx.js?v=20261214r29";
-import { play, talk, lookAt } from "./rig.js?v=20261214r29";
+import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r30";
+import { LOOK_DEFAULT } from "./content.js?v=20261214r30";
+import { IMG, loadLazy } from "./assets.js?v=20261214r30";
+import { clamp, lerp, easeOutBack } from "./util.js?v=20261214r30";
+import { drawGlow } from "./art.js?v=20261214r30";
+import { fx } from "./fx.js?v=20261214r30";
+import { play, talk, lookAt } from "./rig.js?v=20261214r30";
 
 const CHEFS = ["เชฟปิ๊ง", "เชฟต้น", "เชฟข้าวปั้น", "เชฟโมจิ", "เชฟส้มโอ", "เชฟบัวลอย", "เชฟขนมปัง", "เชฟถั่วพู", "เชฟลูกชุบ", "เชฟน้ำผึ้ง"];
 const SHOPS = ["ร้านพิซซ่าริมบึง", "เตาอุ่นริมน้ำ", "พิซซ่าบ้านเป็ด", "ครัวดอกบัว", "เตาฟืนหอมกรุ่น", "พิซซ่าก้าบก้าบ", "บ้านแป้งนุ่ม", "ครัวชีสยืด", "เตาอิฐใต้ต้นหลิว"];
