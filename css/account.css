@@ -1,0 +1,40 @@
+/* The account dialog (js/account.js). It builds on .nm-card, the name dialog. */
+#account { z-index: 60; }
+.ac-card { padding-top: 34px; font-family: var(--th); color: var(--cocoa); }
+.ac-card .set-ribbon { left: 44px; right: 44px; }
+.ac-card .ac-x { position: absolute; float: none; top: -20px; right: -8px; margin: 0; width: 44px; height: 44px; }
+.ac-lead { margin: 10px 4px 8px; font-size: 15px; line-height: 1.55; text-align: center; }
+.ac-lead b { font-weight: 400; overflow-wrap: anywhere; }
+.ac-card .nm-err { min-height: 20px; font-size: 14px; }
+.ac-card .nm-err.ok { color: #1F6F5F; }
+.ac-card .ac-go { display: block; width: 100%; min-height: 54px; margin-top: 6px !important; font-size: 19px !important; }
+.ac-card .nm-btns .ac-go { font-size: 16px !important; }
+.ac-link { display: block; width: 100%; min-height: 44px; font-family: var(--th); font-size: 14.5px; text-align: center; }
+.ac-link:disabled { opacity: .6; }
+.ac-two { display: flex; gap: 8px; } .ac-two .ac-link { flex: 1 1 0; width: auto; }
+.ac-note { margin: 4px 6px 0; font-size: 12.5px; line-height: 1.5; text-align: center; color: #7A5238; }
+.ac-note a { color: #1F6F5F; }
+.ac-check { margin: 6px -5px 0; } .ac-check:empty { display: none; }
+.nm-card .ac-code { font-size: 30px; letter-spacing: 10px; text-align: center; padding: 8px 4px 8px 14px; }
+.nm-card .ac-hidden { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.ac-ideas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; } .ac-ideas:empty { display: none; }
+.ac-idea { min-height: 44px; padding: 4px 12px; border-radius: 14px; border: 2px solid #C9962E; background: #FFF7DC; color: var(--cocoa); font: 400 15px/1.3 var(--th); cursor: pointer; }
+.ac-me { text-align: center; margin: 12px 0 4px; } .ac-me b { display: block; font-weight: 400; font-size: 24px; line-height: 1.3; } .ac-me span { font-size: 14px; color: #7A5238; overflow-wrap: anywhere; }
+.ac-list { display: grid; gap: 8px; } .ac-list .btn { width: 100%; min-height: 50px; font-size: 17px; }
+/* Android's keyboard makes the window short and the game scales down with it: the dialog stays readable and scrolls instead */
+.ac-card { transform: scale(max(var(--s), .9)); }
+@media (max-height: 520px) { #account { display: block; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; } .ac-card { margin: 44px auto 30px; transform-origin: top center; touch-action: pan-y; } }
+.ac-card.busy { cursor: progress; } .ac-card.busy .btn, .ac-card.busy .ac-link { opacity: .6; pointer-events: none; }
+
+/* Rankings: online or the pond league, and the account row in Settings */
+.rk-where { display: flex; gap: 6px; margin-bottom: 8px; flex: none; }
+.rk-where button { flex: 1; min-height: 44px; border: 2px solid rgba(107,62,42,.3); border-radius: 14px; background: #FFFAF0; color: #7A5238; font: 400 15.5px/1.3 var(--th); cursor: pointer; touch-action: manipulation; pointer-events: auto; }
+.rk-where button.on { background: linear-gradient(#3FA48F, #2A8C7A); border-color: #1F6F5F; color: #fff; text-shadow: 0 1px 0 #0D4A40, 0 0 2px #0D4A40; }
+body.wide .rk-panel { grid-template-rows: auto auto auto auto 1fr auto; grid-template-areas: "head head" "where list" "tabs list" "me list" "foot list" "ok ok"; } body.wide .rk-where { grid-area: where; }
+.rk-ask b, .rk-ask span { white-space: normal; } .rk-ask span { font-size: 13.5px; line-height: 1.45; color: #6B3E2A; }
+.rk-of { font-size: 12px; color: #85602a; } #rk-join { display: block; width: 100%; min-height: 48px; margin-top: 8px; font-size: 17px; }
+.rk-empty { margin: auto; padding: 18px 8px; text-align: center; font-size: 16px; line-height: 1.6; color: #7A5238; }
+#btn-account { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-height: 48px; margin-top: 8px; padding: 6px 9px; border: 2px solid rgba(107,62,42,.38); border-radius: 12px; background: #FFFAF0; color: var(--cocoa); font: 400 14px/1.35 var(--th); text-align: left; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+#btn-account span { white-space: nowrap; flex: none; }
+#btn-account b { font-weight: 400; color: #1F6F5F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ac-me .ac-save { display: block; min-height: 20px; font-style: normal; font-size: 13.5px; color: #1F6F5F; }

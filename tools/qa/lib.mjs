@@ -2,7 +2,7 @@ import http from 'http'; import fs from 'fs'; import path from 'path'; import { 
 const ROOT = process.env.ROOT || path.resolve(import.meta.dirname, '../..');
 const SAVE_KEY = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8').match(/STORAGE_KEY = "([^"]+)"/)[1];
 const T = { '.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.json':'application/json','.mp3':'audio/mpeg','.woff2':'font/woff2','.ico':'image/x-icon','.jpg':'image/jpeg' };
-export function serve() { return new Promise(r => { const s = http.createServer((q, a) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(ROOT, p);
+export function serve() { return new Promise(r => { const s = http.createServer((q, a) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.startsWith('/api/')) { a.writeHead(200, { 'content-type': 'application/json' }); return a.end('{}'); } /* no server here: the game must fall back to its own league */ if (p === '/') p = '/index.html'; const f = path.join(ROOT, p);
   fs.readFile(f, (e, d) => { if (e) { a.writeHead(404); a.end(); } else { a.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); a.end(d); } }); }).listen(0, '127.0.0.1', () => r({ s, url: `http://127.0.0.1:${s.address().port}/` })); }); }
 export async function open(url, vw, vh, o = {}) { const b = await (o.webkit ? webkit : chromium).launch(o.webkit ? {} : { args: ['--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist'] });
   const c = await b.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: o.dpr || 1, hasTouch: vw < 900, isMobile: !o.webkit && vw < 500 });

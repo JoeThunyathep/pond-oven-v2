@@ -34,6 +34,7 @@
 <link rel="preload" href="assets/fonts/KabKabRounded-Regular.woff2?v=20261214r27" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=20261214r27">
 <link rel="stylesheet" href="css/r20.css?v=20261214r27">
+<link rel="stylesheet" href="css/account.css?v=20261214r27">
 <link rel="stylesheet" href="css/decorate.css?v=20261214r27">
 <link rel="stylesheet" href="css/welcome.css?v=20261214r27">
 </head>
@@ -263,6 +264,7 @@
       <label class="sn-f" for="set-chef"><span>ชื่อเชฟ</span><input id="set-chef" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" enterkeyhint="done"><i aria-hidden="true">✎</i></label>
       <label class="sn-f" for="set-shop"><span>ชื่อร้าน</span><input id="set-shop" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" enterkeyhint="done"><i aria-hidden="true">✎</i></label>
       <div class="sn-err" id="set-name-err" role="status"></div>
+      <button id="btn-account" type="button"><span>บัญชีออนไลน์</span><b data-noglue>เข้าสู่ระบบ</b></button>
     </div>
     <label class="row"><span>เสียง<small>Sound</small></span><input type="checkbox" id="set-sound"><i class="tog"></i></label>
     <label class="row"><span>เพลง<small>Music</small></span><input type="checkbox" id="set-music"><i class="tog"></i></label>
@@ -282,8 +284,8 @@
       <b>เครดิต</b>
       <p>เกมและภาพวาด: ทีมผู้พัฒนา Pond Oven · ฟอนต์ Mali โดย Cadson Demak และ KabKab Rounded (ฉบับปรับชื่อ · SIL Open Font License 1.1) · เพลง: French Café Waltz โดย DesiFreeMusic (Pixabay) · เสียงประกอบ: ทำเอง · เสียงขูดชีส: freakmanson (Freesound, CC0)</p>
       <b>ความเป็นส่วนตัว · Privacy</b>
-      <p>ไม่ต้องสมัคร ไม่เก็บข้อมูลส่วนตัว ไม่มีตัวติดตาม ความคืบหน้าและบันทึกการเล่น (ด่าน คะแนน เหรียญ) เก็บไว้ในเครื่องนี้เท่านั้น  เกมไม่ส่งบันทึกออกจากเครื่อง · แชร์รูปได้เมื่อเราเลือกเอง</p>
-      <p class="mini en-x">No sign-up, no trackers. Progress and the play log stay on this device.</p>
+      <p>เล่นได้โดยไม่ต้องสมัคร ไม่มีตัวติดตาม ถ้าเข้าสู่ระบบ เราเก็บอีเมล เซฟของร้าน ชื่อบนกระดาน และคะแนนออนไลน์ ลบได้ทุกเมื่อ ถ้าไม่เข้าสู่ระบบ ทุกอย่างอยู่ในเครื่องนี้เท่านั้น · แชร์รูปได้เมื่อเราเลือกเอง</p>
+      <p class="mini en-x">No sign-up needed, no trackers. Only if you log in do we keep your email, your saved progress, public name and online scores.</p>
       <p><a href="/guide" target="_blank" rel="noopener">คู่มือและสูตรพิซซ่า</a> · <a href="/en/guide" hreflang="en" target="_blank" rel="noopener">Guide in English</a></p>
       <p><a href="privacy.html" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว · Privacy</a> · <a href="assets/fonts/OFL.txt" target="_blank" rel="noopener">ใบอนุญาตฟอนต์</a></p>
       <div class="about-btns"><button id="set-log" class="tut-link">ข้อมูลการเล่น (ในเครื่องนี้)</button><button id="set-log-clear" class="tut-link">ลบ</button></div>
@@ -294,10 +296,11 @@
   </div>
 </div>
 
-<!-- r9: Rankings (Duckling Sort leaderboard structure, Pond Oven parchment look). 100% on-device: the pond league rivals are fixed in-game chefs -->
+<!-- r9: Rankings (Duckling Sort leaderboard structure, Pond Oven parchment look). Online board: js/rankings-online.js. Pond league: on this device only, its rivals are fixed in-game chefs -->
 <div id="rankings" class="modal hide"><div class="rk-panel" role="dialog" aria-modal="true" aria-labelledby="rk-title">
   <div class="rk-head"><img class="rk-tro" src="assets/img/ui/tile-rank.webp?v=20261214r27" alt=""><div class="rk-ht"><b id="rk-title">อันดับ</b><small>ใครอบพิซซ่าเก่งและร้านดังที่สุด</small></div>
     <button id="rk-x" class="set-x rk-x" aria-label="ปิด · Close"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6 6 18" stroke="#6B3E2A" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+  <div class="rk-where" role="group" aria-label="กระดานไหน"><button type="button" data-w="online" class="on">ออนไลน์</button><button type="button" data-w="pond">ลีกเชฟในเกม</button></div>
   <div class="rk-tabs" role="tablist"><button role="tab" data-p="day">วันนี้</button><button role="tab" data-p="week">สัปดาห์นี้</button><button role="tab" data-p="all" class="on">ตลอดกาล</button><button role="tab" data-p="challenge">ออเดอร์พิเศษ</button></div>
   <div class="rk-me" id="rk-me"></div>
   <div class="rk-list" id="rk-list"></div>

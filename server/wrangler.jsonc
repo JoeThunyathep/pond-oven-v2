@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Pond Oven's accounts and online rankings. Same address as the game (first-party cookies, no CORS), but its own
+  // Worker: deploying the game (deploy/ship.sh) never touches it.
+  "name": "pondoven-api",
+  "account_id": "745251e6bcf152c832e764b51d7822ff",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "pondoven.aspire-haus.com/api/*", "zone_name": "aspire-haus.com" }],
+  "limits": { "cpu_ms": 3000 },
+  // No line per request: those would keep visitors' addresses. Errors and warnings from the code are still logged.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  "d1_databases": [{ "binding": "DB", "database_name": "pondoven", "database_id": "0b286709-3887-4a7d-93f1-3648d0f44a8e", "migrations_dir": "migrations" }],
+  "send_email": [{ "name": "EMAIL" }],
+  "ratelimits": [
+    { "name": "RL_AUTH", "namespace_id": "4801", "simple": { "limit": 20, "period": 60 } },
+    { "name": "RL_API", "namespace_id": "4802", "simple": { "limit": 120, "period": 60 } }
+  ],
+  "triggers": { "crons": ["17 20 * * *"] },
+  "vars": {
+    "BASE_URL": "https://pondoven.aspire-haus.com",
+    "MAIL_FROM": "noreply@pondoven.aspire-haus.com",
+    "MAIL_REPLY": "hello@aspire-haus.com",
+    "MAIL_DAILY_CAP": "950", // under Cloudflare's own 1,000 a day for this account (dashboard: Email Sending; a higher quota can be asked for there)
+    "TURNSTILE_SITEKEY": "0x4AAAAAAGufvgv0qlr6ay8g",
+    "TURNSTILE_HOSTS": "pondoven.aspire-haus.com",
+    "TURNSTILE_ACTION": "login",
+    // Emergency switch without a game release: "save" stops syncing (the game goes on saving on the device), "login" stops new logins, "all" stops everything here
+    "PAUSE": ""
+  }
+  // Secrets: AUTH_SECRET, TURNSTILE_SECRET, ADMIN_EMAILS (Doppler suite-shared/dev_pond_oven, each with POND_ in front; tools/secrets.sh sends them)
+}
