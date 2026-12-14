@@ -2850,7 +2850,7 @@ SCENES.result = {
     // review fix: the line matches the score — "top" praise only at ≥ 92, a burnt pizza gets its own lines, no repeat in a row
     const lk = s.burnt || s.scorched ? "burnt" : s.tier === "happy" ? (s.total >= 92 ? "top" : "happy") : s.tier;
     const pool = def[lk] || def[s.tier], prevLine = (G.lastLine ||= {})[def.th];
-    const [lth, len] = pick(pool.length > 1 ? pool.filter((l) => l[0] !== prevLine) : pool); G.lastLine[def.th] = lth;
+    const lines = pool.length > 1 ? pool.filter((l) => l[0] !== prevLine) : pool, [lth, len] = lines[(save.served + G.day.i) % lines.length]; G.lastLine[def.th] = lth; // in turn, not by chance: the same tray always reads the same
     $("#r-line").innerHTML = `<b>${def.th}:</b> “${lth}”<small>${len}</small>`;
     $("#r-name").innerHTML = `พิซซ่า${rec.th}<small>${rec.en}</small>`;
     $("#r-xp").textContent = `ถาด ${G.day.i + 1}/${G.day.orders.length}`;
@@ -2890,7 +2890,7 @@ SCENES.result = {
     // r17 (Nadda): no visible AI UI — the on-device analyzer speaks through the duck customer instead
     G.heatOn=false; G.heatM=null; G.heatA=0; html='<div class="classic-break">'+html+'</div>';
     $('#result').classList.remove('heat-on');
-    { const line=duckComment(s); if(line){ $('#r-line').textContent=line; if(s.critic) s.critic.review=line; } }
+    if (s.craving) { const line=duckComment(s); if(line){ $('#r-line').textContent=line; if(s.critic) s.critic.review=line; } }
     G.shareQuote = s.craving ? s.critic.review : lth;
     $("#r-break").innerHTML = html;
     show("#btn-retry", !G.day.daily && s.stars <= 2);
