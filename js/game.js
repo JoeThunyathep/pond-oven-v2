@@ -1,29 +1,29 @@
-import { unglue } from "./textfix.js?v=20261214r28";
-import { PondAI } from "./pond-ai.js?v=20261214r28";
-import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r28";
-import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r28";
-import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r28";
-import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r28";
-import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r28";
-import { PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, bonusTotal, decorTotal, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r28";
-import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r28";
-import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r28";
-import { prepareTiers, composite } from "./cookbook.js?v=20261214r28";
-import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r28";
-import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r28";
-import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r28";
-import { drawTiltedPizza } from "./pizza3d.js?v=20261214r28";
-import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r28";
-import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r28";
-import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r28";
-import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r28";
-import { createKeyboard } from "./keyboard.js?v=20261214r28";
-import { createWelcome, createHeroPicker } from "./welcome.js?v=20261214r28";
-import { Audio } from "./audio.js?v=20261214r28";
-import { initAccount, openAccount, startPlay, finishPlay, dropPlay } from "./account.js?v=20261214r28";
-import { renderOnline } from "./rankings-online.js?v=20261214r28";
-import { cloudTouch, cloudReady } from "./cloud-save.js?v=20261214r28";
-import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r28";
+import { unglue } from "./textfix.js?v=20261214r29";
+import { PondAI } from "./pond-ai.js?v=20261214r29";
+import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r29";
+import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r29";
+import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r29";
+import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r29";
+import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r29";
+import { PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, bonusTotal, decorTotal, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r29";
+import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r29";
+import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r29";
+import { prepareTiers, composite } from "./cookbook.js?v=20261214r29";
+import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r29";
+import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r29";
+import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r29";
+import { drawTiltedPizza } from "./pizza3d.js?v=20261214r29";
+import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r29";
+import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r29";
+import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r29";
+import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r29";
+import { createKeyboard } from "./keyboard.js?v=20261214r29";
+import { createWelcome, createHeroPicker } from "./welcome.js?v=20261214r29";
+import { Audio } from "./audio.js?v=20261214r29";
+import { initAccount, openAccount, startPlay, finishPlay, dropPlay } from "./account.js?v=20261214r29";
+import { renderOnline } from "./rankings-online.js?v=20261214r29";
+import { cloudTouch, cloudReady } from "./cloud-save.js?v=20261214r29";
+import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r29";
 
 const $ = (s) => document.querySelector(s);
 const cv = $("#cv");
@@ -2971,7 +2971,7 @@ function renderCookbook(anim) {
   h += `<div class="cb-selected-recipe" style="top:${B+66}px"><span>พิซซ่า${rec.th}</span><div>${Object.entries(rec.need).map(([t,n])=>`<span class="cb-ingredient"><img src="${G.toppingIcons[t]}" alt="">${TOPPINGS[t].th} ×${n}</span>`).join("") || '<span class="cb-ingredient">แป้ง · ซอส · ชีส</span>'}</div></div>`;
   h += `<button id="cb-play" class="btn plank cb-play" style="top:${B+150}px">เล่นด่าน ${selected}</button>`;
   // tile bar (icon set C)
-  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r28` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
+  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r29` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
   h += Lt.compact ? `</div>` : `<div class="cb-foot" style="top:${Lt.tilesTop}px">${curN ? `ด่านที่เล่นอยู่: ด่าน ${curN} · ${LV(curN).th}` : "ผ่านครบทุกด่านแล้ว"} · หน้า ${page}/4</div></div>`;
   // r16 (Nadda): the 4-button dock uses the SAME geometry as the homepage (.t-tiles, bottom-centre)
   h += `<div class="tiles t-tiles cb-dock">${tile("t-dress", "tile-dress", "แต่งตัวเชฟ", "Dress up")}${tile("t-tools", "tile-tools", "สกิลเชฟ", "Skills")}${tile("t-ducks", "tile-ducks", "สมุดลูกค้า", "Customers")}${tile("t-rank", "tile-rank", "อันดับ", "Rankings")}</div>`;
@@ -4263,7 +4263,7 @@ function renderLeague() {
     : `${rkIco("star")}<span>ตามหลังอันดับ ${ahead.rank} (<span class="rk-nw">${esc(ahead.chef)}</span>) อยู่ <b>${fmtN(ahead.score - mine.score + (ahead.score === mine.score ? 1 : 0))}</b> คะแนน</span>`;
   $("#rk-me").innerHTML = `<div class="rk-me-top"><span class="rk-pic"><img src="${mine.av}" alt=""></span>
     <span class="rk-who"><b>${esc(mine.chef)}</b><span class="rk-shop">${esc(mine.shop)}</span><em>ลีกเชฟริมบึง${pl ? " · " + pl : ""}</em></span>
-    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r28" alt="">${fmtN(mine.score)}</span></span></div>
+    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r29" alt="">${fmtN(mine.score)}</span></span></div>
     <div class="rk-stats">${rkTab === "challenge" ? `<span>${rkIco("star")}<b>${mine.score}/100</b><small>คะแนนดีที่สุด</small></span><span>${rkIco("flag")}<b>${mine.seconds === 9999 ? "—" : mine.seconds + " วิ"}</b><small>เวลา</small></span><span>${rkIco("coin")}<b>${mine.rank===1?500:mine.rank===2?300:mine.rank===3?150:mine.rank<=10?50:0}</b><small>รางวัลเหรียญ</small></span>` : `<span>${rkIco("star")}<b>${fmtN(mine.stars)}</b><small>ดาวรวม</small></span><span>${rkIco("pizza")}<b>${fmtN(mine.pizzas)}</b><small>พิซซ่าที่อบ</small></span><span>${rkIco("coin")}<b>${fmtN(mine.coins)}</b><small>เหรียญสะสม</small></span>`}</div>
     <div class="rk-chase">${chase}</div>`;
   const row = (r) => `<div data-rank="${r.rank}" class="rk-row${r.me ? " me" : ""}${r.rank <= 3 ? " top" + r.rank : ""}"><span class="rk-n">${r.rank <= 3 ? rkMedal(r.rank) : r.rank}</span>
@@ -4328,7 +4328,7 @@ function afterLevel(n) {
 let secretDraft = null, secretBack = false;
 const escH = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 function secretTrays(S) { const t = Object.keys(S.need).filter((k) => TOP_ORDER.includes(k)); for (const k of TOP_ORDER) if (t.length < 5 && !t.includes(k)) t.push(k);
-  if (dailyRun) { const R = rng(Math.floor(rkHash(dailyRun.date + S.name + t.join()) * 1e9) || 1); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } } // r19: bowl order must not reveal which toppings are in the recipe
+  if (dailyRun) { const R = rng(Math.floor(rkHash((boothMode ? dailyRun.practiceSeed : dailyRun.date) + S.name + t.join()) * 1e9) || 1); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } } // r19: bowl order must not reveal which toppings are in the recipe
   return t; }
 function metCustomers() { const m = Object.keys(save.met || {}).filter((k) => CUSTOMERS[k] && save.met[k] > 0); return m.length ? m : ["na"]; }
 function openSecret() {
@@ -4388,7 +4388,7 @@ const DAILY_MODE_NAME = "ออเดอร์พิเศษประจำว�
 const boothMode = new URLSearchParams(location.search).get("booth") === "1";
 let dailyRun=null, boothName="";
 function dailyInfo() { const date=dailyDate(), names=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"], keys=["sun","mon","tue","wed","thu","fri","sat"], override=new URLSearchParams(location.search).get("day"), actual=new Date(date+"T12:00:00Z").getUTCDay(), day=keys.includes(override)?keys.indexOf(override):actual; return {date,day,label:names[day],format:[1,4].includes(day)?"memory":[2,5].includes(day)?"special":"triple", count:[0,3,6].includes(day)?3:1}; }
-function dailyRecipe(i=0, practice=false) { const d=dailyInfo(), seed=practice?dailyRun.practiceSeed:d.date; const S=generateSecretOrder(`${seed}-${d.day}-${i}`, {met:["na","sali","klah","mali","foo","hoi"]}); S.name=["พิซซ่าริมบึง", "พิซซ่ายิ้มอุ่น", "พิซซ่าดาวน้อย"][i%3]; S.quote=S.text=["เดินเล่นริมบึงจนท้องร้อง ขอสูตรอุ่น ๆ หน่อยนะก๊าบ", "วันนี้จะเอาพิซซ่าไปแบ่งเพื่อน ช่วยอบให้หน่อยนะก๊าบ", "แวะมาหาของอร่อยหลังสวน ขอถาดพิเศษหน่อยนะก๊าบ"][rkHash(seed+String(i))*3|0]; return S; }
+function dailyRecipe(i=0, practice=false) { const d=dailyInfo(), seed=(practice||boothMode)&&dailyRun?.practiceSeed?dailyRun.practiceSeed:d.date; const S=generateSecretOrder(`${seed}-${d.day}-${i}`, {met:["na","sali","klah","mali","foo","hoi"]}); S.name=["พิซซ่าริมบึง", "พิซซ่ายิ้มอุ่น", "พิซซ่าดาวน้อย"][i%3]; S.quote=S.text=["เดินเล่นริมบึงจนท้องร้อง ขอสูตรอุ่น ๆ หน่อยนะก๊าบ", "วันนี้จะเอาพิซซ่าไปแบ่งเพื่อน ช่วยอบให้หน่อยนะก๊าบ", "แวะมาหาของอร่อยหลังสวน ขอถาดพิเศษหน่อยนะก๊าบ"][rkHash(seed+String(i))*3|0]; return S; }
 function duckComment(s) {
   try {
     const P=G.pizza||{}, tops=P.toppings||[], ev=PondAI.evaluatePizza(P, (G.order&&G.order.craving)||null), sp=ev.spatial||{}, pt=s.parts||{};
@@ -4411,7 +4411,13 @@ function openDaily() { const d=dailyInfo(), db=dailyStore(), month=d.date.slice(
   $("#daily-content").innerHTML=`<div class="daily-columns"><section class="daily-story"><div class="daily-pill">วัน${d.label} · ${format}</div><div class="daily-guest"><img src="${imgURL(guest.sprite+"-happy")}" alt=""><div><small>แขกคนพิเศษวันนี้</small><h3>${esc(guest.th)}</h3><p>${esc(recipe.quote)}</p></div></div><div class="daily-recipe"><small>สูตรลับของวันนี้</small><b>${esc(recipe.name)}</b><div class="daily-ingredients"><span>จำสูตรตอนรับออเดอร์</span><span>ตอนทำจะซ่อนสูตร</span><span>จับเวลา</span></div></div><button class="btn jade big daily-cta" id="daily-start">เริ่มทำออเดอร์พิเศษ</button></section><section class="daily-book"><h3>สมุดตราประทับรายวัน</h3><p>${month} · สะสม ${count} ดวง<br>พลาดวันไหนก็ไม่เป็นไร</p><div class="daily-grid">${Array.from({length:days},(_,i)=>{const key=month+"-"+String(i+1).padStart(2,"0"); return `<div class="daily-slot${db.stamps[key]?" stamped":""}${key===d.date?" today":""}"><span>${i+1}</span>${key===d.date?'<small>วันนี้</small>':""}${db.stamps[key]?'<svg viewBox="0 0 24 24" aria-label="ตราเป็ด"><circle cx="12" cy="12" r="9"/><path d="M6 14q1-6 6-6t6 6q-2 3-6 3t-6-3M10 11h.1M14 11h.1M10 13l2 1 2-1"/></svg>':""}</div>`}).join("")}</div><div class="daily-milestones">${[[7,150],[14,350],[28,800]].map(([n,c])=>`<span class="${count>=n?'reached':''}"><b>${n} ดวง</b><small>+${c} เหรียญ</small></span>`).join("")}</div></section></div>`;
   show("#daily"); G.paused=true; $("#daily-start").onclick=()=>startDaily(false); }
 function closeDaily(){show("#daily",false);G.paused=false;}
-function startDaily(practice) { const d=dailyInfo(); dailyRun={...d,practice,practiceSeed:String(Date.now())}; closeDaily(); startSecret(dailyRecipe(0,practice)); }
+// r29: at the booth (?booth=1 only) every round deals a fresh random recipe, never the same one twice in a row, even across a page reload. Normal play keeps the date's recipe.
+const BOOTH_LAST_KEY = "pond.booth.last";
+const boothSig = (S) => JSON.stringify([S.need, S.bake, S.slices, S.cust]);
+function boothDeal() { let last = ""; try { last = localStorage.getItem(BOOTH_LAST_KEY) || ""; } catch {}
+  for (let k = 0; k < 60; k++) { const seed = "booth" + Math.random().toString(36).slice(2) + Date.now().toString(36); dailyRun.practiceSeed = seed; if (boothSig(dailyRecipe(0)) !== last) break; }
+  try { localStorage.setItem(BOOTH_LAST_KEY, boothSig(dailyRecipe(0))); } catch {} }
+function startDaily(practice) { const d=dailyInfo(); dailyRun={...d,practice,practiceSeed:String(Date.now())}; if (boothMode) boothDeal(); closeDaily(); startSecret(dailyRecipe(0,practice)); }
 function finishDaily() { const run=G.day.daily; if(run.finished)return; run.finished=true; run.score=Math.max(0,Math.min(100,Math.round(G.day.results.reduce((a,r)=>a+r.total,0)/G.day.results.length))); run.seconds=Math.round(G.day.results.reduce((a,r)=>a+(r.sec||0),0)); const db=dailyStore(); if(!run.practice) { finishPlay({ score: run.score, seconds: run.seconds }); db.stamps[run.date]=true; const old=db.best[run.date]; if(!old||run.score>old.score||(run.score===old.score&&run.seconds<old.seconds))db.best[run.date]={score:run.score,seconds:run.seconds}; const month=run.date.slice(0,7), cnt=Object.keys(db.stamps).filter(x=>x.startsWith(month)).length; for(const [n,coins] of [[7,150],[14,350],[28,800]]) {const key=month+":"+n;if(cnt>=n&&!db.awards[key]){db.awards[key]=true;save.coins+=coins;persist();}} if(boothMode){(db.booth[run.date]||=[]).push({name:boothName,score:run.score,seconds:run.seconds});} saveDaily(db); } }
 function showDailyResult(){const run=G.day.daily, board=rkBoard("challenge"), rivals=board.rows.filter(x=>!x.me), position=rivals.filter(x=>x.score>run.score||(x.score===run.score&&x.seconds<=run.seconds)).length, ahead=position?rivals[position-1]:null, booth=dailyStore().booth[run.date]||[], sorted=[...booth].sort((a,b)=>b.score-a.score||a.seconds-b.seconds), rank=sorted.indexOf(booth[booth.length-1])+1; $("#daily-content").innerHTML=`<div class="daily-pill">${run.practice?"ฝึกซ้อม · ไม่จัดอันดับ":"ผลออเดอร์พิเศษประจำวัน"}</div><h3>คะแนน ${run.score}/100</h3><p>${run.seconds} วินาที · ${ahead?`อีก ${Math.max(0,ahead.score-run.score+1)} คะแนน แซงอันดับ #${position}!`:"คุณอยู่อันดับ 1 แล้ว!"}</p>${boothMode?`<div class="booth-rank"><small>อันดับบูธ</small><b>#${rank}</b><span>จาก ${sorted.length} คน</span></div><div class="booth-board" aria-label="อันดับผู้เล่นบูธ">${sorted.map((entry,i)=>`<div${entry===booth[booth.length-1]?' class="me"':''}><b>#${i+1}</b><span>${esc(entry.name)}</span><span>${entry.score} · ${entry.seconds} วิ</span></div>`).join("")}</div><div class="booth-qr-frame"><div id="booth-qr"></div><p>สแกนเล่นต่อบนมือถือ</p></div><button id="booth-next" class="btn jade big daily-cta">เริ่มรอบผู้เล่นคนถัดไป</button>`:`<button id="daily-retry" class="btn jade big daily-cta">ลองอีกครั้ง</button><button id="daily-practice" class="daily-link">ลองโจทย์สุ่มรอบใหม่ · ฝึกซ้อม</button><button id="daily-rank" class="daily-link">ดูอันดับออเดอร์พิเศษ</button>`}`; show("#daily"); G.paused=true; if(boothMode){renderBoothQR();$("#booth-next").onclick=openBooth;}else{$("#daily-retry").onclick=()=>startDaily(false);$("#daily-practice").onclick=()=>startDaily(true);$("#daily-rank").onclick=()=>{closeDaily();openRankings();rkTab="challenge";renderRankings();};} }
 function openBooth(){show("#namecard",false); show("#tut",false); $("#daily-content").innerHTML='<div class="booth-welcome"><h3>ใส่ชื่อเล่นก่อนเริ่มทำออเดอร์พิเศษ</h3><p>ยินดีต้อนรับเชฟคนใหม่ พร้อมอบพิซซ่าไหม?</p><input id="booth-name" maxlength="20" placeholder="ชื่อเล่น" autocomplete="off"><button id="booth-start" class="btn jade big daily-cta">เริ่มทำออเดอร์พิเศษ</button></div>'; show("#daily");G.paused=true;$("#booth-start").onclick=()=>{boothName=$("#booth-name").value.trim()||"เชฟเป็ด";startDaily(false);};}
