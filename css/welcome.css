@@ -44,7 +44,7 @@
 .wl-c.on { border-color: #2c7a61; background: var(--grain), #e4f5e8; box-shadow: 0 3px 0 #1e5a47, 0 0 0 4px rgba(111,191,157,.5); transform: translateY(-3px); z-index: 1; } .wl-c.on .ck { transform: scale(1); } 
 @media (hover: hover) { .wl-c:not(.on):hover { transform: translateY(-3px); box-shadow: 0 6px 0 #c99a62; }  }
 .wl-c:active { transform: translateY(1px); box-shadow: 0 1px 0 #c99a62; }
-.wl-cards:not(.one) .wl-c { width: 61.4px; height: var(--r2); } .wl-cards:not(.one) .wl-c.wh { width: calc(50% - 4px); height: var(--r1); flex-direction: row; align-items: center; }
+.wl-cards:not(.one) .wl-c { width: min(61.4px, calc((100% - 28.5px) / 5)); height: var(--r2); } .wl-cards:not(.one) .wl-c.wh { width: calc(50% - 4px); height: var(--r1); flex-direction: row; align-items: center; }
 .wl-cards:not(.one) .wl-c.wh .wl-p img { object-fit: contain; object-position: 50% 100%; } .wl-cards:not(.one) .wl-c.wh .wl-p { flex: 0 0 42%; height: 100%; border-radius: 14px 10px 10px 14px; } .wl-cards:not(.one) .wl-c.wh b { flex: 1; font-size: 19px; line-height: 1.35; } .wl-c b small { font-size: 12.5px; line-height: 1.3; } .wl-cards.one .wl-c b small { display: none; }
 .wl-cards:not(.one) .wl-c.wd b { font-size: 12.5px; letter-spacing: -.2px; }
 .wl-cards.one .wl-c { width: var(--cw); height: var(--ch); } .wl-cards.one .wl-c b { font-size: 15.5px; }
@@ -68,7 +68,7 @@
 body.rm #welcome *, body.rm #welcome *::before { animation: none !important; transition: none !important; }
 
 /* ── Dress-up: the sheet with the characters, and the card a duck gets instead of the wardrobe ── */
-#heropick { z-index: 45; } .hp-card { position: relative; box-sizing: border-box; transform: scale(var(--s)); width: 364px; padding: 40px 13px 14px; text-align: center; background: var(--grain), linear-gradient(#fff9ea, #f9e6c1); border: 3px solid #8f5730; border-radius: 26px; box-shadow: 0 6px 0 #6f4020, 0 14px 30px rgba(50,20,8,.35), inset 0 0 0 4px rgba(255,255,255,.5); }
+#heropick { z-index: 45; } .hp-card { position: relative; box-sizing: border-box; margin: 0 -60px; /* stays centred when the window is narrower than the unscaled card */ transform: scale(var(--s)); width: 364px; padding: 40px 13px 14px; text-align: center; background: var(--grain), linear-gradient(#fff9ea, #f9e6c1); border: 3px solid #8f5730; border-radius: 26px; box-shadow: 0 6px 0 #6f4020, 0 14px 30px rgba(50,20,8,.35), inset 0 0 0 4px rgba(255,255,255,.5); }
 #heropick.w .hp-card { width: 760px; padding: 48px 20px 18px; } .hp-card.in { animation: bubbleIn .32s cubic-bezier(.3,1.6,.5,1); } .hp-card .wl-cards { height: auto; } .hp-card .wl-c, #cr-duck .wl-c { pointer-events: auto; touch-action: manipulation; animation: none; }
 .hp-card p, #cr-duck p { margin: 0; font-size: 14px; line-height: 1.6; color: #6a4636; text-wrap: balance; } .hp-card p { margin: 12px 6px 0; } .hp-card #hp-x { margin-top: 10px; min-width: 130px; min-height: 44px; font-size: 17px; }
 .hp-card .wl-c:focus-visible, #cr-duck button:focus-visible { outline: 3px solid #1e6a5c; outline-offset: 2px; }

@@ -7,7 +7,7 @@ export function serve() { return new Promise(r => { const s = http.createServer(
 export async function open(url, vw, vh, o = {}) { const b = await (o.webkit ? webkit : chromium).launch(o.webkit ? {} : { args: ['--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist'] });
   const c = await b.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: o.dpr || 1, hasTouch: vw < 900, isMobile: !o.webkit && vw < 500 });
   // a returning player unless { fresh: true }: a new one would land on the welcome page (hero: start as that character)
-  await c.addInitScript(([key, fresh, hero]) => { localStorage.setItem('pond.qa.r7', 'enabled'); if (!fresh && !localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ ver: '5c', tut: { seen: {}, off: false }, ...(hero ? { hero } : {}) })); }, [SAVE_KEY, !!o.fresh, o.hero || null]);
+  await c.addInitScript(([key, fresh, hero]) => { localStorage.setItem('pond.qa.r7', 'enabled'); if (!fresh && !localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ ver: '5c', tut: { seen: {}, off: false }, ...(hero ? { hero, ...(hero === 'boy' ? { look: { hair: 'c-hair-messy' } } : {}) } : {}) })); }, [SAVE_KEY, !!o.fresh, o.hero || null]);
   const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push('CONSOLE ' + m.text())); p.on('response', r => r.status() >= 400 && errs.push(r.status() + ' ' + r.url()));
   await p.goto(url); await p.waitForFunction(x => window.__game && window.__game.scene === x && !document.querySelector('#loading'), o.fresh ? 'welcome' : 'title', { timeout: 30000 });
   return { b, c, p, errs }; }
