@@ -1,4 +1,4 @@
-import { PondAI } from './pond-ai.js?v=20261214r24';
+import { PondAI } from './pond-ai.js?v=20261214r25';
 // Native viewport drawer: independent of the game's scaled 390px stage.
 export function createBrain(read, force) {
   const button=document.createElement('button');button.id='ai-brain-button';button.className='ai-quiet hide';button.textContent='AI Brain';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','ai-brain');
