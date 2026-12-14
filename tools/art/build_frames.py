@@ -79,7 +79,12 @@ def build(name,gd=False):
     for key,(r,ey,a,w,wr) in list(rig.items()):
         if key.startswith(name+'-') and 'nk' not in r: r['fy']=round(feet(a)[2]-2.0,1); neck(key,r,ey,name,gd)
 # ── the player's duck chefs: two sheets each (hero-mood-<id>: neutral, happy, meh; hero-wave-<id>: one wing out, one wing up, both up)
-HERO=dict(butter=dict(nk=.505),mallard=dict(nk=.47,vivid=1,lidp=0),berry=dict(nk=.485),mocha=dict(nk=.45,eye=((-6,-2.5,27,29),(5,0,21.5,27))),snow=dict(nk=.5,up=478,eye=((-6,-3,27.5,30),(5.5,-.5,22,28)))) # nk = where the head turns, as a share of the neutral figure's height
+HERO=dict(
+  butter=dict(w=((-75,290,-140,180),(95,285,155,180)),nk=.505),
+  mallard=dict(w=((-75,280,-140,165),(85,285,150,180)),nk=.47,vivid=1,lidp=0),
+  berry=dict(w=((-70,285,-150,190),(95,285,155,200)),nk=.485),
+  mocha=dict(w=((-75,285,-145,180),(105,280,160,175)),nk=.45,eye=((-6,-2.5,27,29),(5,0,21.5,27))),
+  snow=dict(w=((-75,270,-135,170),(85,270,140,175)),nk=.5,up=478,eye=((-6,-3,27.5,30),(5.5,-.5,22,28)))) # nk = where the head turns, as a share of the neutral figure's height; w = hanging wings, shoulder to tip, px right of and above the feet
 EYE_UP=455 # every duck: eyes this many px above the feet, so the bodies are the same size whatever the hat (snow has a longer neck)
 def vivid(a): # the mallard's head came out a little grey: richer green, nothing else
     f=a[...,:3].astype(float); g=np.clip((f[...,1]-np.maximum(f[...,0],f[...,2])-4)/22,0,1)[...,None]; l=(f@np.array([.3,.59,.11]))[...,None]; f=f*(1-g)+((f-l)*1.5+l*1.02)*np.array([.86,1.02,1.12])*g; a=a.copy(); a[...,:3]=f.clip(0,255); return a
@@ -119,6 +124,7 @@ def hero(name,o):
         if e: p=glints(p,e)
         put(f'hero-{name}-{m}',f'hero-{name}-{m}.webp',p,e,ax=feet(p)[0],save=False); Image.fromarray(p).save(A+f'hero-{name}-{m}.webp',quality=90,method=6,exact=True); r=rig[f'hero-{name}-{m}'][0]; r['fy']=round(feet(p)[2]-2.0,1)
         if e: r['e'],r['lid']=whole_eyes(p,e,o); r['es']=[1.2,1.2]
+        if m in ('neutral','happy','meh'): r['w']=[[round(r['ax']+q[0]),round(r['fy']-q[1]),round(r['ax']+q[2]),round(r['fy']-q[3])] for q in o['w']]; r['wr']=26
         top=feet(p)[2]-feet(resize(fs['neutral'],k0))[3]
         r['nk']=[round((e[0]['x']+e[1]['x'])/2 if e else r['ax'],1),round(top+(H-4-top)*o['nk'],1),34]
 names=['na','sali','klah','mali','foo','hoi']; g=['g-'+k for k in 'sunny berry moss momo bobby snowy ash avocado biscuit plum puddle rosie'.split()]
@@ -151,5 +157,6 @@ if hs:
                 dd.rectangle(box,fill=bg); t=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS); x=cx-round(r['ax']*s); y=fy-round(r['fy']*s); sh.paste(t,(x,y),t)
                 if s>.4:
                     for e in r.get('e',[]): dd.ellipse((x+(e[0]-e[2])*s,y+(e[1]-e[3])*s,x+(e[0]+e[2])*s,y+(e[1]+e[3])*s),outline=(255,0,0))
+                    for w in r.get('w',[]): dd.line((x+w[0]*s,y+w[1]*s,x+w[2]*s,y+w[3]*s),fill=(0,0,255))
                     q=r['nk']; dd.line((x+q[0]*s-40,y+q[1]*s,x+q[0]*s+40,y+q[1]*s),fill=(0,0,255))
     sh.save(OUT+'heroes.png')
