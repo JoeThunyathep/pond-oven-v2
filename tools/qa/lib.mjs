@@ -10,6 +10,7 @@ export async function open(url, vw, vh, o = {}) { const b = await (o.webkit ? we
   await c.addInitScript(([key, fresh, hero]) => { localStorage.setItem('pond.qa.r7', 'enabled'); if (!fresh && !localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ ver: '5c', tut: { seen: {}, off: false }, ...(hero ? { hero, ...(hero === 'boy' ? { look: { hair: 'c-hair-messy' } } : {}) } : {}) })); }, [SAVE_KEY, !!o.fresh, o.hero || process.env.START_AS || null]);
   const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push('CONSOLE ' + m.text())); p.on('response', r => r.status() >= 400 && errs.push(r.status() + ' ' + r.url()));
   await p.goto(url); await p.waitForFunction(x => window.__game && window.__game.scene === x && !document.querySelector('#loading'), o.fresh ? 'welcome' : 'title', { timeout: 30000 });
+  await p.addStyleTag({ content: '#wl-go{animation:none!important}' }); // the welcome button's idle pulse: measured at rest
   return { b, c, p, errs }; }
 export const idle = async (p, ms = 500) => { await p.waitForFunction(() => !window.__game.busy, null, { timeout: 15000 }); await p.waitForTimeout(ms); };
 // layout audit: text clipped, elements off the window, panels on top of each other

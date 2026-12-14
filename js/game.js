@@ -1,29 +1,29 @@
-import { unglue } from "./textfix.js?v=20261214r27";
-import { PondAI } from "./pond-ai.js?v=20261214r27";
-import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r27";
-import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r27";
-import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r27";
-import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r27";
-import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r27";
-import { PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, bonusTotal, decorTotal, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r27";
-import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r27";
-import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r27";
-import { prepareTiers, composite } from "./cookbook.js?v=20261214r27";
-import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r27";
-import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r27";
-import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r27";
-import { drawTiltedPizza } from "./pizza3d.js?v=20261214r27";
-import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r27";
-import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r27";
-import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r27";
-import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r27";
-import { createKeyboard } from "./keyboard.js?v=20261214r27";
-import { createWelcome, createHeroPicker } from "./welcome.js?v=20261214r27";
-import { Audio } from "./audio.js?v=20261214r27";
-import { initAccount, openAccount, startPlay, finishPlay, dropPlay } from "./account.js?v=20261214r27";
-import { renderOnline } from "./rankings-online.js?v=20261214r27";
-import { cloudTouch, cloudReady } from "./cloud-save.js?v=20261214r27";
-import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r27";
+import { unglue } from "./textfix.js?v=20261214r28";
+import { PondAI } from "./pond-ai.js?v=20261214r28";
+import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r28";
+import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r28";
+import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r28";
+import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r28";
+import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r28";
+import { PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, bonusTotal, decorTotal, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r28";
+import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r28";
+import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r28";
+import { prepareTiers, composite } from "./cookbook.js?v=20261214r28";
+import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r28";
+import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r28";
+import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt } from "./rig.js?v=20261214r28";
+import { drawTiltedPizza } from "./pizza3d.js?v=20261214r28";
+import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r28";
+import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r28";
+import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r28";
+import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r28";
+import { createKeyboard } from "./keyboard.js?v=20261214r28";
+import { createWelcome, createHeroPicker } from "./welcome.js?v=20261214r28";
+import { Audio } from "./audio.js?v=20261214r28";
+import { initAccount, openAccount, startPlay, finishPlay, dropPlay } from "./account.js?v=20261214r28";
+import { renderOnline } from "./rankings-online.js?v=20261214r28";
+import { cloudTouch, cloudReady } from "./cloud-save.js?v=20261214r28";
+import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r28";
 
 const $ = (s) => document.querySelector(s);
 const cv = $("#cv");
@@ -2971,7 +2971,7 @@ function renderCookbook(anim) {
   h += `<div class="cb-selected-recipe" style="top:${B+66}px"><span>พิซซ่า${rec.th}</span><div>${Object.entries(rec.need).map(([t,n])=>`<span class="cb-ingredient"><img src="${G.toppingIcons[t]}" alt="">${TOPPINGS[t].th} ×${n}</span>`).join("") || '<span class="cb-ingredient">แป้ง · ซอส · ชีส</span>'}</div></div>`;
   h += `<button id="cb-play" class="btn plank cb-play" style="top:${B+150}px">เล่นด่าน ${selected}</button>`;
   // tile bar (icon set C)
-  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r27` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
+  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r28` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
   h += Lt.compact ? `</div>` : `<div class="cb-foot" style="top:${Lt.tilesTop}px">${curN ? `ด่านที่เล่นอยู่: ด่าน ${curN} · ${LV(curN).th}` : "ผ่านครบทุกด่านแล้ว"} · หน้า ${page}/4</div></div>`;
   // r16 (Nadda): the 4-button dock uses the SAME geometry as the homepage (.t-tiles, bottom-centre)
   h += `<div class="tiles t-tiles cb-dock">${tile("t-dress", "tile-dress", "แต่งตัวเชฟ", "Dress up")}${tile("t-tools", "tile-tools", "สกิลเชฟ", "Skills")}${tile("t-ducks", "tile-ducks", "สมุดลูกค้า", "Customers")}${tile("t-rank", "tile-rank", "อันดับ", "Rankings")}</div>`;
@@ -4263,7 +4263,7 @@ function renderLeague() {
     : `${rkIco("star")}<span>ตามหลังอันดับ ${ahead.rank} (<span class="rk-nw">${esc(ahead.chef)}</span>) อยู่ <b>${fmtN(ahead.score - mine.score + (ahead.score === mine.score ? 1 : 0))}</b> คะแนน</span>`;
   $("#rk-me").innerHTML = `<div class="rk-me-top"><span class="rk-pic"><img src="${mine.av}" alt=""></span>
     <span class="rk-who"><b>${esc(mine.chef)}</b><span class="rk-shop">${esc(mine.shop)}</span><em>ลีกเชฟริมบึง${pl ? " · " + pl : ""}</em></span>
-    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r27" alt="">${fmtN(mine.score)}</span></span></div>
+    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r28" alt="">${fmtN(mine.score)}</span></span></div>
     <div class="rk-stats">${rkTab === "challenge" ? `<span>${rkIco("star")}<b>${mine.score}/100</b><small>คะแนนดีที่สุด</small></span><span>${rkIco("flag")}<b>${mine.seconds === 9999 ? "—" : mine.seconds + " วิ"}</b><small>เวลา</small></span><span>${rkIco("coin")}<b>${mine.rank===1?500:mine.rank===2?300:mine.rank===3?150:mine.rank<=10?50:0}</b><small>รางวัลเหรียญ</small></span>` : `<span>${rkIco("star")}<b>${fmtN(mine.stars)}</b><small>ดาวรวม</small></span><span>${rkIco("pizza")}<b>${fmtN(mine.pizzas)}</b><small>พิซซ่าที่อบ</small></span><span>${rkIco("coin")}<b>${fmtN(mine.coins)}</b><small>เหรียญสะสม</small></span>`}</div>
     <div class="rk-chase">${chase}</div>`;
   const row = (r) => `<div data-rank="${r.rank}" class="rk-row${r.me ? " me" : ""}${r.rank <= 3 ? " top" + r.rank : ""}"><span class="rk-n">${r.rank <= 3 ? rkMedal(r.rank) : r.rank}</span>

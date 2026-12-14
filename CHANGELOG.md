@@ -6,6 +6,13 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
 - Settings link to the guide. The game itself is unchanged.
 
+## 20261214r28 · Accounts, cloud save and online rankings · 14 Dec 2026
+- Log in with your email (a 6-digit code, or a password you set later). Always optional: every level plays without an account.
+- Your shop is saved with your account and comes back on any device; play on two devices is joined, and the device's own save is kept as a backup first.
+- Online rankings under an English display name: today, this week, all time and the daily order. The pond league stays, and takes over when the server doesn't answer.
+- Delete your account at any time in Settings. The privacy page is rewritten in Thai and English.
+- Server: `server/` (Cloudflare Worker `pondoven-api` on /api/*, D1), deployed on its own; `PAUSE` switches parts of it off without a game release.
+
 ## 20261214r27 · Choose your chef: a welcome page and seven characters · 14 Dec 2026
 - New players start on a welcome page: choose the chef (a girl, a boy or one of five ducks: เนย, ใบบัว, เบอร์รี, มอคค่า, ปุยหิมะ), then name the chef and the shop. Players with a save never see it.
 - The chosen chef is the one on every page: home, corner badge, recipe map, level end, shop, rankings, share card.
