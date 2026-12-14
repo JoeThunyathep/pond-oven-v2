@@ -4588,7 +4588,7 @@ function wireUI() {
   wireBtn("#btn-pull", () => SCENES.oven.pull());
   wireBtn("#btn-peek", () => peekMemory());
   wireBtn("#btn-undo", () => undoStep());
-  addEventListener("keydown", (e) => { if ((e.key === "z" || e.key === "Z") && (e.ctrlKey || e.metaKey) && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !G.paused && canUndo()) { e.preventDefault(); undoStep(); } });
+  addEventListener("keydown", (e) => { if ((e.key === "z" || e.key === "Z") && (e.ctrlKey || e.metaKey) && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !G.paused && !document.querySelector(".modal:not(.hide)") && canUndo()) { e.preventDefault(); undoStep(); } });
   { const oc = $("#o-chips"); oc.addEventListener("pointerdown", (e) => { if (e.target.closest("#dq-peek")) e.stopPropagation(); });
     oc.addEventListener("click", (e) => { const b = e.target.closest("#dq-peek"); if (!b || b.disabled || !G.dq || G.dq.peeked) return; e.stopPropagation(); audio.tap(); G.dq.peeked = true; G.dq.peekLeft = 4; orderChips(); track("daily_peek", {}); }); }
   wireBtn("#btn-next", () => { if (G.day.daily) { if (G.day.i + 1 < G.day.orders.length) { G.day.i++; goto("order"); } else showDailyResult(); return; } if (G.day.secret) { G.day = null; goto("cookbook"); return; } if (G.day.i + 1 < G.day.orders.length) { G.day.i++; goto("order"); } else goto("dayend"); });

@@ -19,7 +19,7 @@ export function createKeys(ctx) {
   const { G, $ } = ctx, held = new Set(); let on = false, name = "", x = 0, y = 0, down = false, ang = Math.PI / 2, stroke = null;
   const S = () => ctx.scene(), vis = (q) => { const e = $(q); return !!e && e.offsetParent !== null && !e.classList.contains("hide"); };
   const dialog = () => [...document.querySelectorAll(".modal:not(.hide), #intro:not(.hide)")].some((e) => e.offsetParent !== null || getComputedStyle(e).display !== "none");
-  const enter = () => { if (name === G.scene) return; name = G.scene; x = G.L.px; y = G.L.py; down = false; stroke = null; ang = Math.PI / 2; on = false; };
+  const enter = () => { if (name === G.scene) return; name = G.scene; held.clear(); x = G.L.px; y = G.L.py; down = false; stroke = null; ang = Math.PI / 2; on = false; };
   /** where the hand works: sauce and cheese never leave the crust, so a hand over a corner pours at the rim and its row stays straight */
   const at = () => { if (G.scene !== "sauce" && G.scene !== "cheese") return { x, y }; const R = G.L.R * 0.93 * Math.min(1, G.pizza.dough), dx = x - G.L.px, dy = y - G.L.py, d = Math.hypot(dx, dy), k = d > R ? R / d : 1; return { x: G.L.px + dx * k, y: G.L.py + dy * k }; };
   const lift = () => { if (down) { down = false; S().up?.(at()); } };
@@ -38,9 +38,9 @@ export function createKeys(ctx) {
     if (G.tut && vis("#tut")) { if (!e.repeat) ctx.tutHide(); return; } // the first key closes the tutorial card
     if (!on) { on = true; const h = HINT[G.scene]; if (h && !(G.scene === "oven" && G.ov.phase !== "load")) ctx.toast(h[0], h[1]); }
     if (k === "Enter") { if (!e.repeat) { lift(); ctx.done(); } return; }
-    if (k === "Backspace") { ctx.undo(); return; }
+    if (k === "Backspace") { if (!e.repeat) ctx.undo(); return; }
     if (G.scene === "dough") { const d = DIR[k] || (k === " " ? [0, -1] : null); if (d && !stroke) { stroke = { d, t: 0 }; S().down({ x: G.L.px, y: G.L.py }); } return; }
-    if (G.scene === "toppings" && /^[1-9]$/.test(k)) { const t = G.L.trays[+k - 1]; if (t && !down) { S().down({ x: t.x, y: t.y }); S().up({ x: t.x, y: t.y }); } return; }
+    if (G.scene === "toppings" && /^[1-9]$/.test(k)) { const t = G.L.trays[+k - 1]; if (t && !down && !e.repeat) { S().down({ x: t.x, y: t.y }); S().up({ x: t.x, y: t.y }); } return; }
     if (G.scene === "oven") { if (e.repeat) return; if (G.ov.phase === "load" && (k === "ArrowUp" || k === " ")) S().slideIn(); else if (G.ov.phase === "bake" && (k === " " || k === "ArrowDown")) S().pull(); return; }
     if (G.scene === "slice" && k === " ") { if (!e.repeat) cut(); return; }
     held.add(k);
@@ -49,6 +49,7 @@ export function createKeys(ctx) {
   function update(dt) {
     if (!STEPS.includes(G.scene)) { if (name) { name = ""; on = false; held.clear(); stroke = null; down = false; } return; }
     if (!on || name !== G.scene) return;
+    if ((held.size || down || stroke) && dialog()) { drop(); return; }
     if (stroke) { stroke.t += dt / 0.22; const r = Math.min(1, stroke.t) * G.L.R * 1.05; x = G.L.px + stroke.d[0] * r; y = G.L.py + stroke.d[1] * r; S().move({ x, y }); if (stroke.t >= 1) { stroke = null; S().up({ x, y }); } return; }
     let vx = 0, vy = 0; for (const k of held) if (DIR[k]) { vx += DIR[k][0]; vy += DIR[k][1]; }
     if (G.scene === "slice") { ang = (ang + (vx || vy) * dt * 1.1 + Math.PI) % Math.PI; return; }
@@ -64,5 +65,6 @@ export function createKeys(ctx) {
     if (G.scene === "dough" ? stroke : G.scene !== "oven") { const p = at(); ctx.drawHand(c, p.x, p.y, 1, 0); }
   }
   addEventListener("keydown", press); addEventListener("keyup", release); addEventListener("blur", drop);
+  addEventListener("click", (e) => { if (e.detail > 0 && STEPS.includes(G.scene)) e.target.closest?.("button")?.blur(); }); // a button pressed with the mouse gives Space and Enter back to the pizza
   return { update, draw, drop: () => { drop(); on = false; }, active: () => on };
 }
