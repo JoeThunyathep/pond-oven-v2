@@ -1100,6 +1100,7 @@ function txt(th, en) { return uiLang() === "en" ? (en || th) : th; }
 function setUiLang(l) {
   document.documentElement.setAttribute("lang", String(l || "th").toLowerCase().startsWith("en") ? "en" : "th");
   if (buyAsk) fillBuyCard(buyAsk.mode, buyAsk.info);
+  if (G.scene === "decor") decorate.render();
   return uiLang();
 }
 function fillBuyCard(mode, { th, en = "", price, img = "" }) {
@@ -3196,7 +3197,7 @@ function slotHTML(kind) {
   const pd = kind === "decor" && save.decorEq === "decor-none" ? placedDecor() : [];
   if (pd.length) return `<div class="slot"><img src="${itemImg(pd[0])}" alt=""><span><b>${pd[0].th}</b><span class="sl"><em>${pd.length > 1 ? `วางอยู่ ${pd.length} ชิ้น` : "วางในร้านอยู่"}</em></span></span></div>`;
   const it = shopItem(equippedId(kind)) || shopItem(kind === "decor" ? "decor-none" : kind + "-classic"), t = tierOf(save, it.id);
-  const line = PERKS[it.id] ? `${STAT_ICON[PERKS[it.id].ico]}<em>${perkLine(it.id, t).replace(/^[^+−\d]*/, "")}</em>` : `<em>${it.price ? "ของแต่งสวย" : "ของเริ่มต้น"}</em>`;
+  const line = PERKS[it.id] ? `${STAT_ICON[PERKS[it.id].ico]}<em>${kind === "decor" ? "+" + Math.round(PERKS[it.id].tiers[Math.max(1, t) - 1] * 100) + "%" : perkLine(it.id, t).replace(/^[^+−\d]*/, "")}</em>` : `<em>${it.price ? "ของแต่งสวย" : "ของเริ่มต้น"}</em>`;
   return `<div class="slot">${it.img || kind === "hat" ? `<img src="${itemImg(it)}" alt="">` : `<span class="slot-empty"><img src="${imgURL("ui/ico-empty")}" alt=""></span>`}<span><b>${it.th}</b><span class="sl">${line}</span></span></div>`;
 }
 // loop r1: one atmosphere line per cosmetic card ("ไม่มีพลัง" is said once in the tab header instead of on every row)

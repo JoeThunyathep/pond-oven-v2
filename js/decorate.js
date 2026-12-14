@@ -22,10 +22,11 @@ const ROOMS = {
     "decor-stool": { x: 372, y: 928, h: 152, floor: 1 }, "decor-cat": { x: 1192, y: 928, h: 152, floor: 1 }, "decor-lotus": { x: 1366, y: 930, h: 154, floor: 1 } } },
   port: { img: "bg-shop-portrait", wall: 46, awning: 108, base: 1232, oven: [769, 684, 99], spots: { // phone and tablet: home and the decorating page
     "decor-bunting": { x: 262, y: 396, h: 72, hang: 1 }, "decor-lantern": { x: 506, y: 352, h: 250, hang: 1 }, "decor-painting": { x: 668, y: 416, h: 158, hang: 1 },
-    "decor-herb": { x: 596, y: 828, h: 128 }, "decor-stool": { x: 372, y: 1046, h: 170, floor: 1 }, "decor-cat": { x: 520, y: 1050, h: 176, floor: 1 }, "decor-lotus": { x: 668, y: 1046, h: 162, floor: 1 },
+    "decor-herb": { x: 596, y: 828, h: 128 }, "decor-stool": { x: 346, y: 1044, h: 166, floor: 1 }, "decor-cat": { x: 482, y: 1050, h: 172, floor: 1 }, "decor-lotus": { x: 614, y: 1044, h: 154, floor: 1 },
     "decor-board": { x: 226, y: 1222, h: 206, floor: 1 }, "decor-lemon": { x: 846, y: 1062, h: 310, floor: 1 } } },
 };
 const shown = (save, id) => { const it = item(id); return !!it && (it.cosmetic ? !!save.owned[id] && !save.decorOff[id] : save.decorEq === id); };
+const BONUS_EN = { coinMult: "Coins from every tray", patience: "Bonus time on hard levels", doughTol: "Easier dough", bakeWindow: "Wider perfect bake", sauceRing: "Wider sauce ring", sauceSpeed: "Faster sauce", bonusToppingChance: "Chance of bonus herbs" }; // perks.js has the Thai lines only
 const POP = 0.46, OUT = 0.2, SPIN = (id) => id.length * 1.7;
 
 /** where piece `id` is drawn when painting `room` lies at R {x, y, k}; kept whole inside view v (stage px) when one is given */
@@ -118,7 +119,7 @@ export function createDecorate(api) {
 
   // ── tray ──
   const coin = `<img src="${imgURL("ui/ui-coin")}" alt="">`, star = `<img src="${imgURL("ui/ui-star")}" alt="">`;
-  function bonus(it, long) { const P = PERKS[it.id], t = Math.max(1, tierOf(save(), it.id)); if (P) return long ? perkLine(it.id, t) : "+" + Math.round(P.tiers[t - 1] * 100) + "%"; const D = DECOR_PERKS[it.id]; return D ? (long ? decorLine(it.id) : "+" + Math.round(D.v * 100) + "%") : ""; }
+  function bonus(it, long) { const P = PERKS[it.id], t = Math.max(1, tierOf(save(), it.id)); const D = P || DECOR_PERKS[it.id], v = D ? "+" + Math.round((P ? P.tiers[t - 1] : D.v) * 100) + "%" : ""; return !D || !long ? v : txt(P ? perkLine(it.id, t) : decorLine(it.id), `${BONUS_EN[D.stat]} ${v}`); }
   const price = (it) => (PERKS[it.id] ? PERKS[it.id].cost[0] : it.price);
   let thumbs = {};
   function cornerThumb(c) { // a little window onto the room with that corner on
@@ -150,7 +151,7 @@ export function createDecorate(api) {
   const uiEn = (it) => (api.lang() === "en" ? "" : `<i class="dc-en">${it.en}</i>`);
   function render() {
     const row = $("#dc-row"), x = row.scrollLeft;
-    document.querySelectorAll("#dc-tabs .tab").forEach((b) => { b.classList.toggle("on", b.dataset.k === S.tab); b.setAttribute("aria-pressed", b.dataset.k === S.tab); });
+    document.querySelectorAll("#dc-tabs .tab").forEach((b) => { b.classList.toggle("on", b.dataset.k === S.tab); b.setAttribute("aria-pressed", b.dataset.k === S.tab); b.textContent = b.dataset.k === "corner" ? txt("มุมพิเศษ", "Corners") : txt("ของแต่งร้าน", "Decorations"); });
     row.innerHTML = cards(); row.scrollLeft = x; $("#dc-info").innerHTML = info(); $("#decor").classList.toggle("folded", S.folded);
     show("#dc-tag", !!S.try); $("#dc-tag").textContent = txt("ลองวางดู", "Preview"); $("#dc-fold").setAttribute("aria-label", txt("พับถาด ดูร้านเต็มจอ", "Fold the tray")); $("#dc-open b").textContent = txt("ของแต่ง", "Decorate");
     if (S.sel) reveal(row.querySelector(`[data-id="${S.sel}"]`)); edges();
@@ -229,5 +230,5 @@ export function createDecorate(api) {
   }
   /** QA: client px of every visible piece and of the tray */
   const geom = () => { const o = {}; for (const id of visible()) { const q = rect(id), a = api.toClient(q.x, q.y), b = api.toClient(q.x + q.w, q.foot); o[id] = { x: a.x, y: a.y, r: b.x, b: b.y }; } return { pieces: o, tray: api.toClient(0, trayTop()).y, try: S.try, sel: S.sel, folded: S.folded, moving: S.ct < 1 || S.anim.size > 0 }; };
-  return { scene, layout, bought, wire, geom, placed: () => PIECES.filter((p) => shown(save(), p.id)) };
+  return { scene, layout, bought, wire, geom, render, placed: () => PIECES.filter((p) => shown(save(), p.id)) };
 }
