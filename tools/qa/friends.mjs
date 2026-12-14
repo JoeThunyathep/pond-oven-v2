@@ -12,7 +12,7 @@ const guests = ['sunny', 'berry', 'moss', 'momo', 'bobby', 'snowy', 'biscuit', '
 ok('every friend has five letters, Thai and English', [...regulars, ...guests].every((id) => [1, 2, 3, 4, 5].every((h) => { const l = letter(id, h); return l && l.th.length > 20 && l.en.length > 20 && !/[{}]|undefined/.test(l.th + l.en) && !/✦✧✨/.test(l.th + l.en); })));
 ok('neighbouring guests never share a letter', [1, 2, 3, 4, 5].every((h) => guests.every((id, i) => i === 0 || letter(id, h).th !== letter(guests[i - 1], h).th)));
 ok('no letter past the fifth heart', letter('na', 6) === null && letter('nobody', 1) === null);
-ok('favourites come from the data', favOf('na').map((f) => f.th).join() === 'ผักรวม,ข้าวโพดหวาน', favOf('na').map((f) => f.th).join());
+ok('favourites come from the data', favOf('na').map((f) => f.th).join() === 'ผักรวม,ข้าวโพดหวาน,บึงบัว', favOf('na').map((f) => f.th).join());
 
 const sizes = [[390, 844], [360, 640], [1000, 864], [1258, 1000], [1920, 1080]];
 const SAVE = 'dkp.save.v1';
