@@ -12,6 +12,7 @@ From 130 pizzas made by three imperfect players (a careful one, an average one, 
 - A missing topping is named before you go on, and again on the result page. It cost the third star without a word. A topping dropped on the crust, and sauce on the crust, say so too.
 - "To practise" names the step that cost the most points, on the result page and at the end of a level. Guests speak their own lines again instead of asking for more toppings on a perfect pizza.
 - Mood orders no longer replace a tray with a special request, the royal order or a tray you try again. "Lots of cheese" in a mood order fills the bar like the cheese request does.
+- Cheese also falls along a quick stroke, so a fast hand covers the pizza instead of leaving a few shreds.
 - The Done button lights up when the step is good enough: sauce and cheese at 70%, dough at the ring, every cut made.
 - Daily order: each missing or extra piece costs 3 points and a wrong number of slices 8, so remembering the recipe matters.
 - Timed levels (16 to 20) have shorter times, and the bonus needs at least one star.

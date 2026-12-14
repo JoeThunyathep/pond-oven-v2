@@ -2083,7 +2083,13 @@ SCENES.cheese = {
     if (at) drawCheeseBlock(c, at.x, at.y - 40, at.hint ? 0.88 : 1);
   },
   down(p) { G.ptr = { ...p, t0: G.t }; G.emitT = 0.03; buzz(5); audio.cheeseA(); },
-  move(p) { if (G.ptr) { if (Math.hypot(p.x - G.ptr.x, p.y - G.ptr.y) > 1.5) audio.cheeseA(); G.ptr.x = p.x; G.ptr.y = p.y; } }, // one grater stroke per ≥90 ms of movement
+  move(p) {
+    const h = G.ptr; if (!h) return; const L = G.L, P = G.pizza, d = Math.hypot(p.x - h.x, p.y - h.y); if (d > 1.5) audio.cheeseA();
+    // r30: cheese also falls along the way, not only with time, so a quick stroke leaves a trail instead of a few shreds
+    const step = L.R * 0.06; let k = step - (h.run || 0); h.run = ((h.run || 0) + d) % step;
+    for (; k <= d && P.falling.length < 160; k += step) { const q = k / d, a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 0.14, c = toU({ x: lerp(h.x, p.x, q), y: lerp(h.y, p.y, q) }); P.falling.push({ u: c.u + Math.cos(a) * r, v: c.v + Math.sin(a) * r - 0.02, t: 0, dur: 0.18 + Math.random() * 0.12, rot: Math.random() * TAU, len: 0.05 + Math.random() * 0.04 }); }
+    h.x = p.x; h.y = p.y;
+  }, // one grater stroke per ≥90 ms of movement
   up() {
     // quick taps barely drop any cheese: remind the player it's press-and-hold
     if (G.ptr && G.t - G.ptr.t0 < 0.22 && (!G.holdHintT || G.t - G.holdHintT > 4)) { G.holdHintT = G.t; toast("กดค้างไว้นะ แล้วค่อยลาก", "Press and hold, then drag", "warn"); }
