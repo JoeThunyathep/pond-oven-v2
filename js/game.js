@@ -634,6 +634,7 @@ const duckH = (d) => DUCK_H * d.scale * (d.look === HUMAN && heroDuck() ? 0.86 :
 // ── r20: living characters (rig.js). Ducks swap to their drawn hello / cheer frames; the layered human chef lifts her own arms (any outfit). ──
 function loadPoses(sprite) { if (sprite !== "human" && sprite !== "chef") loadLazy(POSES.map((m) => `${sprite}-${m}`).filter(rigFor)); }
 const CHEF_RIG = { u: 1000, ax: 275, fy: 994, e: [[225, 222, 29, 31], [326, 220, 28, 31]], nk: [275, 312, 40], es: [1.12, 1.16], w: [[190, 385, 100, 600], [360, 385, 450, 600]], wr: 46 };
+const BOY_EYES = [[224, 221.5, 29, 30], [331, 219, 27.5, 30]]; // his eyes sit a little further apart
 // Her arm is one bendable strip: the painted arm is straightened along its bone once per outfit, then laid along a curved bone every frame, so sleeve,
 // skin and pencil outline bend together at the shoulder and the elbow without a seam.
 const ARM = { axis: [[197, 350], [172, 412], [147, 480], [117, 550], [92, 632]], poly: [[176, 336], [204, 334], [222, 368], [219, 424], [210, 446], [206, 454], [198, 500], [185, 560], [166, 655], [40, 655], [50, 520], [120, 402], [150, 356]], hw: 62, ds: 3 };
@@ -681,7 +682,7 @@ const hh = 7 + 15 * k, M = new Path2D(); M.moveTo(-16, -1); M.quadraticCurveTo(0
 /** what to draw for duck d right now: { im, R, m } (R = null → plain sprite) */
 function livePose(d) {
   const k = d.look.sprite, m = poseOf(d.actor, d.mood);
-  if (k === "human") { const art = chefArt(save.look); if (!art) return { im: IMG.chef, R: null, m }; const im = chefFrame(art, d.actor); if (im !== art) { m.wl = 0; m.wr = 0; } else { m.wl *= 0.5; m.wr *= 0.5; } return { im, R: { ...CHEF_RIG, lid: chefParts(art).lid }, m }; }
+  if (k === "human") { const art = chefArt(save.look); if (!art) return { im: IMG.chef, R: null, m }; const im = chefFrame(art, d.actor); if (im !== art) { m.wl = 0; m.wr = 0; } else { m.wl *= 0.5; m.wr *= 0.5; } return { im, R: { ...CHEF_RIG, ...(heroBody() === "chef/l-body" ? null : { e: BOY_EYES }), lid: chefParts(art).lid }, m }; }
   if (k === "chef") return { im: IMG.chef, R: null, m };
   let key = m.frame && IMG[`${k}-${m.frame}`] ? `${k}-${m.frame}` : "";
   if (!key) { if (m.frame) { m.wl = m.wr = 0.2 * m.wv; } const md = d.actor.talk > 0 && d.mood === "neutral" ? "happy" : d.mood; key = IMG[`${k}-${md}`] ? `${k}-${md}` : IMG[`${k}-neutral`] ? `${k}-neutral` : `${k}-happy`; }
