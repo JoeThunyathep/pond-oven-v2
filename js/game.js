@@ -357,6 +357,7 @@ function layoutTrays() {
   $('#ai-pantry').style.top=(L.trayY-72)+'px';
   { const n=Math.ceil(pantry().length/5), k=G.order?.pantryPage||0; $('#ai-pantry').textContent=n>2 ? `ชามชุดต่อไป ${k+1}/${n} ›` : k ? '‹ กลับหน้าผักริมบึง' : 'หน้าชุดพิเศษ ›'; }
   lab.style.top = (L.trayY + 34) + "px";
+  lab.classList.toggle("six", n > 5);
   lab.innerHTML = L.trays.map((t) => `<span style="left:${t.x}px">${TOPPINGS[t.type].label || TOPPINGS[t.type].th}</span>`).join("");
 }
 function extents(sc = 1) { return { x0: -G.ox / G.s, y0: -G.oy / G.s, x1: (G.vw - G.ox) / G.s, y1: (G.vh - G.oy) / G.s }; }
@@ -1391,6 +1392,7 @@ function orderChips() {
   // off-recipe toppings currently on the pizza: red chip with a slash (they cost points until dragged off)
   if (live) for (const t in counts) if (!(t in need)) chips.push(`<span class="chip wrong" data-t="${t}"><img src="${G.toppingIcons[t]}" alt="">×${counts[t]}</span>`);
   const two = half.on(), reqs = G.order.reqs.filter((r) => !two || r.type !== "half").map((r) => `<span class="chip req">${reqIcon(r)}<em>${reqText(r).th}</em></span>`); // the two rows say it already
+  $("#order").classList.toggle("two", two);
   $("#o-chips").innerHTML = two ? half.chips(live, chips.slice(Object.keys(need).length).join(""), reqs.join("")) : chips.join("") + reqs.join("");
   // the order panel may wrap to two chip rows: keep the instruction card just below it
   placeInstr();
@@ -1590,7 +1592,7 @@ function startCustomer() {
   G.score = null;
   G.lastSay = 0;
   drawFace(def);
-  $("#o-name").innerHTML = `<span class="o-who"><b>${def.th}</b></span><span class="o-rc">${recipeName(order).th}</span>`; // loop r1: name line + recipe line (no dangling "ลุงนา ·")
+  $("#o-name").innerHTML = `<span class="o-who"><b>${def.th}</b></span><span class="o-rc">${order.halves ? "พิซซ่าครึ่ง-ครึ่ง" : RECIPES[order.recipe].th}</span>`; // loop r1: name line + recipe line (no dangling "ลุงนา ·")
   if(order.craving) $('#o-name .o-rc').textContent=order.craving.tag;
   orderChips();
 }
@@ -1609,7 +1611,7 @@ function fillBubble(def, order) {
   const [th, en] = orderLine(def, order);
   $("#b-line").textContent = th; $("#b-line-en").textContent = en;
   $("#rc-th").textContent = "พิซซ่า" + rec.th; $("#rc-en").textContent = rec.en;
-  const items = Object.entries(order.need).map(([t, n]) => `<div class="rc-item"><img src="${G.toppingIcons[t]}" alt=""><b>×${n}</b><span>${TOPPINGS[t].th}</span></div>`);
+  const items = Object.entries(order.need).map(([t, n]) => `<div class="rc-item"><img src="${G.toppingIcons[t]}" alt=""><b>×${n}</b><span>${TOPPINGS[t].label || TOPPINGS[t].th}</span></div>`);
   $("#rc-items").innerHTML = order.halves && !order.craving ? half.card() : items.join(""); if (order.halves) { $("#rc-th").textContent = "พิซซ่าครึ่ง-ครึ่ง"; $("#rc-en").textContent = rec.en; }
   $("#rc-reqs").innerHTML = order.reqs.filter((r) => r.type !== "half").map((r) => { const t = reqText(r); return `<div class="rq">${reqIcon(r)}<span>${t.th}<small>${t.en}</small></span></div>`; }).join("");
   $("#rc-reqs").classList.toggle("hide", !$("#rc-reqs").childElementCount);
@@ -3074,7 +3076,7 @@ function renderCookbook(anim) {
     <button class="cb-tab r${page >= end ? " off" : ""}${toCur === "r" ? " has-cur" : ""}" id="cb-next" style="top:${tabY}px" aria-label="next page"><img src="${UI("ui-tabR")}" alt="">${toCur === "r" ? `<i class="tab-dot"></i>` : ""}</button>`;
   if (toCur) h += `<span class="tab-hint lab ${toCur}" style="top:${tabY - 8}px"><b class="ink">${toCur === "r" ? "ด่านที่เล่นอยู่ →" : "← ด่านที่เล่นอยู่"}</b></span>`;
   // recipe banner B
-  const B = Lt.bannerTop, rec = { th: recipeName(selectedOrder).th, need: selectedOrder.halves ? selectedOrder.need : RECIPES[selectedOrder.recipe].need };
+  const B = Lt.bannerTop, rec = { th: selectedOrder.halves ? "ครึ่ง-ครึ่ง" : RECIPES[selectedOrder.recipe].th, need: selectedOrder.halves ? selectedOrder.need : RECIPES[selectedOrder.recipe].need };
   h += `<div class="cb-recipe-frame" style="top:${B-14}px;height:${Lt.compact ? 338 : 250}px"></div>`;
   h += `<div class="bn-strip" style="top:${B + 56}px"></div>
     <div class="bn-ribbon" data-level="${selected}" style="top:${B}px"><b class="ink">ด่าน ${selected} · ${LV(selected).th}</b></div>`;
@@ -3320,7 +3322,7 @@ SCENES.dayend = {
     $("#de-new").classList.toggle("hide", !opened && !gotRec);
     const canNext = stars >= 1 || (save.days[D.n] || 0) >= 1;
     show("#btn-de-next", canNext);
-    $("#btn-de-next").innerHTML = D.n >= DAY_COUNT ? "ดูตำรา<small>Cookbook</small>" : firstClear && d.royal ? "เข้าเฝ้าราชา<small>See the King</small>" : "ด่านต่อไป<small>Next level</small>";
+    $("#btn-de-next").innerHTML = D.n >= DAY_COUNT ? "ดูตำรา<small>Cookbook</small>" : firstClear && d.royal ? "พบราชา<small>See the King</small>" : "ด่านต่อไป<small>Next level</small>";
     $("#btn-de-retry").classList.toggle("mint", stars === 0); $("#btn-de-retry").classList.toggle("cream", stars > 0);
     $("#btn-de-retry").innerHTML = stars <= 2 ? "ลองใหม่ให้ดีขึ้น<small>Try for more stars</small>" : "เล่นอีกครั้ง<small>Retry</small>";
     $("#de-daily").innerHTML = (G.questDone = [...(G.questDone || []), ...(G.questKeep || [])], G.questKeep = null, G.questDone && G.questDone.length) ? `<div class="dg done"><span class="dg-txt"><b>ราชโองการสำเร็จ ${G.questDone.length} ข้อ</b><small>ไปรับรางวัลที่กระดานราชโองการ</small></span></div>` : "";

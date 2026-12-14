@@ -234,10 +234,10 @@ export function recipeName(order) {
 export function helloLine(def, order, back, seed = 0) {
   const ok = (c) => !c || ((!c.top || c.top in order.need) && (!c.req || c.req.every((t) => order.reqs.some((r) => r.type === t))) && (!c.back || back));
   const fits = def.hello.filter((h) => ok(h[2]));
-  const spec = (c) => (c ? (c.top ? 1 : 0) + (c.req ? c.req.length : 0) + (c.back ? 1 : 0) : 0);
+  const spec = (c) => (c ? (c.top ? 1 : 0) + (c.req ? c.req.length + (c.req.includes("half") ? 3 : 0) /* half and half is always said */ : 0) + (c.back ? 1 : 0) : 0);
   const best = Math.max(...fits.map((h) => spec(h[2])));
   const special = best > 0 ? fits.filter((h) => spec(h[2]) === best) : [];
-  const list = special.length && seed % 3 !== 2 ? special : fits;
+  const list = special.length && (seed % 3 !== 2 || order.halves) ? special : fits;
   const [th, en] = list[seed % list.length];
   const R = recipeName(order), [A, B] = (order.halves || []).map((h) => RECIPES[h.recipe]);
   const n = String(order.reqs.find((r) => r.type === "slices")?.n ?? 8);
