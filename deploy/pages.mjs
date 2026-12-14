@@ -125,6 +125,7 @@ ${LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE + PATH[l]}"
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico?v=${V}" sizes="any">
 <link rel="apple-touch-icon" href="/assets/meta/icon-180.png">
+<link rel="preload" href="/assets/img/guide/logo.webp" as="image" fetchpriority="high">
 <link rel="preload" href="/assets/fonts/KabKabRounded-Regular.woff2?v=${V}" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">${JSON.stringify(schema(lang)).replace(/</g, '\\u003c')}</script>
 <style>
@@ -132,12 +133,12 @@ ${LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE + PATH[l]}"
 @font-face{font-family:Pond;src:url(/assets/fonts/KabKabRounded-Bold.woff2?v=${V}) format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:#7d4a2c url(/assets/img/table-wood.webp) center top/min(1100px,220vw) auto;color:#4a2212;font:400 1.125rem/1.7 Pond,sans-serif}
+body{background:#7d4a2c url(/assets/img/guide/wood.webp) center top/min(1100px,220vw) auto;color:#4a2212;font:400 1.125rem/1.7 Pond,sans-serif}
 img{display:block;max-width:100%;height:auto}
 ul,ol{list-style:none;padding:0}
 a{color:#1f5c4d}
 :focus-visible{outline:3px solid #2a8c7a;outline-offset:3px;border-radius:8px}
-.shop{position:relative;background:#d18b72 url(/assets/img/bg-shop-wide.webp) center 62%/cover;padding:16px 16px 92px;text-align:center}
+.shop{position:relative;background:#d18b72 url(/assets/img/guide/shop.webp) center 62%/cover;padding:16px 16px 92px;text-align:center}
 .bar{display:flex;justify-content:space-between;align-items:center;max-width:1040px;margin:auto}
 .home{display:block;width:58px}
 .tag{display:inline-grid;place-items:center;min-width:128px;min-height:46px;padding:0 20px 3px 34px;background:url(/assets/img/ui/tag-dark.webp) center/100% 100%;color:#4a2212;text-decoration:none;font-weight:700;font-size:1rem}
@@ -186,7 +187,7 @@ footer a{display:inline-block;padding:8px 14px;color:#fff3dc}
     <a class="home" href="/" aria-label="${esc(c.home)}">${img('ui/ui-home.webp', 176, 176, '', '')}</a>
     <a class="tag" href="${PATH[other]}" hreflang="${other}" lang="${other}">${c.other}</a>
   </nav>
-  <a href="/">${img(`ui/logo.webp?v=${V}`, 1100, 673, 'Pond Oven', ' class="logo" fetchpriority="high"')}</a>
+  <a href="/">${img('guide/logo.webp', 660, 404, 'Pond Oven', ' class="logo" fetchpriority="high"')}</a>
 </header>
 <main>
   <h1>${esc(c.h1)}</h1>
@@ -255,10 +256,11 @@ const llms = `# Pond Oven
 
 > ${e.lead}
 
-- Play: ${SITE}/ (free, in the browser)
-- Guide: ${SITE}${PATH.en} (English), ${SITE}${PATH.th} (Thai)
+- [Play Pond Oven](${SITE}/): free, in the browser
+- [Guide in English](${SITE}${PATH.en}): how to play, the duck guests and every recipe
+- [คู่มือภาษาไทย](${SITE}${PATH.th}): วิธีเล่น ลูกค้าเป็ด และสูตรพิซซ่าทั้งหมด
 - Tagline: ${TAGLINE_EN} / ${TAGLINE_TH}
-- Made by: AspireHaus, https://aspire-haus.com/
+- Made by [AspireHaus](https://aspire-haus.com/)
 
 ## Questions
 

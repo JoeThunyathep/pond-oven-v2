@@ -22,7 +22,8 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
 The game is one canvas, so its words live in the guide: `/guide` (Thai) and `/en/guide` (English), plus `/sitemap.xml` and `/llms.txt`.
 `deploy/pages.mjs` writes all four into `deploy/dist` at every build; nothing to commit. Guests, recipes, toppings, steps and level names
 come from `js/content.js`, `js/config.js` and `js/levels/book01.js`. The text around them is `COPY` in `pages.mjs`: change it when the price,
-the books, an account or the devices change. The settings page and the `<noscript>` text link to the guide. Look at it with
+the books, an account or the devices change. Its logo, shop and table are smaller copies in `assets/img/guide/`
+(redo them with cwebp when the originals change). The settings page and the `<noscript>` text link to the guide. Look at it with
 `./deploy/build.sh && cd deploy && npx wrangler@latest dev`.
 
 ## Checks before a release
