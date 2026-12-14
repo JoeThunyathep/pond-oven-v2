@@ -27,3 +27,4 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
 ## Release
 Bump the version, add a CHANGELOG entry, run the checks, then `./deploy/build.sh && (cd deploy && npx wrangler@latest deploy)`.
 Roll back with `npx wrangler@latest rollback <version id>` in `deploy/`.
+Pushing to `main` is always fine without asking (Joe, 2026-12-14). A push does not change the live game: the Worker has no Git link, only the deploy command above does.
