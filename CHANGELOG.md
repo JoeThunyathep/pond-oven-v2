@@ -14,6 +14,7 @@ From 130 pizzas made by three imperfect players (a careful one, an average one, 
 - Mood orders no longer replace a tray with a special request, the royal order or a tray you try again. "Lots of cheese" in a mood order fills the bar like the cheese request does.
 - Cheese also falls along a quick stroke, so a fast hand covers the pizza instead of leaving a few shreds.
 - The Done button lights up when the step is good enough: sauce and cheese at 70%, dough at the ring, every cut made.
+- Daily order: each missing or extra piece costs 3 points and a wrong number of slices 8, so remembering the recipe matters.
 - Timed levels (16 to 20) have shorter times, and the bonus needs at least one star.
 - Guests do something while they wait: smell the oven, look around, sway, greet the chef, who waves back. On short phones a message goes below the pizza instead of over the instruction. The new-outfit message no longer covers the stars.
 - At the end of a level the chef dances for three stars, nods for one or two, and shakes it off and waves for none.

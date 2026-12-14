@@ -90,8 +90,14 @@ export function evaluatePizza(P, craving = null) {
   if(rays.length) {const ideal=2*Math.PI/rays.length; const dev=rays.reduce((s,a,i)=>s+Math.abs((rays[(i+1)%rays.length]+(i===rays.length-1?2*Math.PI:0)-a)-ideal),0)/(2*Math.PI);
     even=clamp(1-dev)*clamp(1-cuts.reduce((s,k)=>s+Math.abs(k.off||0),0)/cuts.length*2);}
   const breakdown=[['flavor','รสตรงใจ',pct(alignment),.32],['spatial','จัดวางสวย',spatial.score,.24],['harmony','ซอสชีสลงตัว',pct(harmony),.18],['bake','อบพอดี',pct(precision),.16],['slice','หั่นเท่ากัน',pct(even),.1]].map(([id,label,score,weight])=>({id,label,score,weight}));
-  const total=Math.min(bake>1.2?64:100,Math.round(breakdown.reduce((s,d)=>s+d.score*d.weight,0)));
   const counts={};tops.forEach(t=>counts[t.type]=(counts[t.type]||0)+1);
+  // r31: an order with a recipe (the daily ones) is checked piece by piece: 3 points for each missing or extra piece (30 at most), 8 for a wrong slice number
+  let off=0;
+  if(C.secret&&C.need) { const d=Object.fromEntries([...new Set([...Object.keys(C.need),...Object.keys(counts)])].map(k=>[k,(counts[k]||0)-(C.need[k]||0)])), lack=Object.keys(d).filter(k=>d[k]<0), more=Object.keys(d).filter(k=>d[k]>0);
+    off=Math.min(30,3*Object.values(d).reduce((s,v)=>s+Math.abs(v),0));
+    if(lack.length&&!misses.some(m=>m.startsWith('ยังขาด'))) misses.push('ยังขาด'+lack.map(k=>`${NAMES[k]||k} ${-d[k]} ชิ้น`).join(' ')); else if(more.length) misses.push('มี'+(NAMES[more[0]]||more[0])+'เกินมา');
+    if(cuts.length&&C.slices&&cuts.length*2!==C.slices) {off+=8;misses.push(`อยากได้ ${C.slices} ชิ้น`);} }
+  const total=Math.max(0,Math.min(bake>1.2?64:100,Math.round(breakdown.reduce((s,d)=>s+d.score*d.weight,0))-off));
   const main=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).slice(0,2).map(t=>NAMES[t]||'').join('');
   const dishName=`พิซซ่า${main||(sauce>.1?'ซอส':'แป้ง')}${cheese>.5?'ชีส':''}${bake>1.2?'เกรียม':bake>=1?'กรอบ':'อุ่น'}${C.moodName||'ริมบึง'}`;
   const placement = !tops.length ? '… ถาดยังโล่งรอหน้าอร่อย' : tops.length === 1 ? 'ยังมีที่ให้เพื่อนอีกเยอะ' : spatial.side ? `กองทาง${spatial.side}จนปีกเอียง` : spatial.score >= 75 ? 'กระจายสวยทั่วถาด' : 'ยังเกาะกลุ่มชิดกัน';
