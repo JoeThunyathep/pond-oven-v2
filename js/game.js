@@ -3798,7 +3798,7 @@ function positionChefSpeech() {
   // polish-1202: the bubble sits BESIDE the chef's head (left of it), never over the face or hat; tail points right at her
   const lgo = $(".logo"), lgB = lgo && lgo.offsetHeight ? lgo.offsetTop + lgo.offsetHeight + 6 : G.st + 196;
   const im = duckImg(ch), hh = duckH(ch), cw = (im.width / im.height) * hh, headTop = ch.y - hh * 0.98;
-  const right = Math.round(ch.x - cw * 0.27), wB = Math.max(150, Math.min(228, right - 10));
+  const right = Math.round(ch.x - cw * (heroDuck() ? 0.5 : 0.27)), wB = Math.max(150, Math.min(228, right - 10));
   el.style.width = wB + "px"; el.style.left = Math.max(8, right - wB) + "px"; el.classList.add("side");
   let top = Math.max(lgB, headTop + hh * 0.06); const sb = $("#btn-start"); if (sb && sb.offsetHeight) top = Math.min(top, sb.offsetTop - el.offsetHeight - 8); // r20: never over the Start sign (very wide windows)
   el.style.top = Math.round(top) + "px";

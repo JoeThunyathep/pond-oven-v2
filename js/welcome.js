@@ -208,7 +208,7 @@ export function createWelcome(A) {
 }
 
 // ── Dress-up: change the character later ──
-// The button #btn-cr-hero in the tab row opens a sheet with the seven portraits. A duck wears its own outfit, so over the wardrobe it gets a card with the same
+// The button #btn-cr-hero under the names opens a sheet with the seven portraits. A duck wears its own outfit, so over the wardrobe it gets a card with the same
 // portraits and three poses. game.js calls sync() whenever Dress-up is drawn.
 export function createHeroPicker(A) {
   const { $, G, audio } = A, cache = new Map(), POSE = [["wave", "ทักทาย"], ["cheer", "ดีใจ"], ["flap", "กระพือปีก"]]; let sheet = null, card = null, asked = false, mark = "";
@@ -236,10 +236,10 @@ export function createHeroPicker(A) {
   }
   function sync() {
     const b = $("#btn-cr-hero"), el = $("#creator"), duck = A.heroDuck(), h = heroDef(A.save().hero); el.classList.toggle("duck", !!duck); if (sheet) { sheet.classList.toggle("w", G.wide); sheet.querySelector(".wl-cards").classList.toggle("one", G.wide); }
-    if (b) { b.classList.remove("hide"); b.hidden = false; b.onclick = (e) => { e.stopPropagation(); A.tapRipple(e); A.buzz(6); open(); }; const im = b.querySelector("img"), u = face(h); if (im && u) im.src = u; }
+    if (b) { b.classList.toggle("hide", !!duck); b.onclick = (e) => { e.stopPropagation(); A.tapRipple(e); A.buzz(6); open(); }; const im = b.querySelector("img"), u = face(h); if (im && u) im.src = u; b.style.setProperty("--tint", h.tint); }
     if (!duck) { if (card) card.classList.add("hide"); mark = ""; return; } art();
     if (!card) { card = document.createElement("div"); card.id = "cr-duck"; card.innerHTML = `<div class="cd-h"><b></b><small></small></div><div class="wl-cards" role="radiogroup" aria-label="ตัวละคร"></div><div class="cd-p"></div><p>อยากแต่งตัว เลือกปิ๊งหรือต้นได้เลย</p>`; el.appendChild(card);
-      card.querySelector(".cd-p").innerHTML = POSE.map(([k, th]) => `<button data-k="${k}">${th}</button>`).join(""); card.querySelectorAll(".cd-p button").forEach((q) => q.addEventListener("click", (e) => { e.stopPropagation(); A.tapRipple(e); const d = G.chef; if (!d) return; d.actor.act = null; play(d.actor, q.dataset.k); d.sqv -= 2; audio.quack(heroDef(A.save().hero).pitch, q.dataset.k !== "flap"); })); }
+      card.querySelector(".cd-p").innerHTML = POSE.map(([k, th]) => `<button class="btn cream" data-k="${k}">${th}</button>`).join(""); card.querySelectorAll(".cd-p button").forEach((q) => q.addEventListener("click", (e) => { e.stopPropagation(); A.tapRipple(e); const d = G.chef; if (!d) return; d.actor.act = null; play(d.actor, q.dataset.k); d.sqv -= 2; audio.quack(heroDef(A.save().hero).pitch, q.dataset.k !== "flap"); })); }
     card.classList.remove("hide"); card.querySelector(".cd-h b").textContent = `${h.th} · ${h.kind[0]}`; card.querySelector(".cd-h small").textContent = "ใส่ชุดเก่งของตัวเองมาแล้ว";
     const p = $("#cr-panel"); Object.assign(card.style, { left: p.offsetLeft + "px", top: p.offsetTop + "px", width: p.offsetWidth + "px", height: p.offsetHeight + "px" }); // exactly where the wardrobe would be
     const m = h.id + HEROES.map((q) => (face(q) ? 1 : 0)).join(""); if (m !== mark) { mark = m; fill(card.querySelector(".wl-cards")); }
