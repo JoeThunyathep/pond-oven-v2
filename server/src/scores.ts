@@ -1,7 +1,8 @@
 import { Fail, type Env } from "./env";
 
-// Pizzas per level: js/levels/book01.js through dayDef(n).orders. test/levels.test.ts fails when the game changes them.
-export const LEVEL_PIZZAS = [2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 3, 3, 3, 4, 4, 4, 4, 4, 5, 3];
+// Pizzas per level: js/levels/ through dayDef(n).orders. test/levels.test.ts fails when the game changes them.
+// Only ever add at the end: pages that are still open know fewer levels, and theirs must keep their numbers.
+export const LEVEL_PIZZAS = [2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 3, 3, 3, 4, 4, 4, 4, 4, 5, 3, /* book 2 */ 3, 4, 4, 4, 4, 3, 4, 4, 5, 4];
 // The game runs on the player's device, so a score can't be proven. What the server does hold them to: a play it opened
 // itself, enough real time for that many pizzas, numbers the game can produce, and a limit on plays per hour.
 const SECONDS_PER_PIZZA = 12;

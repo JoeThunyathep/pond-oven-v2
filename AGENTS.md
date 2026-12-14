@@ -33,6 +33,14 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
   as the words can be understood, because it decides which cards may stand next to the right one. The bonus is paid once (`save.paid["<level id>:<tray>:g"]`) and never touches score or stars.
   A guess is never a mood order too: `startCustomer()` keeps a mood order that is due (`aiDue`) for the next tray, and `makeCraving()` returns on `order.guess`. Other scripts that play level 6 or later can answer with `__game.pickCard(__game.guess().recipe)`.
 
+- Books: `js/books.js` puts the books of `js/levels/` together. Levels (1 to 30) and pages (1 to 6) are counted through all books; `save.days` knows only the number. A book is open when the last level before
+  it has a star (`isOpen`), never by a flag in the save. `DAY_COUNT` is the number of all levels, `BOOK1_END` the end of book 1 (the reward for "all levels" stays there). The card that opens book 2 and the shelf are in `js/pond-page.js`.
+  More pages for book 2: add levels and a page in `book02.js`, then `LEVEL_PIZZAS` on the server, at the end only: open pages with fewer levels keep playing.
+- Toppings: new ones go to the end of `TOP_ORDER` with `book: 2`. `BASE_TOPS` and `BASE_RECIPES` are what book 1, its mood orders and the daily order may deal, and `ALL` and `THEMES` in `js/secret-menu.js` decide the daily order for
+  everybody: never add to these four. Pictures of a later book load with the first level that uses them (`ensureTops` in `js/assets.js`); a level whose pictures don't arrive doesn't start.
+- Half and half (request `half`): the rules are in `js/halves.js`, the kitchen's part in `js/halves-ui.js`, styles in `css/pond.css`. `order.need` stays the sum of both sides, so code that asks only for names and counts needs no change;
+  what a piece counts for is asked from `tally()`. These orders are never a guess, a mood or a memory order, and never the first serving of a recipe.
+
 ## Logo (Joe, 2026-12-15)
 The game's only logo is the watercolor one from the pitch slides: `art-src/brand/pond-oven-logo.png`. Use it wherever a Pond Oven logo is shown, in the game, slides, store and posts.
 `uv run --with Pillow python tools/art/logo.py` makes every picture from it: home page, loading card, guide, app icons, favicon and the picture for shared links.
@@ -68,6 +76,9 @@ the books, an account or the devices change. Its logo, shop and table are smalle
 - `node friends.mjs ../out/friends` checks the hearts, the guest card, the letters and the gifts of the customers book (both engines). It must say `failures 0`.
 - `node recipes.mjs ../out/recipes` checks the recipe book from home, the level book and an order (a look-up must change nothing), `node guess.mjs ../out/guess` the orders that say only a feeling:
   hint data, rules, tap, mouse, keyboard, retry (both engines). Both must say `failures 0`. Run `guess.mjs` after changing a recipe, a level or an order.
+- `node lotus-data.mjs` (no browser) compares book 1, its guesses and 60 days of the daily order with r30, checks the data of book 2 and half and half, and prints what players without skills score in levels 15 to 30. Run it after any
+  change to a topping, a recipe, a level or the secret menu. `node lotus.mjs ../out/lotus` plays book 2 in the browser: an old save, level 20's ending, what is downloaded, every new topping, half and half, a whole level, the recipe book
+  (a size and a part can be given: `390x844 half`). Both must say `failures 0`.
 - `node eat.mjs ../out/eat` (add `meh` for a burnt pizza) and `node undo.mjs ../out/undo` play the meal at the counter and the undo button, `node keys.mjs ../out/keys` makes a pizza from the keyboard. All must say `failures 0`.
 - `node playtest.mjs r.jsonl child,average 3,12,20` lets three imperfect players play levels with real touches (add `mouse` for a wide window, `daily` as a level). Run it after changing scores, stars, times or orders, and compare the stars.
 

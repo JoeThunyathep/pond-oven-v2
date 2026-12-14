@@ -21,10 +21,15 @@ describe("scores", () => {
     expect(all).toMatchObject({ name: "Oven Star", levels: 2, stars: 4, pizzas: 9, score: 4 * 40 + 2 * 25 + 9 * 5, me: true });
     expect(day).toMatchObject({ levels: 3, stars: 6, pizzas: 9 }); expect((await v.call("GET", "/board/week")).json.me.score).toBe(day.score);
   });
+  it("ranks the Lotus Pond, and book 1 as before", async () => {
+    const v = new Visitor(); await v.login(someone(), "Pond Chef");
+    for (const [level, stars] of [[20, 2], [21, 3], [30, 1]]) expect((await play(v, level, stars)).status).toBe(200);
+    expect((await v.call("GET", "/board/all")).json.me).toMatchObject({ levels: 3, stars: 6, pizzas: 3 + 3 + 4 });
+  });
   it("refuses made-up plays", async () => {
     const v = new Visitor(), w = new Visitor(); await v.login(someone(), "Fast Hands"); await w.login(someone(), "Other Hands");
     expect((await play(v, 1, 3, 5)).json.error).toBe("too_fast");
-    for (const level of [0, 21, 1.5, "1", null]) expect((await v.call("POST", "/runs", { kind: "level", level })).status).toBe(400);
+    for (const level of [0, 31, 1.5, "1", null]) expect((await v.call("POST", "/runs", { kind: "level", level })).status).toBe(400);
     const { id } = (await v.call("POST", "/runs", { kind: "level", level: 1 })).json; await back(60);
     for (const stars of [-1, 4, 99, "3", null, 1e9]) expect((await v.call("POST", `/runs/${id}/finish`, { stars })).json.error).toBe("bad_score");
     expect((await w.call("POST", `/runs/${id}/finish`, { stars: 3 })).status).toBe(404); // someone else's play

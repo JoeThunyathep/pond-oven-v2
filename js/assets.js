@@ -1,12 +1,12 @@
 // Image preloader + derived caches (topping sprites with soft shadows, bowls, cheese stamps).
 // Art: hand-drawn style images made with AI image tools (Codex CLI image_generation), −15% orange.
-import { TOPPINGS, TOP_ORDER, CUSTOMERS, SHOP, LOOKS, LOOK_TABS, SPECIALS } from "./content.js?v=20261214r32";
-import { HEROES, heroKeys } from "./heroes.js?v=20261214r32";
-import { makeCanvas, rng } from "./util.js?v=20261214r32";
+import { TOPPINGS, TOP_ORDER, CUSTOMERS, SHOP, LOOKS, LOOK_TABS, SPECIALS } from "./content.js?v=20261214r34";
+import { HEROES, heroKeys } from "./heroes.js?v=20261214r34";
+import { makeCanvas, rng } from "./util.js?v=20261214r34";
 
 const BASE = "assets/img/";
 const LIST = {
-  "bg-shop": "bg-shop.webp", "bg-shop-wide": "bg-shop-wide.webp", "bg-shop-portrait": "bg-shop-portrait.webp?v=20261214r32", "bg-shop-front": "bg-shop-front.webp", "bg-table": "bg-table.webp", "bg-desk": "bg-desk.webp?v=20261214r32", "bg-oven": "bg-oven.webp", "table-wood": "table-wood.webp", "table-gingham": "table-gingham.webp",
+  "bg-shop": "bg-shop.webp", "bg-shop-wide": "bg-shop-wide.webp", "bg-shop-portrait": "bg-shop-portrait.webp?v=20261214r34", "bg-shop-front": "bg-shop-front.webp", "bg-table": "bg-table.webp", "bg-desk": "bg-desk.webp?v=20261214r34", "bg-oven": "bg-oven.webp", "table-wood": "table-wood.webp", "table-gingham": "table-gingham.webp",
   chef: "chef.webp", "chef-nohat": "chef-nohat.webp", peel: "peel.webp", plate: "plate.webp", dough: "dough.webp",
 };
 // customers: <id>-happy | -neutral | -meh
@@ -14,7 +14,7 @@ Object.values(CUSTOMERS).forEach((c) => ["happy", "neutral", "meh"].forEach((m) 
 // v4: painted melted-mozzarella patches, used as stamps on the pizza
 export const CHEESE_KEYS = ["a-0", "a-1", "a-2", "b-0", "b-1", "b-2"];
 CHEESE_KEYS.forEach((k) => { LIST["cheese-" + k] = `cheese-${k}.webp`; });
-TOP_ORDER.forEach((t) => { const T = TOPPINGS[t]; LIST["top-" + t] = T.sprite + ".webp"; if (T.bowl) LIST["bowl-" + t] = T.bowl + ".webp"; });
+TOP_ORDER.forEach((t) => { const T = TOPPINGS[t]; if (T.book) return; /* a later book's: LAZY, see ensureTops */ LIST["top-" + t] = T.sprite + ".webp"; if (T.bowl) LIST["bowl-" + t] = T.bowl + ".webp"; });
 // v5c: cookbook page art, drawn UI kit (Codex), FX v2 sprites
 LIST["book/b01-page"] = "book/b01-page.webp";
 ["world-lotus", "world-wheat", "world-mushroom", "world-castle"].forEach((k) => { LIST["book/" + k] = `book/${k}.webp`; });
@@ -26,17 +26,18 @@ SHOP.forEach((it) => { if (it.img && !LIST[it.img]) LIST[it.img] = it.img + ".we
 // v6 creator: the layered human chef. Boot loads body + skin mask + the free default layers; every other layer and all tiles
 // load on demand (equipped ones are fetched right after the save is read, the rest when the creator opens).
 LIST["chef/l-body"] = "chef/l-body.webp"; LIST["chef/l-skinmask"] = "chef/l-skinmask.webp";
-const LAZY = { "creator/chef-stage": "creator/chef-stage.webp?v=20261214r32" };
+const LAZY = { "creator/chef-stage": "creator/chef-stage.webp?v=20261214r34" };
 // r7: fetch page art / distant worlds / other customer reaction poses when their screen is requested.
 for (const key of Object.keys(LIST)) {
   if ((Object.values(CUSTOMERS).some(c => c.sprite !== "na" && key.startsWith(c.sprite + "-") && !key.endsWith("-happy"))) || key.startsWith("book/") || ["bg-desk","bg-table","bg-oven"].includes(key)) {
     LAZY[key] = LIST[key]; delete LIST[key];
   }
 }
+TOP_ORDER.forEach((t) => { if (TOPPINGS[t].book) LAZY["top-" + t] = TOPPINGS[t].sprite + ".webp"; });
 const DEFAULT_LAYERS = new Set(["hair-bob", "hat-chef", "top-starter", "bot-khaki", "shoes-sneaker"]);
 LOOKS.forEach((it) => {
-  if (it.layer) { const k = "chef/l-" + it.layer, f = `chef/l-${it.layer}.webp?v=20261214r32`; if (DEFAULT_LAYERS.has(it.layer)) LIST[k] = f; else LAZY[k] = f; }
-  if (it.tile) LAZY["chef/" + it.tile] = `chef/${it.tile}.webp?v=20261214r32`;
+  if (it.layer) { const k = "chef/l-" + it.layer, f = `chef/l-${it.layer}.webp?v=20261214r34`; if (DEFAULT_LAYERS.has(it.layer)) LIST[k] = f; else LAZY[k] = f; }
+  if (it.tile) LAZY["chef/" + it.tile] = `chef/${it.tile}.webp?v=20261214r34`;
 });
 LOOK_TABS.forEach((t) => { LAZY["chef/t-ico-" + t.k] = `chef/t-${({ hair: "hair", hat: "hat", top: "top", bottom: "bot", shoes: "shoes", acc: "acc" })[t.k]}-${t.ico}.webp`; });
 SPECIALS.forEach((d) => { LAZY["album/" + d.id] = `album/${d.id}.webp`; });
@@ -47,7 +48,7 @@ export const POSES = ["wave1", "wave2", "cheer"];
 [...Object.values(CUSTOMERS).map((c) => c.sprite), ...SPECIALS.filter((d) => d.guest).map((d) => "g-" + d.id)].forEach((k) => POSES.forEach((m) => { LAZY[`${k}-${m}`] = `cust-${k}-${m}.webp`; }));
 
 // the player's own character: only the chosen one is fetched at the start, the others when a character picker opens
-HEROES.forEach((h) => heroKeys(h.id).forEach((k) => { LAZY[k] = `${k}.webp?v=20261214r32`; }));
+HEROES.forEach((h) => heroKeys(h.id).forEach((k) => { LAZY[k] = `${k}.webp?v=20261214r34`; }));
 
 export const IMG = {};
 export const TOP = {}; // type → { img: canvas (sprite, max side = TOP_PX), sh: shadow canvas, w, h }
@@ -149,6 +150,12 @@ export async function preload(onProgress) {
 // so callers can skip that item (never a grey box), and are asked for again the next time.
 const lazyP = {};
 export function loadLazy(keys) { return Promise.all(keys.map((k) => lazyP[k] || (lazyP[k] = IMG[k] ? Promise.resolve() : load(k).then(() => { if (!IMG[k]) delete lazyP[k]; })))); }
+/** the toppings of a later book, fetched and cut the first time they are needed. → true when every one of them can be drawn; a picture that failed is asked for again the next time */
+export const hasTops = (list) => list.every((t) => TOP[t]);
+export async function ensureTops(list) {
+  const want = list.filter((t) => !TOP[t]); if (!want.length) return true;
+  await loadLazy(want.map((t) => "top-" + t)); want.forEach((t) => { if (!TOP[t]) { buildTop(t); buildBowl(t); } }); return hasTops(list);
+}
 // small data-URL icon per topping (order chips / recipe card)
 export function toppingIcon(t) {
   const T = TOP[t]; if (!T) return "";

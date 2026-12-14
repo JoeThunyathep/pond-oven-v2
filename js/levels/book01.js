@@ -146,7 +146,7 @@ export const BOOK = {
 // Books 2–15 for the shelf (only titles; book 2 = the "peek at book 2" teaser, 6–15 = coming later)
 export const SHELF = [
   { id: 1, th: "หมู่บ้านเป็ด", en: "Duck Village" },
-  { id: 2, th: "บึงบัว", en: "Lotus Pond", teaser: "ป้าบัวแม่ค้าเรือ · รากบัว ผักบุ้ง · พิซซ่าครึ่ง-ครึ่ง" },
+  { id: 2, th: "บึงบัว", en: "Lotus Pond", teaser: "เรือตลาด · รากบัว ผักบุ้ง · พิซซ่าครึ่ง-ครึ่ง" },
   { id: 3, th: "ทุ่งข้าวสาลี", en: "Wheat Fields" },
   { id: 4, th: "ป่าเห็ด", en: "Mushroom Forest" },
   { id: 5, th: "ปราสาทราชาเป็ด", en: "Duck King's Castle" },

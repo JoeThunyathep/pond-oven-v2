@@ -6,7 +6,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { CUSTOMERS, GUESTS, RECIPES, TOPPINGS } from '../js/content.js'
 import { STEPS, TAGLINE_EN, TAGLINE_TH, VERSION } from '../js/config.js'
-import { BOOK, PAGES } from '../js/levels/book01.js'
+import { BOOKS, PAGES, pagesOf } from '../js/books.js'
 
 const DIST = process.argv[2]
 if (!DIST) throw new Error('usage: node deploy/pages.mjs <dist folder>')
@@ -18,7 +18,7 @@ const LANGS = ['th', 'en']
 const COPY = {
   th: {
     title: 'Pond Oven เล่นยังไง: วิธีทำพิซซ่า ลูกค้าเป็ด และสูตรทั้งหมด',
-    description: 'คู่มือ Pond Oven เกมทำพิซซ่าให้เพื่อนเป็ดริมบึง เล่นฟรีในเบราว์เซอร์ ดูวิธีทำพิซซ่า 6 ขั้น รู้จักลูกค้าเป็ด สูตรพิซซ่าพร้อมท็อปปิ้ง และ 20 ด่านในตำราเล่มแรก',
+    description: 'คู่มือ Pond Oven เกมทำพิซซ่าให้เพื่อนเป็ดริมบึง เล่นฟรีในเบราว์เซอร์ ดูวิธีทำพิซซ่า 6 ขั้น รู้จักลูกค้าเป็ด สูตรพิซซ่าพร้อมท็อปปิ้ง และ 30 ด่านในตำราสองเล่ม',
     h1: 'คู่มือร้านพิซซ่าริมบึง',
     lead: 'Pond Oven คือเกมทำพิซซ่าน่ารัก ๆ ที่เล่นฟรีในเบราว์เซอร์ คุณเป็นเชฟของร้านริมบึง คอยแผ่แป้ง ทาซอส อบ แล้วเสิร์ฟพิซซ่าร้อน ๆ ให้ชาวหมู่บ้านเป็ด',
     play: 'เล่นเลย', home: 'กลับหน้าเกม', other: 'English',
@@ -27,18 +27,19 @@ const COPY = {
       'ลากแผ่แป้งให้ใหญ่ถึงเส้นวงกลม ถ้าลูกค้าขอแป้งบาง ให้แผ่ถึงวงนอก',
       'วนนิ้วเป็นวงกลม ทาซอสให้ทั่วแป้ง',
       'แตะค้างแล้วลาก โรยชีสให้ทั่ว ถ้าขอชีสเยอะพิเศษ ให้โรยซ้ำ',
-      'ลากท็อปปิ้งจากชามมาวางตามการ์ดสูตร ใส่ผิดก็ลากออกได้',
+      'ลากท็อปปิ้งจากชามมาวางตามการ์ดสูตร ใส่ผิดก็ลากออกได้ ถ้าขอครึ่ง-ครึ่ง ให้วางแต่ละสูตรคนละฝั่งของเส้นกลางถาด',
       'ดันถาดเข้าเตา แล้วกด “เอาออก!” ตอนเข็มอยู่ช่องเขียว ถ้าขอกรอบพิเศษ ให้รอช่วงท้ายของช่องเขียว',
       'ปาดผ่านกลางถาดให้ได้จำนวนชิ้นที่ลูกค้าขอ ปกติ 8 ชิ้น',
     ],
     ducks: 'ลูกค้าประจำ', ducksIntro: 'แต่ละตัวมีพิซซ่าถาดโปรดของตัวเอง', likes: 'ชอบ',
     guests: 'เพื่อนเป็ดที่แวะมา',
     recipes: 'สูตรพิซซ่า', recipesIntro: 'ตัวเลขคือจำนวนชิ้นท็อปปิ้งที่ต้องวางบนถาด',
-    levels: 'ตำราเล่มแรก 20 ด่าน', levelsIntro: `ตำราเล่ม 1 ชื่อ “${BOOK.th}” มี 4 หน้า หน้าละ 5 ด่าน แต่ละด่านได้ 0 ถึง 3 ดาว ได้ 1 ดาวก็เปิดด่านถัดไป และได้สูตรเต็มทุก 5 ด่าน`,
+    levels: 'ตำราสองเล่ม 30 ด่าน', levelsIntro: 'แต่ละด่านได้ 0 ถึง 3 ดาว ได้ 1 ดาวก็เปิดด่านถัดไป และได้สูตรเต็มทุก 5 ด่าน ผ่านด่าน 20 แล้วตำราเล่ม 2 จะเปิด',
+    book: b => `เล่ม ${b.id}: ${b.th}`,
     page: 'หน้า',
     faq: 'ถามบ่อย',
     questions: [
-      ['Pond Oven เล่นฟรีไหม?', 'ฟรี ตำราเล่ม 1 เล่นได้ครบทั้ง 20 ด่าน ไม่มีโฆษณาและไม่มีกล่องสุ่ม เหรียญได้จากการเล่นเท่านั้น ตำราเล่ม 2 ถึง 5 จะขายแยก ตอนนี้ยังไม่เปิดขาย'],
+      ['Pond Oven เล่นฟรีไหม?', 'ฟรี ตำราเล่ม 1 ครบทั้ง 20 ด่าน และ 10 ด่านแรกของเล่ม 2 เล่นได้เลย ไม่มีโฆษณาและไม่มีกล่องสุ่ม เหรียญได้จากการเล่นเท่านั้น ตำราเล่ม 3 ถึง 5 จะขายแยก ตอนนี้ยังไม่เปิดขาย'],
       ['เล่นบนอะไรได้บ้าง?', 'เล่นในเบราว์เซอร์บนมือถือ แท็บเล็ต หรือคอมพิวเตอร์ ไม่ต้องติดตั้งแอป'],
       ['ทำยังไงให้ได้ 3 ดาว?', 'ดูการ์ดของลูกค้าให้ครบ คะแนนมาจากแป้ง ซอส ชีส ท็อปปิ้ง การอบ และการหั่น ท็อปปิ้งกับการอบได้คะแนนมากที่สุด ด่านที่ผ่านแล้วกลับมาเล่นใหม่เพื่อเก็บดาวเพิ่มได้'],
       ['ออเดอร์พิเศษประจำวันคืออะไร?', 'โจทย์ใหม่ทุกวัน ดูสูตรให้จำก่อน แล้วทำพิซซ่าโดยไม่มีการ์ดให้ดู ทำถูกและทำเร็วได้คะแนนเพิ่ม'],
@@ -49,7 +50,7 @@ const COPY = {
   },
   en: {
     title: 'How to play Pond Oven: pizza steps, duck guests and every recipe',
-    description: 'A guide to Pond Oven, the free browser game about baking pizzas for the ducks by the pond: the six steps, the duck guests, every recipe with its toppings, and the 20 levels of the first book.',
+    description: 'A guide to Pond Oven, the free browser game about baking pizzas for the ducks by the pond: the six steps, the duck guests, every recipe with its toppings, and the 30 levels of the first two books.',
     h1: 'The Pond Oven guide',
     lead: 'Pond Oven is a cozy pizza game you can play for free in your browser. You’re the chef of a little shop by the pond. Stretch the dough, swirl on the sauce, bake, and serve hot pizza to the ducks of the village.',
     play: 'Play now', home: 'Back to the game', other: 'ภาษาไทย',
@@ -58,18 +59,19 @@ const COPY = {
       'Drag outward until the dough reaches the circle. For a thin crust, stretch it to the outer circle.',
       'Swirl your finger to spread the sauce all over.',
       'Hold and drag to sprinkle the cheese. For extra cheese, go over it twice.',
-      'Drag toppings from the bowls to match the recipe card. Drag a wrong one off again.',
+      'Drag toppings from the bowls to match the recipe card. Drag a wrong one off again. For half and half, keep each recipe on its own side of the middle line.',
       'Push the peel into the oven and tap “Take out!” while the needle is in the green. For extra crispy, wait for the end of the green.',
       'Swipe straight through the middle until you have the number of slices your guest asked for, usually 8.',
     ],
     ducks: 'The regulars', ducksIntro: 'Every duck has a favourite pizza.', likes: 'Likes',
     guests: 'Ducks who drop by',
     recipes: 'Pizza recipes', recipesIntro: 'The number is how many pieces of each topping go on the pizza.',
-    levels: 'Book 1: 20 levels', levelsIntro: `Book 1, “${BOOK.en}”, has four pages with five levels each. A level gives 0 to 3 stars, one star opens the next level, and every fifth level teaches a full recipe.`,
+    levels: 'Two books, 30 levels', levelsIntro: 'A level gives 0 to 3 stars, one star opens the next level, and every fifth level teaches a full recipe. Clearing level 20 opens book 2.',
+    book: b => `Book ${b.id}: ${b.en}`,
     page: 'Page',
     faq: 'Questions',
     questions: [
-      ['Is Pond Oven free?', 'Yes. All 20 levels of Book 1 are free, with no ads and no loot boxes, and coins only come from playing. Books 2 to 5 will be sold separately and are not on sale yet.'],
+      ['Is Pond Oven free?', 'Yes. All 20 levels of Book 1 and the first 10 of Book 2 are free, with no ads and no loot boxes, and coins only come from playing. Books 3 to 5 will be sold separately and are not on sale yet.'],
       ['What can I play it on?', 'Any phone, tablet or computer with a web browser. There is no app to install.'],
       ['How do I get 3 stars?', 'Follow everything on the guest’s card. Dough, sauce, cheese, toppings, baking and slicing all count, and toppings and baking count the most. You can replay a level for more stars.'],
       ['What is the daily special order?', 'A new challenge every day. You see the recipe first, then make the pizza from memory. Getting it right and being quick both add points.'],
@@ -102,7 +104,7 @@ function schema(lang) {
 function page(lang) {
   const c = COPY[lang], other = lang === 'th' ? 'en' : 'th', here = SITE + PATH[lang]
   const needs = r => Object.entries(r.need).map(([k, n]) => `<li>${img(toppingArt(k), 30, 30)}${esc(TOPPINGS[k][lang])} ${n}</li>`).join('')
-  const levels = p => BOOK.levels.filter(l => l.page === p)
+  const levels = p => BOOKS.flatMap(b => b.levels).filter(l => l.page === p)
   return `<!doctype html>
 <!-- Made by deploy/pages.mjs from the game's own data. -->
 <html lang="${lang}">
@@ -226,9 +228,10 @@ ${recipes.map(r => `      <li><h3>${esc(r[lang])}</h3><ul>${needs(r)}</ul></li>`
   <section id="levels">
     <h2>${c.levels}</h2>
     <p class="note">${esc(c.levelsIntro)}</p>
+${BOOKS.map(b => `    <h3 class="sub">${esc(c.book(b))}</h3>
     <div class="levels">
-${PAGES.map(p => `      <div><h3>${c.page} ${p.page}: ${esc(RECIPES[p.recipe][lang])}</h3><ol>${levels(p.page).map(l => `<li><b>${l.index}</b>${esc(l[lang])}</li>`).join('')}</ol></div>`).join('\n')}
-    </div>
+${PAGES.slice(pagesOf(b).from - 1, pagesOf(b).to).map(p => `      <div><h3>${c.page} ${p.page - pagesOf(b).from + 1}: ${esc(RECIPES[p.recipe][lang])}</h3><ol>${levels(p.page).map(l => `<li><b>${l.index}</b>${esc(l[lang])}</li>`).join('')}</ol></div>`).join('\n')}
+    </div>`).join('\n')}
   </section>
 
   <section id="questions">

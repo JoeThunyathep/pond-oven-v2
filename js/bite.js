@@ -1,7 +1,7 @@
 // r29: the guest really eats. At the counter one slice lifts off the plate on strings of cheese, flies to the beak and is eaten in bites before the
 // verdict. A guest who does not like it takes one bite and puts the slice back. This file only knows time and geometry; the scene in game.js
 // tells it where the plate and the beak are, and draws the guest.
-import { TAU, clamp, lerp, makeCanvas, easeInOutCubic } from "./util.js?v=20261214r32";
+import { TAU, clamp, lerp, makeCanvas, easeInOutCubic } from "./util.js?v=20261214r34";
 
 const LIFT = 0.4, HOLD = 1.02, SPAN = 2.6;           // seconds: leaves the plate, reaches the beak; the flat pizza canvas is 2.6 dough units wide
 const BITES = { happy: [1.1, 1.5, 1.9], neutral: [1.1, 1.58], meh: [1.1] };

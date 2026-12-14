@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error the game's own file, plain JS
-import { merge, pack, same, unpack } from "../../js/cloud-merge.js";
+import { merge, pack, same, sane, unpack } from "../../js/cloud-merge.js";
 type S = Record<string, any>;
 const fresh = (x: S = {}) => ({ coins: 0, served: 0, met: {}, days: {}, best: {}, owned: {}, done: {}, paid: {}, decorOff: {}, hat: "hat-classic", look: { hair: "bob", skin: 1 }, names: { chef: "เชฟปิ๊ง", shop: "ร้านพิซซ่าริมบึง", asked: false }, tut: { seen: {}, off: false }, vol: 0.45, muted: false, ...x });
 const P = (x: S = {}, daily: S = {}) => pack(fresh(x), daily);
@@ -50,6 +50,13 @@ describe("merge", () => {
     const q = (x: S) => ({ cycleStart: "2026-12-01", date: "2026-12-14", list: [{ id: "q1" }], credit: {}, streak: {}, claimed: {}, chest: false, dayStars: 0, ...x });
     expect(merge(null, P({ quests: q({ credit: { q1: { a: 1 } }, claimed: { q1: true } }) }), P({ quests: q({ credit: { q1: { b: 2 } }, chest: true }) })).save.quests).toMatchObject({ credit: { q1: { a: 1, b: 2 } }, claimed: { q1: true }, chest: true });
     expect(merge(null, P({ quests: q({ date: "2026-12-13" }) }), P({ quests: q({}) })).save.quests.date).toBe("2026-12-14");
+  });
+  it("keeps levels 21 and up when a page that knows only 20 levels is one of the two", () => {
+    const upto = (n: number, v: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [i + 1, v])), pond = { days: { ...upto(20, 2), 21: 3, 22: 1 }, best: { 21: 280 }, paid: { "b02-l21:0": 30, "b02-l22:2:g": 10 }, done: { hawaii: true }, coins: 900 };
+    const base = P({ ...pond, coins: 800 }), old = P({ ...pond, coins: 820, days: { ...pond.days, 4: 3 } }), neu = P({ ...pond, days: { ...pond.days, 23: 2 }, done: { hawaii: true, morning: true } }); // the old page carries what it doesn't know
+    for (const r of [merge(base, old, neu).save, merge(base, neu, old).save]) expect(r).toMatchObject({ coins: 920, days: { 4: 3, 20: 2, 21: 3, 22: 1, 23: 2 }, best: { 21: 280 }, paid: { "b02-l21:0": 30, "b02-l22:2:g": 10 }, done: { hawaii: true, morning: true } });
+    const never = P({ days: upto(20, 3) }); for (const r of [merge(null, never, neu).save, merge(null, neu, never).save]) expect(r.days).toEqual({ ...upto(20, 3), 21: 3, 22: 1, 23: 2 }); // a device that has never seen the pond
+    expect(sane(merge(base, old, neu), fresh())).toBe(true);
   });
   it("stays small after years of daily orders", () => {
     const days = Array.from({ length: 1500 }, (_, i) => new Date(Date.UTC(2026, 11, 14 + i)).toISOString().slice(0, 10)), all = { stamps: Object.fromEntries(days.map((d) => [d, true])), awards: Object.fromEntries(days.map((d) => [d.slice(0, 7) + ":7", true])), best: Object.fromEntries(days.map((d) => [d, { score: 90, seconds: 80 }])) };

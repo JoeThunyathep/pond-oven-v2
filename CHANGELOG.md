@@ -6,9 +6,18 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
 - Settings link to the guide. The game itself is unchanged.
 
-## Next release · One logo everywhere · 15 Dec 2026
+## 20261214r34 · One logo everywhere · 15 Dec 2026
 - The watercolor logo of the pitch slides is the game's logo now: home page, loading card, guide pages, shared result picture, app icons, browser tab and the picture shown when the link is shared.
 - The original is `art-src/brand/pond-oven-logo.png`; `tools/art/logo.py` makes every size from it. The home page's sizes fit the new shape on every window.
+
+## 20261214r33 · Book 2: the Lotus Pond · 15 Dec 2026
+- Clearing level 20 opens book 2 with its first ten levels, 21 to 30. The King's praise leads to a card, and the page turns to the pond: the same painting at dusk, in a teal cover. Whoever finished book 1 before finds book 2 open and is told so once.
+- Ten new toppings: ham, sausage, crab stick, squid, pumpkin, lotus root, garlic, broccoli, morning glory and fresh mozzarella. Nine recipes with them, from Hawaiian to the Floating Market, each with its fans, its note in the recipe book and its own hints.
+- Half and half, from level 26: two recipes on one pizza. The order card and the chips show both sides, a stitched line divides the pizza, and a tap chooses the half to work on. A piece on the wrong half gets a ring and hops over with a tap. The first cut runs along the line.
+- The guests tell the stories of the new levels. In the pond a mood order offers the new toppings too, with two new moods.
+- The ten levels are free. The cards now say that books 3 to 5 will be sold.
+- Book 1, its guesses and the daily order stay as they were. The new pictures load with the first level that uses them. "Clear all 20 levels" still means book 1, so nobody loses the golden hat.
+- `js/books.js` joins the books, `js/levels/book02.js` holds the levels, `js/halves.js` and `js/halves-ui.js` the half and half; `tools/qa/lotus-data.mjs` and `tools/qa/lotus.mjs` check them. The server knows 30 levels; pages with 20 keep working.
 
 ## 20261214r32 · Fairer stars, honest advice · 14 Dec 2026
 From 130 pizzas made by three imperfect players (a careful one, an average one, a hurried child):
