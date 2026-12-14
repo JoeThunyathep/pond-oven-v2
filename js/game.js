@@ -1812,7 +1812,7 @@ SCENES.order = {
       b.classList.remove("in"); void b.offsetWidth; b.classList.add("in"); show("#bubble"); layoutCustomer();
       show("#btn-recipes", !G.memory && !G.day.secret); // a look-up in the recipe book, except where the recipe has to be remembered
       if (G.memory) G.memT = G.memory.previewS; // the take button appears after the preview hides
-      else if (!guess.active()) setTimeout(() => { if (G.scene === "order") { show("#btn-take"); animIn($("#btn-take"), "pop"); } }, 450);
+      else if (!guess.active()) setTimeout(() => { if (G.scene === "order" && !guess.active()) { show("#btn-take"); animIn($("#btn-take"), "pop"); } }, 450);
       fx("sparkle", G.cust.x, G.cust.y - duckH(G.cust) * 0.8, { n: 5, sp: 90 });
     }
     if (G.memory && G.memT > 0) {
