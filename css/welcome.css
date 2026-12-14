@@ -7,6 +7,9 @@
 #welcome.w #wl-back { left: var(--wx0); } #welcome.w #wl-sound { right: var(--wx1); }
 #wl-sound svg .off { display: none; } #wl-sound.mute svg .on { display: none; } #wl-sound.mute svg .off { display: inline; }
 
+#wel-account { padding: 0 4px; border: 0; background: none; font-family: var(--th); font-size: max(15px, calc(14.5px / var(--s))); white-space: nowrap; text-align: center; color: #fff6e2; text-decoration: underline; text-underline-offset: 4px; text-shadow: 0 1px 0 #5a2412, 0 0 3px #5a2412, 0 0 6px rgba(90,36,18,.8); cursor: pointer; }
+#wel-account:empty, #welcome.s2 #wel-account { display: none; }
+
 /* the chalk board: hello first, then the player's own shop name */
 #wl-sign { background: url("../assets/img/ui/chalk-title.webp") center / 100% 100% no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8% 10% 1.5%; filter: drop-shadow(0 4px 4px rgba(60,25,10,.34)); animation: drop .6s cubic-bezier(.3,1.6,.5,1) both; pointer-events: none; }
 #wl-sign.in { animation: drop .42s cubic-bezier(.3,1.6,.5,1); }

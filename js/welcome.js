@@ -25,7 +25,7 @@ export function createWelcome(A) {
 
   function build() {
     root = $("#welcome");
-    root.innerHTML = `<div id="wl-sign"><b id="wl-s1"></b><span id="wl-s2"></span><small id="wl-s3"></small></div>
+    root.insertAdjacentHTML("afterbegin", `<div id="wl-sign"><b id="wl-s1"></b><span id="wl-s2"></span><small id="wl-s3"></small></div>
       <div id="wl-say" data-noglue><span></span><small></small></div>
       <div id="wl-tray"><div id="wl-pick" class="wl-cards" role="radiogroup"></div>
         <div id="wl-form" class="hide">
@@ -35,7 +35,8 @@ export function createWelcome(A) {
       <div id="wl-name" aria-live="polite"><b></b><small></small></div>
       <button id="wl-back" class="cb-rb hide"><img src="assets/img/ui/ui-back.webp" alt=""></button>
       <button id="wl-sound" class="cb-rb">${SOUND}</button>
-      <button id="wl-go" class="btn plank big"></button>`;
+      <button id="wl-go" class="btn plank big"></button>`);
+    new MutationObserver(() => { if (G.scene === "welcome") layout(); }).observe($("#wel-account"), { childList: true, characterData: true, subtree: true }); // room is only made for it when there is something in it
     A.wireBtn("#wl-go", () => (step === 1 ? toStep(2) : finish()));
     A.wireBtn("#wl-back", () => toStep(1));
     A.wireBtn("#wl-sound", () => { const s = save(); s.muted = !s.muted; A.persist(); A.applySettings(); words(); if (!s.muted) audio.plink(); });
@@ -113,6 +114,7 @@ export function createWelcome(A) {
       Object.assign(v, { tx: 12, tw: 366, r1, r2, th: r1 + r2 + 7 + 22 + (low ? 9 : 32), gw: 236, gh: lerp(58, 74, u), gx: 77, gb: Math.max(10, sb - 10) });
       v.tb = v.gb + v.gh + 7; v.cx = 195; v.nx = 195;
     }
+    const link = step === 1 && !!$("#wel-account").textContent; const lh = 40 / Math.min(1, G.s); /* 40 px on the screen, also on a small phone */ if (link && !W) { const up = Math.max(0, lh + 3 - v.gb); v.gb += up; v.tb += up; } else if (link) { v.gh = 82; v.gb = Math.max(lh + 3, v.tb + v.th - v.gh); }
     const top = H0 - v.tb - v.th, sh = W ? lerp(126, 150, q) : lerp(94, 132, clamp((H0 - 640) / 90)), sw = W ? sh * 2.2 : Math.min(268, sh * 2.8), sy = W ? st : Math.max(4, st - 4);
     v.nw = W ? 224 : 208; v.nh = W ? 66 : lerp(54, 64, u); v.ny = top - v.nh + (W ? 4 : low ? 6 : 12);
     const feet = Math.round(v.ny + (low ? 6 : 4)), tall = Math.min(feet - (sy + sh) - (low ? 4 : 12), W ? 420 : 360);
@@ -127,6 +129,7 @@ export function createWelcome(A) {
     const px = (q2, o2) => { const el = $(q2); for (const p in o2) el.style[p] = o2[p] == null ? "" : o2[p].toFixed(1) + "px"; };
     px("#wl-sign", { left: v.sx, top: v.sy, width: v.sw, height: v.sh }); px("#wl-tray", { left: v.tx, width: v.tw, height: v.th, bottom: v.tb });
     px("#wl-name", { left: v.nx - v.nw / 2, top: v.ny, width: v.nw, height: v.nh }); px("#wl-go", { left: v.gx, width: v.gw, height: v.gh, bottom: v.gb });
+    px("#wel-account", { left: v.gx - 10, width: v.gw + 20, height: lh, bottom: v.gb - lh - 1 });
     for (const c of ["cw", "ch", "r1", "r2"]) root.style.setProperty("--" + c, v[c] ? v[c].toFixed(1) + "px" : "0px");
     stand(); say(); fit();
   }
