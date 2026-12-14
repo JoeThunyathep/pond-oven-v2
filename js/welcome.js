@@ -174,7 +174,7 @@ export function createWelcome(A) {
     dress(H()); s.names = { chef: r.chef, shop: r.shop, asked: true }; s.welcomed = true; A.persist(); A.applyNames();
     if (document.activeElement) document.activeElement.blur(); A.track("welcome_done", { hero: s.hero });
     audio.fanfare(true); A.buzz([12, 40, 12]); act(true); if (!A.reduced()) { const v = G.L.wl; for (let i = 0; i < 4; i++) fx("conf", v.cx + (i - 1.5) * 60, v.feet - v.tall * 0.9, { n: 4 }); }
-    setTimeout(() => { busy = false; A.goto("title"); }, A.reduced() ? 250 : 1150);
+    setTimeout(() => A.offer(() => { busy = false; if (G.scene === "welcome") A.goto("title"); }), A.reduced() ? 250 : 1150); // an account to keep the shop in, or go on without one (js/account.js)
   }
 
   return {

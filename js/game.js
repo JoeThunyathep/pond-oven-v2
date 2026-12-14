@@ -23,7 +23,8 @@ import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r29";
 import { createKeyboard } from "./keyboard.js?v=20261214r29";
 import { createWelcome, createHeroPicker } from "./welcome.js?v=20261214r29";
 import { Audio } from "./audio.js?v=20261214r29";
-import { initAccount, openAccount, startPlay, finishPlay, dropPlay } from "./account.js?v=20261214r29";
+import { initAccount, openAccount, offerAccount, account, startPlay, finishPlay, dropPlay } from "./account.js?v=20261214r29";
+import { initConsent } from "./consent.js?v=20261214r29";
 import { renderOnline } from "./rankings-online.js?v=20261214r29";
 import { cloudTouch, cloudReady } from "./cloud-save.js?v=20261214r29";
 import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r29";
@@ -1119,14 +1120,14 @@ function chefBodyURL() { // whole chef, trimmed to the body box (79..468 × 0..1
   try { chefBodyKey = key; return (chefBodyURLc = c.toDataURL()); } catch (e) { return imgURL("chef"); }
 }
 /** portrait of any character (90×108 times k), or null while its art is not here */
-function heroFace(id, look, k = 1) {
+function heroFace(id, look, k = 1, mood = "happy") {
   const c = makeCanvas(90 * k, 108 * k), g = c.getContext("2d"), dk = heroDef(id).sprite; g.imageSmoothingQuality = "high";
-  if (dk) { const im = IMG[dk + "-happy"] || IMG[dk + "-neutral"]; if (!im) return null; const b = duckBust(dk, im); g.drawImage(im, b.x, b.y, b.w, b.w * 1.2, 0, 0, c.width, c.height); return c; }
+  if (dk) { const im = IMG[dk + "-" + mood] || IMG[dk + "-happy"] || IMG[dk + "-neutral"]; if (!im) return null; const b = duckBust(dk, im); g.drawImage(im, b.x, b.y, b.w, b.w * 1.2, 0, 0, c.width, c.height); return c; }
   const art = chefArt(look, null, id); if (!art) return null;
   const W = art.width, sw = W * 0.64; g.drawImage(art, W * 0.18, 0, sw, sw * 1.2, 0, 0, c.width, c.height); // hat tip included
   return c;
 }
-const heroHead = (id, look, k) => { const c = heroFace(id, look, k); return c ? c.toDataURL() : ""; };
+const heroHead = (id, look, k, mood) => { const c = heroFace(id, look, k, mood); return c ? c.toDataURL() : ""; };
 const drawnHero = () => (heroDef(save.hero).sprite && !heroDuck() ? "girl" : save.hero); // who is on screen: the girl stands in for a duck whose art is missing
 function chefHeadURL() {
   const key = heroDuck() || lookKey(save.look); if (key === chefHeadKey) return chefHeadURLc;
@@ -1785,7 +1786,7 @@ SCENES.title = {
 // r24: the welcome page (js/welcome.js), shown once to a brand-new save
 const keys = createKeyboard({ G, cv, changed: () => { if (G.scene === "welcome") SCENES.welcome.layout(); }, naming: () => G.scene === "welcome" && SCENES.welcome.state().step === 2 });
 SCENES.welcome = createWelcome({ G, keys, $, audio, save: () => save, persist, buzz, show, animIn, wireBtn, goto, tapRipple, reduced, txt, uiLang, checkName, applyNames, applySettings, extents, ovInv,
-  makeDuck, updateDuck, drawDuckS, duckH, HUMAN, heroHead, lookLayerKeys, drawAtmos, groundShadow, burst, track });
+  makeDuck, updateDuck, drawDuckS, duckH, HUMAN, heroHead, lookLayerKeys, drawAtmos, groundShadow, burst, track, offer: (done) => (boothMode ? done() : offerAccount(done)) });
 const heroUI = createHeroPicker({ G, $, audio, save: () => save, buzz, show, animIn, wireBtn, tapRipple, heroHead, heroDuck, lookFor: (id) => lookFor(id), lookKey, lookLayerKeys, setHero: (id) => setHero(id), bonus: () => LOOK_TABS.some((t) => LOOK_PERKS[save.look[t.k]]) });
 function quackDuckSilent(d) { d.flapV += 4; d.sqv -= 1; }
 
@@ -4343,8 +4344,9 @@ function closeRankings() { show("#rankings", false); G.paused = false; if ($("#s
 function wireRankings() {
   document.querySelectorAll(".rk-where button").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (rkWhere === b.dataset.w) return; audio.tap(); buzz(5); rkWhere = b.dataset.w; renderRankings(); }));
   wireBtn("#btn-account", () => openAccount());
-  initAccount({ tap: () => { audio.tap(); buzz(5); }, good: () => audio.fanfare(false), bad: () => audio.error(), cloud: cloudHooks(), change: (me) => { $("#btn-account b").textContent = me ? me.name || "ตั้งชื่อบนกระดาน" : "เข้าสู่ระบบ"; $("#wel-account").textContent = me ? "" : "มีบัญชีแล้ว? เข้าสู่ระบบ"; } });
+  initAccount({ tap: () => { audio.tap(); buzz(5); }, good: () => audio.fanfare(false), bad: () => audio.error(), face: (sad) => heroHead(drawnHero(), save.look, 2, sad ? "meh" : "happy"), cloud: cloudHooks(), change: (me) => { $("#btn-account b").textContent = me ? me.name || "ตั้งชื่อบนกระดาน" : "เข้าสู่ระบบ"; $("#wel-account").textContent = me ? "" : "มีบัญชีแล้ว? เข้าสู่ระบบ"; } });
   wireBtn("#wel-account", () => openAccount());
+  initConsent({ calm: () => ["title", "welcome"].includes(G.scene) && !G.trans && !G.tut && !document.querySelector("#loading, .modal:not(.hide)"), quiet: QA_ENABLED && localStorage.getItem("pond.qa.consent") !== "ask", account, leaveAccount: () => openAccount(null, "bye"), clearLog: clearPlayLog, tap: () => { audio.tap(); buzz(5); } });
   wireBtn("#daily-x", closeDaily); wireBtn("#rk-x", closeRankings); wireBtn("#rk-ok", closeRankings);
   document.querySelectorAll(".rk-tabs button").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (rkTab === b.dataset.p) return; audio.tap(); buzz(5); rkTab = b.dataset.p;
     const l = $("#rk-list"); l.classList.remove("swap"); void l.offsetWidth; renderRankings(); l.classList.add("swap"); }));

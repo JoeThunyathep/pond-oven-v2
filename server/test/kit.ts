@@ -40,7 +40,7 @@ export class Visitor {
     const text = await res.text();
     return { status: res.status, headers: res.headers, text, json: text.startsWith("{") ? JSON.parse(text) : null };
   }
-  async askCode(email: string) { const r = await this.call("POST", "/login/code", { email, human: "t" }); return { ...r, code: r.status === 200 ? mails.at(-1)!.subject.slice(0, 6) : "" }; }
+  async askCode(email: string, reset?: boolean) { const r = await this.call("POST", "/login/code", { email, human: "t", reset }); return { ...r, code: r.status === 200 ? mails.at(-1)!.subject.slice(0, 6) : "" }; }
   async login(email: string, name?: string) {
     const { code } = await this.askCode(email), r = await this.call("POST", "/login/verify", { email, code });
     if (name) await this.call("PUT", "/me/name", { name });

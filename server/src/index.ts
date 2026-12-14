@@ -2,8 +2,8 @@ import { randomBytes } from "node:crypto";
 import { Hono, type Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { isAPIError } from "better-auth/api";
-import { makeAuth, need, SESSION_DAYS, setPassword, whoami } from "./auth";
-import { canReceive, cleanEmail, codeMail, inbox, passwordMail } from "./email";
+import { makeAuth, need, SESSION_DAYS, checkPassword, setPassword, whoami } from "./auth";
+import { canReceive, cleanEmail, codeMail, inbox, mailFull, passwordMail } from "./email";
 import { Fail, type Env } from "./env";
 import { body, clientIp, flood, human, keyed, limit, mailLimit, sameOrigin } from "./guard";
 import { setName } from "./names";
@@ -81,6 +81,8 @@ const mark = (c: C, env: Env, on: boolean) => (on ? setCookie(c, "pondoven_in", 
 const ticketCookie = (env: Env) => (env.BASE_URL.startsWith("https:") ? "__Secure-pondoven.login" : "pondoven.login");
 
 // ── Login ── same answer whether or not the address has an account
+// { reset: true } = "forgot my password": the same code, limits and answer, but the mail goes only to an address that has an account.
+// The page then logs in with the code and sets the new password (PUT /me/password accepts a fresh login instead of the old one).
 app.post("/login/code", async (c) => {
   const env = c.env, req = c.req.raw;
   await flood(env.RL_AUTH, req);
@@ -92,15 +94,21 @@ app.post("/login/code", async (c) => {
   await limit(env, "code-hour", box, 5, 3600);
   await limit(env, "code-day", box, 10, 86400);
   if (!(await canReceive(email))) throw new Fail(400, "bad_email");
+  if (b.reset === true && (await mailFull(env))) throw new Fail(503, "mail_busy");
   const { auth, outbox } = makeAuth(env);
   await auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
   if (!outbox.code) throw new Fail(503, "try_later");
   const ticket = randomBytes(24).toString("base64url"), now = Math.floor(Date.now() / 1000);
   await env.DB.prepare("insert into login_ticket (email_key, ticket, expires_at) values (?1, ?2, ?3) on conflict (email_key) do update set ticket = ?2, expires_at = ?3").bind(keyed(env, "ticket-for", email), keyed(env, "ticket", ticket), now + 600).run();
   setCookie(c, ticketCookie(env), ticket, { path: "/api/login", httpOnly: true, secure: env.BASE_URL.startsWith("https:"), sameSite: "Strict", maxAge: 600 });
-  await codeMail(env, email, outbox.code);
+  if (b.reset === true) c.executionCtx.waitUntil(resetMail(env, email, outbox.code)); // after the answer, so neither its time nor a mail error tells who has an account
+  else await codeMail(env, email, outbox.code);
   return c.json({ ok: true });
 });
+
+async function resetMail(env: Env, email: string, code: string) {
+  try { if (await env.DB.prepare(`select 1 from "user" where email = ?`).bind(email).first()) await codeMail(env, email, code, true); } catch { /* sendMail has logged and counted it */ }
+}
 
 app.post("/login/verify", async (c) => {
   const env = c.env, req = c.req.raw;
@@ -175,8 +183,11 @@ app.put("/me/name", async (c) => {
 });
 
 app.put("/me/password", async (c) => {
-  const me = await need(c.env, c.req.raw, true), b = await body(c.req.raw);
-  await limit(c.env, "pw-set", me.id, 5, 3600);
+  const me = await need(c.env, c.req.raw), b = await body(c.req.raw);
+  // The old password, or a login of the last 15 minutes. A wrong old one is refused either way.
+  if (b.current !== undefined) { await limit(c.env, "pw-current", me.id, 10, 900); await checkPassword(c.env, me, b.current); if (b.current === b.password) throw new Fail(400, "password_same"); }
+  else if (!me.fresh) throw new Fail(403, "login_again");
+  await limit(c.env, "pw-set", me.id, 10, 3600);
   await setPassword(c.env, me, b.password);
   c.executionCtx.waitUntil(passwordMail(c.env, me.email).catch(() => {}));
   return c.json({ ok: true });

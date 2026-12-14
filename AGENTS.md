@@ -21,8 +21,11 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
 - Accounts and the online rankings: `js/account.js` (dialog, scores), `js/rankings-online.js`, `css/account.css`; the server is `server/` (read `server/README.md`). Accounts are optional: the game must play
   the same when `/api` doesn't answer. `js/cloud-save.js` keeps a logged-in player's progress with the account and `js/cloud-merge.js` joins two devices.
   A new key in `save` travels by itself (the side that changed it wins); a counter or a collection of owned things must be listed at the top of `cloud-merge.js`.
-  Raising `save.ver`: pages stop syncing with an account whose `ver` differs from theirs (`readable()` in `cloud-save.js`), so ship the step that upgrades the account's copy together with the new `ver`. `game.js` only calls `startPlay`, `finishPlay`, `dropPlay`, `openAccount` and `renderOnline`.
+  Raising `save.ver`: pages stop syncing with an account whose `ver` differs from theirs (`readable()` in `cloud-save.js`), so ship the step that upgrades the account's copy together with the new `ver`. `game.js` only calls `startPlay`, `finishPlay`, `dropPlay`, `openAccount`, `offerAccount` and `renderOnline`.
+  A new player names the shop and is then offered an account (`offerAccount`); skipping shows once that the save can get lost. Nothing is asked at the booth or when the server doesn't answer.
   Adding a level or changing how many pizzas one has: run `npm test` in `server/`, update `LEVEL_PIZZAS` and deploy the server too, or that level never ranks.
+- Privacy and cookies: `js/consent.js` asks once before the first play (old players once on the title page) and sits in Settings. Anything new that is stored on the device needs its line in both languages in
+  `privacy.html` (`node consent.mjs` compares them). If it changes what players agreed to, raise `POLICY` and the version at the bottom of the page. The checks aren't asked unless they set `pond.qa.consent` to `ask`.
 
 ## Characters
 - Sheets: `art-src/sheets/` (three figures on flat magenta). Prompt: `art-src/prompt-gesture-sheet.md`. Made with Codex (Granny Sali, icons) and Grok (the others).
@@ -47,6 +50,7 @@ the books, an account or the devices change. Its logo, shop and table are smalle
 - `node decorate.mjs ../out/decorate` buys, previews, places and removes decorations at 11 sizes. It must say 0 failures.
 - `node account.mjs ../out/acc` walks the account flow on a local server (how to start it is in the file). It must say `failures 0`. Run it when accounts, rankings or Settings change.
 - `node cloud.mjs ../out/cloud` plays on two browsers as two devices of one account (local server, as for `account.mjs`). It must say `failures 0`. Run it when the save or `cloud-*.js` change.
+- `node consent.mjs ../out/consent` checks the privacy and cookie notice and that `privacy.html` names everything the game stores. It must say `failures 0`.
 - `node noapi.mjs` plays with the server refused, hanging and broken. It must say `failures 0`.
 - `node cast.mjs ../out/cast`, `smooth.mjs`, `hats.mjs`, `popups.mjs ../out/popups`, `fps.mjs`, `fallbacks.mjs`, `unlock.mjs` cover the rest. Look at the pictures too.
 - `node friends.mjs ../out/friends` checks the hearts, the guest card, the letters and the gifts of the customers book (both engines). It must say `failures 0`.

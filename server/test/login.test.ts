@@ -31,8 +31,9 @@ describe("login with a code", () => {
   });
   it("sends a mail whose code can be read in any mail program: every text has its own color", async () => {
     const email = someone(), v = new Visitor(), { code } = await v.askCode(email), m = mails.at(-1)!; expect(m.text).toContain(code); expect(m.html).toContain(code);
-    await v.call("POST", "/login/verify", { email, code }); await v.call("PUT", "/me/password", { password: "river-oven-42-duck" }); expect(mails.at(-1)!.subject).toMatch(/password/);
-    for (const html of [m.html, mails.at(-1)!.html]) for (const [, tag, attrs, text] of html.replace(/^.*?<body/s, "<body").matchAll(/<(\w+)([^>]*)>([^<]+)/g)) if (text.trim() && tag !== "br") expect([text.trim().slice(0, 20), /[;"]color:#/.test(attrs)]).toEqual([text.trim().slice(0, 20), true]);
+    await v.call("POST", "/login/verify", { email, code }); await v.call("PUT", "/me/password", { password: "river-oven-42-duck" }); expect(mails.at(-1)!.subject).toMatch(/password/); const changed = mails.at(-1)!;
+    await forget(); const again = await v.askCode(email, true); expect(mails.at(-1)!.subject).toMatch(/ตั้งรหัสผ่านใหม่/); expect(mails.at(-1)!.html).toContain(again.code);
+    for (const html of [m.html, changed.html, mails.at(-1)!.html]) for (const [, tag, attrs, text] of html.replace(/^.*?<body/s, "<body").matchAll(/<(\w+)([^>]*)>([^<]+)/g)) if (text.trim() && tag !== "br") expect([text.trim().slice(0, 20), /[;"]color:#/.test(attrs)]).toEqual([text.trim().slice(0, 20), true]);
   });
   it("uses a code once, and drops it after 5 wrong tries", async () => {
     const v = new Visitor(), email = someone(), { code } = await v.askCode(email), bad = code === "000000" ? "111111" : "000000";
@@ -152,6 +153,25 @@ describe("password", () => {
     expect((await v.call("PUT", "/me/password", { password: pw })).json.error).toBe("login_again");
     expect((await v.call("DELETE", "/me")).json.error).toBe("login_again");
   });
+  it("can be changed with the old one, also long after the login", async () => {
+    const v = new Visitor(), email = someone(), old = async () => { await env.DB.prepare(`update session set "createdAt" = ?`).bind(new Date(Date.now() - 3600_000).toISOString()).run(); }, put = async (b: unknown) => (await v.call("PUT", "/me/password", b)).json;
+    await v.login(email); expect(await put({ current: pw, password: pw + "-2" })).toEqual({ error: "bad_current" }); // there is none yet
+    await put({ password: pw }); await old();
+    expect(await put({ password: pw + "-2" })).toEqual({ error: "login_again" });
+    for (const current of ["", "wrong-password", null, 5, "x".repeat(200)]) expect(await put({ current, password: pw + "-2" })).toEqual({ error: "bad_current" });
+    expect(await put({ current: pw, password: pw })).toEqual({ error: "password_same" });
+    expect(await put({ current: pw, password: "short" })).toEqual({ error: "password_short" });
+    expect(await put({ current: pw, password: pw + "-2" })).toEqual({ ok: true });
+    expect((await v.call("GET", "/me")).json.me.email).toBe(email);
+    expect((await new Visitor().call("POST", "/login/password", { email, password: pw, human: "t" })).status).toBe(401);
+    expect((await new Visitor().call("POST", "/login/password", { email, password: pw + "-2", human: "t" })).status).toBe(200);
+  });
+  it("gives someone at an open game 10 guesses at the old one", { timeout: 30000 }, async () => {
+    const v = new Visitor(); await v.login(someone()); await v.call("PUT", "/me/password", { password: pw });
+    for (let i = 0; i < 10; i++) expect((await v.call("PUT", "/me/password", { current: "guess-" + i, password: pw + "-2" })).json.error).toBe("bad_current");
+    expect((await v.call("PUT", "/me/password", { current: pw, password: pw + "-2" })).status).toBe(429);
+    await v.call("GET", "/me"); expect((await v.call("PUT", "/me/password", { password: pw + "-3" })).status).toBe(200); // the mailed code (a fresh login) still works
+  });
   it("stops guessing: 10 tries for one visitor, 60 an hour for everyone", { timeout: 30000 }, async () => {
     const email = someone(), one = new Visitor(), owner = new Visitor(); await owner.login(email); await owner.call("PUT", "/me/password", { password: pw });
     const guess = async (v: Visitor, i: number) => (await v.call("POST", "/login/password", { email, password: "guess-" + i, human: "t" })).status;
@@ -160,6 +180,48 @@ describe("password", () => {
     expect((await new Visitor().call("POST", "/login/password", { email, password: pw, human: "t" })).status).toBe(200); // the owner is not locked out by that
     let last = 0; for (let i = 0; i < 55; i++) last = await guess(new Visitor(), i);
     expect(last).toBe(429);
+  });
+});
+
+describe("forgot password", () => {
+  const pw = "river-oven-42-duck", ask = (v: Visitor, email: string, human: unknown = "t") => v.call("POST", "/login/code", { email, human, reset: true });
+  it("mails a code, then a new password replaces the lost one and the other devices are out", async () => {
+    const a = new Visitor(), email = someone(); await a.login(email); await a.call("PUT", "/me/password", { password: pw }); await forget();
+    const v = new Visitor(), { code } = await v.askCode(email, true);
+    expect((await v.call("POST", "/login/verify", { email, code })).json.me).toMatchObject({ email, password: true });
+    expect((await v.call("PUT", "/me/password", { password: pw + "-new" })).status).toBe(200);
+    expect(mails.at(-1)!.subject).toMatch(/password changed/);
+    expect((await a.call("GET", "/me")).json.me).toBeNull();
+    expect((await a.call("POST", "/login/password", { email, password: pw, human: "t" })).status).toBe(401);
+    expect((await a.call("POST", "/login/password", { email, password: pw + "-new", human: "t" })).status).toBe(200);
+  });
+  it("mails nothing to an address without an account, and nobody can tell", async () => {
+    const email = someone(), nobody = someone(); await new Visitor().login(email); await forget();
+    const a = new Visitor(), b = new Visitor(), before = mails.length, shape = (r: { status: number; text: string }, v: Visitor) => [r.status, r.text, v.raw.map((c) => c.replace(/=[^;]+/, "="))];
+    const ra = shape(await ask(a, email), a); expect(mails.length).toBe(before + 1); expect(mails.at(-1)!.to).toBe(email);
+    const rb = shape(await ask(b, nobody), b); expect(mails.length).toBe(before + 1); expect(rb).toEqual(ra);
+    const wrong = async (v: Visitor, e: string) => { const out = []; for (let i = 0; i < 8; i++) out.push((await v.call("POST", "/login/verify", { email: e, code: "00000" + i })).text); return out; };
+    const bad = await wrong(a, email); expect(await wrong(b, nobody)).toEqual(bad); expect(bad[5]).toContain("old_code");
+    expect(await env.DB.prepare(`select 1 from "user" where email = ?`).bind(nobody).first()).toBeNull();
+  });
+  it("says so to everyone when the day's mails are used up", async () => {
+    const email = someone(); await new Visitor().login(email); await forget();
+    await env.DB.prepare("insert into rate (key, n, reset_at) values (?, 950, 9999999999)").bind("mail:" + new Date().toISOString().slice(0, 10)).run();
+    for (const e of [email, someone()]) expect((await ask(new Visitor(), e)).json).toEqual({ error: "mail_busy" });
+  });
+  it("hides a mail that fails, too", async () => {
+    const email = someone(); await new Visitor().login(email); await forget();
+    const send = vi.spyOn(env.EMAIL, "send").mockRejectedValue(Object.assign(new Error("no"), { code: "E_RECIPIENT_SUPPRESSED" }));
+    expect((await ask(new Visitor(), email)).text).toBe('{"ok":true}'); expect(send).toHaveBeenCalledTimes(1); send.mockRestore();
+  });
+  it("has the same gates as the login code: a robot check, and one shared count per inbox", async () => {
+    const email = someone(), before = mails.length; await new Visitor().login(email);
+    expect((await ask(new Visitor(), email)).status).toBe(429); // a login code went there a moment ago
+    await forget(); expect((await ask(new Visitor(), email, null)).json.error).toBe("not_human");
+    for (let i = 0; i < 5; i++) { await env.DB.prepare("delete from rate where key like 'code-gap:%'").run(); expect((await ask(new Visitor(), email)).status).toBe(200); }
+    await env.DB.prepare("delete from rate where key like 'code-gap:%'").run();
+    expect((await ask(new Visitor(), email)).status).toBe(429); expect((await new Visitor().askCode(email)).status).toBe(429);
+    expect(mails.length).toBe(before + 6);
   });
 });
 

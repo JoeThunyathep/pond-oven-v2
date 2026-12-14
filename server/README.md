@@ -6,11 +6,13 @@ It deploys by itself; `deploy/ship.sh` never touches it.
 
 ## How login works
 - Email and a 6-digit code is sign-up, email confirmation and login in one. A password is optional, set from the account page after that. No account can exist with an unproven email.
+- Changing the password takes the old one (`current`, 10 wrong ones per 15 minutes) or a login from the last 15 minutes. "Forgot password" is `POST /login/code` with `reset: true`: the same robot check, the same counters per
+  inbox and visitor, the same answer and the same time for every address, but a mail goes only to one that has an account. The code logs in, and the page then asks for the new password. A new password logs the other devices out and is announced by mail.
 - Better Auth does codes, sessions and cookies, called only through `auth.api.*`. Its own routes are not mounted. Sessions live in D1 and last 60 days from the last use.
 - The public name (`player.name`) is English only, unique with look-alikes folded (`Duck1e` = `Duckie`), filtered in `src/names.ts`, and can change once a week.
 
 ## Against bots and spam
-Turnstile on both login forms (hostname and action checked, closed when it doesn't answer) · Rate Limiting bindings per visitor · strict counters in D1 per visitor and per inbox
+Turnstile on all login forms (hostname and action checked, closed when it doesn't answer) · Rate Limiting bindings per visitor · strict counters in D1 per visitor and per inbox
 (`limit()` in `src/guard.ts`) · one code per 45 s, 5 an hour, 10 a day for an address · 5 wrong tries end a code, and only the browser that asked for it may try (`login_ticket`) · `MAIL_DAILY_CAP` for the whole game · domains that can't receive mail are refused ·
 writes only from the game's own origin. The first 3,000 emails a month are in the plan, then $0.35 per 1,000.
 
