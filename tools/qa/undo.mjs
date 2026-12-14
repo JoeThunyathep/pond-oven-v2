@@ -1,4 +1,4 @@
-// r27: undo and cancelled touches while placing toppings and cutting. node undo.mjs ../out/undo
+// r29: undo and cancelled touches while placing toppings and cutting. node undo.mjs ../out/undo
 import { serve, open, idle, audit } from './lib.mjs'; import fs from 'fs'; const out = process.argv[2]; fs.mkdirSync(out, { recursive: true }); const { s, url } = await serve(); let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n, x); };
 for (const [vw, vh] of [[390, 844], [360, 640], [1258, 1000]]) { const { b, p, errs } = await open(url, vw, vh, { webkit: !!process.env.WK }), T = `${vw}x${vh}`; try {
   await p.evaluate(() => { document.querySelectorAll('.modal').forEach((m) => m.classList.add('hide')); window.__game.unlockDays(20); window.__game.startDay(3); }); await p.waitForFunction(() => window.__game.scene === 'order'); await p.waitForSelector('#btn-take:not(.hide)', { timeout: 15000 }); await idle(p, 500); await p.click('#btn-take');

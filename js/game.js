@@ -1,25 +1,28 @@
-import { unglue } from "./textfix.js?v=20261214r27";
-import { PondAI } from "./pond-ai.js?v=20261214r27";
-import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r27";
-import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r27";
-import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r27";
-import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r27";
-import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r27";
-import { PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, bonusTotal, decorTotal, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r27";
-import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r27";
-import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r27";
-import { prepareTiers, composite } from "./cookbook.js?v=20261214r27";
-import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r27";
-import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r27";
-import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt, chew } from "./rig.js?v=20261214r27";
-import { drawTiltedPizza } from "./pizza3d.js?v=20261214r27";
-import { newBite, stepBite, drawBite, lifted, verdictAt } from "./bite.js?v=20261214r27";
-import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r27";
-import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r27";
-import { createFriends, heartsFor } from "./friends.js?v=20261214r27";
-import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r27";
-import { Audio } from "./audio.js?v=20261214r27";
-import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r27";
+import { unglue } from "./textfix.js?v=20261214r29";
+import { PondAI } from "./pond-ai.js?v=20261214r29";
+import { createBrain, criticMarkup } from "./pond-ai-ui.js?v=20261214r29";
+import { generateSecretOrder, SECRET_CHIPS, TOPPING_TH } from "./secret-menu.js?v=20261214r29";
+import { GAME_TITLE, TAGLINE_TH, TAGLINE_EN, VERSION, STORAGE_KEY, PAL, CHEF, STEPS, INSTR, WEIGHTS, BAKE, BG } from "./config.js?v=20261214r29";
+import { REWARDS, TOPPINGS, TOP_ORDER, TOP_PITCH, RECIPES, CUSTOMERS, REQ_PENALTY, reqText, dayDef, dayOrders, DAY_COUNT, SHOP, SHOP_RENAME, difficulty, CORNERS, buildOrder, helloLine, LOOKS, LOOK_TABS, LOOK_DEFAULT, SKINS, CHEF_ON_PLATE, CHEF_SPR, SPECIALS, GUESTS, custDef } from "./content.js?v=20261214r29";
+import { BOOK, PAGES, ZONES, ZONE_RECT, SHELF } from "./levels/book01.js?v=20261214r29";
+import { PERKS, LOOK_PERKS, DECOR_TOTAL_CAP, bonusTotal, decorTotal, lookLine, getPerkFrom, tierOf, perkLine, STAT_ICON } from "./perks.js?v=20261214r29";
+import { questState, questEvent, questText, progressOf, allDone, REWARD, dateStr } from "./quests.js?v=20261214r29";
+import { fx, fxInit, fxUpdate, fxDraw, fxCount, fxReduced, fxQuality, fxClear, FX_MAX } from "./fx.js?v=20261214r29";
+import { prepareTiers, composite } from "./cookbook.js?v=20261214r29";
+import { getStorePrice, restorePurchases, parentalGate, TIPS } from "./store.js?v=20261214r29";
+import { clamp, lerp, TAU, easeOutBack, easeInOutCubic, rng, spring, makeCanvas, rgba } from "./util.js?v=20261214r29";
+import { drawRig, rigReady, rigFor, makeActor, stepActor, poseOf, play, talk, lookAt, chew } from "./rig.js?v=20261214r29";
+import { drawTiltedPizza } from "./pizza3d.js?v=20261214r29";
+import { newBite, stepBite, drawBite, lifted, verdictAt } from "./bite.js?v=20261214r29";
+import { renderPizza, drawFire, drawGlow, drawPeel, drawPlate, drawHeart, drawGlint, drawRays, drawDuckSprite, hatRise, drawToppingSprite, coverRect, ell, circ, rr } from "./art.js?v=20261214r29";
+import { createDecorate, drawPieces, drawCorner } from "./decorate.js?v=20261214r29";
+import { createFriends, heartsFor } from "./friends.js?v=20261214r29";
+import { POSES, IMG, BOWL, preload, imgURL, loadLazy } from "./assets.js?v=20261214r29";
+import { HEROES, heroDef, heroKeys } from "./heroes.js?v=20261214r29";
+import { createKeyboard } from "./keyboard.js?v=20261214r29";
+import { createWelcome, createHeroPicker } from "./welcome.js?v=20261214r29";
+import { Audio } from "./audio.js?v=20261214r29";
+import { track, events as playLog, exportJSON as playLogJSON, clearEvents as clearPlayLog } from "./analytics.js?v=20261214r29";
 
 const $ = (s) => document.querySelector(s);
 const cv = $("#cv");
@@ -42,7 +45,9 @@ const DEFAULT_SAVE = { coins: 0, xp: 0, done: {}, served: 0, met: {}, vol: 0.45,
   // v5c creator: the chef's look (cosmetic only — never read by perks or scoring). skin 0..5, slot ids from LOOKS
   look: structuredClone(LOOK_DEFAULT),
   // v6: names {chef, shop, asked}; asked = the gentle first-play name card was shown once
-  names: { chef: "เชฟปิ๊ง", shop: "ร้านพิซซ่าริมบึง", asked: false } };
+  names: { chef: "เชฟปิ๊ง", shop: "ร้านพิซซ่าริมบึง", asked: false },
+  // r24: hero = the player's main character (heroes.js); welcomed = the welcome page is done (every save from before it counts as done)
+  hero: "girl", welcomed: false };
 let save = structuredClone(DEFAULT_SAVE);
 // v6 names: chef 1–12, shop 1–16 visible characters; Thai (with combining marks), English letters, digits, single spaces only.
 const NAME_DEF = { chef: "เชฟปิ๊ง", shop: "ร้านพิซซ่าริมบึง" };
@@ -101,6 +106,7 @@ function migrate(o) {
   for (const id of Object.keys(out.owned || {})) if (id.startsWith("c-") && !LOOKS.find((i) => i.id === id)) { out.coins = (out.coins | 0) + (OLD_PRICE[id] || 0); delete out.owned[id]; }
   // v6: chef + shop names (player-chosen, validated on input; an old or tampered save falls back to the defaults)
   out.names = sanitizeNames(o.names);
+  out.hero = heroDef(o.hero).id; out.welcomed = o.welcomed !== false;
   return out;
 }
 try {
@@ -198,7 +204,7 @@ function minText(s) {
       st.setProperty("font-size", want ? Math.max(parseFloat(st.__fs), want).toFixed(2) + "px" : st.__fs, st.getPropertyPriority("font-size")); } }
 }
 function resize() {
-  const vw = window.innerWidth, vh = window.innerHeight;
+  const vw = window.innerWidth, vh = window.innerHeight; if (keys.hold(vw, vh)) return;
   const ins = insets();
   const aw = vw - ins.l - ins.r, ah = vh - ins.t - ins.b;
   let s = aw / 390, H = ah / s;
@@ -295,6 +301,7 @@ function resize() {
   if (G.scene === "shop") layoutShopChef();
   if (G.scene === "title") layoutTitle();
   if (G.scene === "shop") fitShopTitle();
+  if (G.scene === "welcome") SCENES.welcome.layout();
   if (G.scene === "decor") decorate.layout();
   if (G.chef && G.chef.peek) placePeek(G.chef);
   if (STEP_SCENES.includes(G.scene)) { placeInstr(); if (G.tut) placeTut(); if (!$("#btn-undo").classList.contains("hide")) placeUndo(); }
@@ -373,6 +380,7 @@ function bg0(name) {
     if (name === "shop") { const r = L.bgPort, im = IMG["bg-shop-portrait"]; edgeFill(g, im, r); g.drawImage(im, r.x, r.y, r.w, r.h); vignette(g, extents()); }
     return (G.bgs[name] = c);
   }
+  if (name === "welcome") { SCENES.welcome.paintRoom(g); vignette(g, extents()); return (G.bgs[name] = c); }
   if (name === "table") {
     // polish-1202 (batch 4/8): the prep steps keep the painted shop around them — the shop scene (softly dimmed) behind,
     // the painted prep table (cloth, rolling pin, basil, lamp) fitted to the width under the pizza, its ends feathered.
@@ -628,10 +636,11 @@ function duckImg(d) {
   if (k === "human") return chefArt(save.look) || IMG.chef; // r8: Dress-up is the only source of the chef look; skills never change her hat
   return IMG[`${k}-${d.mood}`] || IMG[`${k}-neutral`] || IMG[`${k}-happy`];
 }
-const duckH = (d) => DUCK_H * d.scale;
+const duckH = (d) => DUCK_H * d.scale * (d.look === HUMAN && heroDuck() ? 0.86 : 1); // a duck chef is a head shorter than the children
 // ── r20: living characters (rig.js). Ducks swap to their drawn hello / cheer frames; the layered human chef lifts her own arms (any outfit). ──
 function loadPoses(sprite) { if (sprite !== "human" && sprite !== "chef") loadLazy(POSES.map((m) => `${sprite}-${m}`).filter(rigFor)); }
 const CHEF_RIG = { u: 1000, ax: 275, fy: 994, e: [[225, 222, 29, 31], [326, 220, 28, 31]], nk: [275, 312, 40], es: [1.12, 1.16], w: [[190, 385, 100, 600], [360, 385, 450, 600]], wr: 46 };
+const BOY_EYES = [[224, 221.5, 29, 30], [331, 219, 27.5, 30]]; // his eyes sit a little further apart
 // Her arm is one bendable strip: the painted arm is straightened along its bone once per outfit, then laid along a curved bone every frame, so sleeve,
 // skin and pencil outline bend together at the shoulder and the elbow without a seam.
 const ARM = { axis: [[197, 350], [172, 412], [147, 480], [117, 550], [92, 632]], poly: [[176, 336], [204, 334], [222, 368], [219, 424], [210, 446], [206, 454], [198, 500], [185, 560], [166, 655], [40, 655], [50, 520], [120, 402], [150, 356]], hw: 62, ds: 3 };
@@ -679,7 +688,7 @@ const hh = 7 + 15 * k, M = new Path2D(); M.moveTo(-16, -1); M.quadraticCurveTo(0
 /** what to draw for duck d right now: { im, R, m } (R = null → plain sprite) */
 function livePose(d) {
   const k = d.look.sprite, m = poseOf(d.actor, d.mood);
-  if (k === "human") { const art = chefArt(save.look); if (!art) return { im: IMG.chef, R: null, m }; const im = chefFrame(art, d.actor); if (im !== art) { m.wl = 0; m.wr = 0; } else { m.wl *= 0.5; m.wr *= 0.5; } return { im, R: { ...CHEF_RIG, lid: chefParts(art).lid }, m }; }
+  if (k === "human") { const art = chefArt(save.look); if (!art) return { im: IMG.chef, R: null, m }; const im = chefFrame(art, d.actor); if (im !== art) { m.wl = 0; m.wr = 0; } else { m.wl *= 0.5; m.wr *= 0.5; } return { im, R: { ...CHEF_RIG, ...(heroBody() === "chef/l-body" ? null : { e: BOY_EYES }), lid: chefParts(art).lid }, m }; }
   if (k === "chef") return { im: IMG.chef, R: null, m };
   let key = m.frame && IMG[`${k}-${m.frame}`] ? `${k}-${m.frame}` : "";
   if (!key) { if (m.frame) { m.wl = m.wr = 0.2 * m.wv; } const md = d.actor.talk > 0 && d.mood === "neutral" ? "happy" : d.mood; key = IMG[`${k}-${md}`] ? `${k}-${md}` : IMG[`${k}-neutral`] ? `${k}-neutral` : `${k}-happy`; }
@@ -735,7 +744,7 @@ function drawChefBadge(c, d, lift = 0) {
   const gr = c.createRadialGradient(cx, cy - R * 0.3, R * 0.2, cx, cy, R); gr.addColorStop(0, "#FFF6E4"); gr.addColorStop(1, "#F1D9B4");
   c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fillStyle = gr; c.fill();
   c.clip();
-  const W = art.width, H = art.height, sw = W * 0.84, sh = sw * 1.08, sx = (W - sw) / 2, sy = 0; // hat tip to shoulders
+  const W = art.width, H = art.height, hb = heroDuck() && duckBust(heroDuck(), art), sw = hb ? hb.w : W * 0.84, sh = sw * 1.08, sx = hb ? hb.x : (W - sw) / 2, sy = hb ? hb.y : 0; // hat tip to shoulders
   const k = 1.86 * R / sw, sq = 1 + (d.sq || 0) * 0.5;
   c.translate(cx, cy + R + 2); c.scale(1 / sq, sq);
   if (!liveCrop(c, d, sx, sy, sw, -sw * k / 2, -2 * R + 3, sw * k)) c.drawImage(art, sx, sy, sw, sh, -sw * k / 2, -2 * R + 3, sw * k, sh * k);
@@ -755,7 +764,17 @@ function quackDuck(d, happy = true) {
 // body (skin-tinted) → top → bottom → shoes → hair → hat → held item. The hair is clipped above the hat's crown so hats
 // always sit OVER the hair (hair art itself never contains a hat). Any missing layer is simply skipped (never a broken
 // composite); a missing look piece falls back to the free defaults and is fetched in the background.
-const HUMAN = { sprite: "human", pitch: 1 };
+// r24: the chef is whoever the player chose. HUMAN reads the save, so every scene that holds it follows a change at once; a duck whose art is not here (yet) is drawn as the girl.
+const heroDuck = () => { const k = heroDef(save.hero).sprite; return k && IMG[k + "-neutral"] ? k : null; };
+const heroBody = (id = save.hero) => { const b = heroDef(id).body; return b && IMG[b] ? b : "chef/l-body"; };
+const HUMAN = { get sprite() { return heroDuck() || "human"; }, get pitch() { return heroDef(save.hero).pitch; } };
+const loadHero = (id) => loadLazy(heroKeys(id));
+/** head and shoulders of a duck chef in art pixels: { x, y, w }. The canvas is empty above a duck without a tall hat, so it starts at the first painted row (found once per picture) and ends a fixed way below the eyes. */
+const topRow = new Map();
+function duckBust(k, im) {
+  if (!topRow.has(im)) { let y = 0; try { const c = makeCanvas(im.width >> 2, im.height >> 2), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height).data; let i = 3; while (i < d.length && d[i] < 40) i += 4; y = Math.floor(i / 4 / c.width) * 4; } catch (e) { /* keep the canvas top */ } topRow.set(im, y); }
+  const R = rigFor(k + "-neutral"), e = R && R.e, ey = e ? (e[0][1] + e[1][1]) / 2 : im.height * 0.36, ex = ((e ? (e[0][0] + e[1][0]) / 2 : im.width / 2) + im.width / 2) / 2, y = topRow.get(im) - 14, w = (ey + 225 - y) / 1.2; return { x: ex - w / 2, y, w };
+}
 // polish-1202: corner peeks (order / oven / serve / level end) use the player's layered chef. The art is 550×1000 with the body
 // spanning ±0.195·h around the centre; the peek shows the top `show` part (head, torso, held item) with nothing cut at the side.
 const PEEK_S = 1.25, PEEK_HALF = 0.2 * DUCK_H * PEEK_S;
@@ -909,8 +928,8 @@ function recolored(it, v, img, k) { // → drawable (the original image when v =
     g.putImageData(id, 0, 0); return (varCache[ck] = c);
   } catch (e) { return img; }
 }
-function chefArt(look, toolHat = null) {
-  const body = IMG["chef/l-body"]; if (!body) return null;
+function chefArt(look, toolHat = null, hero = save.hero) {
+  const bodyK = heroBody(hero), body = IMG[bodyK]; if (!body) return null;
   wantLayers(look);
   const skin = SKINS[look.skin] ? look.skin : 2;
   const cols = look.col || {};
@@ -923,12 +942,12 @@ function chefArt(look, toolHat = null) {
       g.drawImage(im, 267 - w / 2, 174 - h, w, h); IMG[tk] = c; }
     keys[4] = tk;
   }
-  const key = skin + "|" + keys.map((k, i) => (k !== "-" && cols[LAYER_ORDER[i]] > 0 ? k + "~" + cols[LAYER_ORDER[i]] : k)).join("|"); if (chefArtCache[key]) return chefArtCache[key];
+  const key = bodyK + "|" + skin + "|" + keys.map((k, i) => (k !== "-" && cols[LAYER_ORDER[i]] > 0 ? k + "~" + cols[LAYER_ORDER[i]] : k)).join("|"); if (chefArtCache[key]) return chefArtCache[key];
   const srcs = keys.map((k, i) => (k === "-" ? null : k.startsWith("chef/tool-") ? IMG[k] : recolored(lookItem(look[LAYER_ORDER[i]]), cols[LAYER_ORDER[i]] | 0, IMG[k], k)));
   const W = body.width, H = body.height;
   const c = makeCanvas(W, H), g = c.getContext("2d", { willReadFrequently: true });
   g.drawImage(body, 0, 0, W, H);
-  const to = SKINS[skin].to, mask = IMG["chef/l-skinmask"];
+  const to = SKINS[skin].to, mask = IMG[(bodyK !== "chef/l-body" && heroDef(hero).mask) || "chef/l-skinmask"] || IMG["chef/l-skinmask"];
   if (to && mask) {
     try {
       const mc = makeCanvas(W, H), mg = mc.getContext("2d", { willReadFrequently: true }); mg.drawImage(mask, 0, 0, W, H);
@@ -1071,20 +1090,29 @@ function shoeRows(im, W, H) {
 // small head crop of the human chef (cookbook "you are here" pin) — head region of the sprite (fractions of W/H)
 let chefHeadKey = "", chefHeadURLc = "";
 let chefBodyKey = "", chefBodyURLc = "";
+const lookKey = (look, id) => heroBody(id) + "|" + look.skin + "|" + LAYER_ORDER.map((k) => look[k] + "~" + (look.col?.[k] | 0)).join("|");
 function chefBodyURL() { // whole chef, trimmed to the body box (79..468 × 0..1000 of the 550×1000 art), 2× for crisp small use
+  const dk = heroDuck(); if (dk) return imgURL(dk + "-happy");
   const art = chefArt(save.look); if (!art) return imgURL("chef");
-  const key = save.look.skin + "|" + LAYER_ORDER.map((k) => save.look[k] + "~" + (save.look.col?.[k] | 0)).join("|"); if (key === chefBodyKey) return chefBodyURLc;
+  const key = lookKey(save.look); if (key === chefBodyKey) return chefBodyURLc;
   const c = makeCanvas(115, 240), g = c.getContext("2d"); g.imageSmoothingQuality = "high";
   g.drawImage(art, 35, 0, 480, 1000, 0, 0, 115, 240);
   try { chefBodyKey = key; return (chefBodyURLc = c.toDataURL()); } catch (e) { return imgURL("chef"); }
 }
+/** portrait of any character (90×108 times k), or null while its art is not here */
+function heroFace(id, look, k = 1) {
+  const c = makeCanvas(90 * k, 108 * k), g = c.getContext("2d"), dk = heroDef(id).sprite; g.imageSmoothingQuality = "high";
+  if (dk) { const im = IMG[dk + "-happy"] || IMG[dk + "-neutral"]; if (!im) return null; const b = duckBust(dk, im); g.drawImage(im, b.x, b.y, b.w, b.w * 1.2, 0, 0, c.width, c.height); return c; }
+  const art = chefArt(look, null, id); if (!art) return null;
+  const W = art.width, sw = W * 0.64; g.drawImage(art, W * 0.18, 0, sw, sw * 1.2, 0, 0, c.width, c.height); // hat tip included
+  return c;
+}
+const heroHead = (id, look, k) => { const c = heroFace(id, look, k); return c ? c.toDataURL() : ""; };
+const drawnHero = () => (heroDef(save.hero).sprite && !heroDuck() ? "girl" : save.hero); // who is on screen: the girl stands in for a duck whose art is missing
 function chefHeadURL() {
-  const art = chefArt(save.look); if (!art) return imgURL("chef");
-  const key = save.look.skin + "|" + LAYER_ORDER.map((k) => save.look[k] + "~" + (save.look.col?.[k] | 0)).join("|"); if (key === chefHeadKey) return chefHeadURLc;
-  const c = makeCanvas(90, 108), g = c.getContext("2d"); g.imageSmoothingQuality = "high";
-  const W = art.width, H = art.height, sw = W * 0.64, sh = sw * 1.2, sx = W * 0.18, sy = 0; // hat tip included
-  g.drawImage(art, sx, sy, sw, sh, 0, 0, 90, 108);
-  chefHeadKey = key; return (chefHeadURLc = c.toDataURL());
+  const key = heroDuck() || lookKey(save.look); if (key === chefHeadKey) return chefHeadURLc;
+  const u = heroHead(drawnHero(), save.look); if (!u) return imgURL("chef");
+  chefHeadKey = key; return (chefHeadURLc = u);
 }
 
 // ── DOM helpers ────────────────────────────────────────────
@@ -1103,6 +1131,7 @@ function txt(th, en) { return uiLang() === "en" ? (en || th) : th; }
 function setUiLang(l) {
   document.documentElement.setAttribute("lang", String(l || "th").toLowerCase().startsWith("en") ? "en" : "th");
   if (buyAsk) fillBuyCard(buyAsk.mode, buyAsk.info);
+  SCENES.welcome.words();
   if (G.scene === "decor") decorate.render();
   return uiLang();
 }
@@ -1458,9 +1487,9 @@ const UI_SETS = {
   dough: [...COOK, "#bottom"], sauce: [...COOK, "#bottom"], cheese: [...COOK, "#bottom"],
   toppings: [...COOK, "#bottom", "#tray-labels"], oven: COOK, slice: [...COOK, "#bottom"],
   serve: ["#hud"], result: ["#hud"],
-  creator: ["#hud", "#creator"], album: ["#hud", "#album"],
+  creator: ["#hud", "#creator"], album: ["#hud", "#album"], welcome: ["#welcome"],
 };
-const ALL_UI = ["#ai-pantry", "#title-ui", "#hud", "#order", "#instr", "#bottom", "#tray-labels", "#btn-pull", "#bubble", "#btn-take", "#result", "#cookbook", "#intro", "#dayend", "#shop", "#decor", "#say", "#btn-peek", "#mem-peek", "#creator", "#album", "#btn-undo"];
+const ALL_UI = ["#ai-pantry", "#title-ui", "#hud", "#order", "#instr", "#bottom", "#tray-labels", "#btn-pull", "#bubble", "#btn-take", "#result", "#cookbook", "#intro", "#dayend", "#shop", "#decor", "#say", "#btn-peek", "#mem-peek", "#creator", "#album", "#btn-undo", "#welcome"];
 const STEP_SCENES = ["dough", "sauce", "cheese", "toppings", "oven", "slice"];
 
 function enterScene(name) {
@@ -1692,6 +1721,7 @@ function layoutTitle() { // r23: everything that depends on the window's shape i
 function layoutTitlePhone() { // phones and upright tablets: whole figures, shoes on the stone floor just above the Start sign
   const ch = G.chef, T = G.L.tt, td = $("#title-duck");
   ch.y = T.feet; ch.scale = clamp(T.feet - T.top, 150, T.room > 30 ? 285 : 262) / DUCK_H; ch.x = T.cx;
+  if (heroDuck()) ch.scale = Math.min(ch.scale, Math.max((T.feet - T.ly - logoTall(T.lw) - 3) / 0.97, (T.cx - 195 - Math.max(T.lw * 0.84, 162) / 2 - 3) / 0.256) / 0.86 / DUCK_H); // a duck is wider than the children: it stays below the shop sign or beside it
   if (td) { td.style.bottom = Math.round(G.H - T.feet - 4) + "px"; td.style.left = Math.round(14 - T.room * 0.7) + "px"; }
 }
 function layoutTitleChef() {
@@ -1733,6 +1763,11 @@ SCENES.title = {
     }
   },
 };
+// r24: the welcome page (js/welcome.js), shown once to a brand-new save
+const keys = createKeyboard({ G, cv, changed: () => { if (G.scene === "welcome") SCENES.welcome.layout(); }, naming: () => G.scene === "welcome" && SCENES.welcome.state().step === 2 });
+SCENES.welcome = createWelcome({ G, keys, $, audio, save: () => save, persist, buzz, show, animIn, wireBtn, goto, tapRipple, reduced, txt, uiLang, checkName, applyNames, applySettings, extents, ovInv,
+  makeDuck, updateDuck, drawDuckS, duckH, HUMAN, heroHead, lookLayerKeys, drawAtmos, groundShadow, burst, track });
+const heroUI = createHeroPicker({ G, $, audio, save: () => save, buzz, show, animIn, wireBtn, tapRipple, heroHead, heroDuck, lookFor: (id) => lookFor(id), lookKey, lookLayerKeys, setHero: (id) => setHero(id), bonus: () => LOOK_TABS.some((t) => LOOK_PERKS[save.look[t.k]]) });
 function quackDuckSilent(d) { d.flapV += 4; d.sqv -= 1; }
 
 SCENES.order = {
@@ -2203,7 +2238,7 @@ SCENES.toppings = {
     this.prog();
   },
 };
-// r27: one step back, for a piece or a cut that landed wrong
+// r29: one step back, for a piece or a cut that landed wrong
 function canUndo() { const P = G.pizza; return !!P && !G.trans && ((G.scene === "toppings" && P.toppings.length > 0 && !G.held) || (G.scene === "slice" && P.cuts.length > 0 && !G.sliceFinished)); }
 function syncUndo() {
   const on = canUndo() || (G.scene === "toppings" && !!G.held && G.pizza.toppings.length > 0), el = $("#btn-undo"); if (on === el.classList.contains("hide")) { show("#btn-undo", on); if (on) { placeUndo(); animIn(el, "pop"); } }
@@ -2338,7 +2373,7 @@ SCENES.oven = {
   },
   down(p) {
     const ov = G.ov, L = G.L;
-    if (ov.phase === "bake" && G.tut) { tutHide(); return; } // r27: the needle waits for the tutorial card, so a tap anywhere closes it
+    if (ov.phase === "bake" && G.tut) { tutHide(); return; } // r29: the needle waits for the tutorial card, so a tap anywhere closes it
     if (ov.phase === "load" && Math.abs(p.y - ov.y) < L.R * 0.9 && Math.abs(p.x - L.px) < L.R * 1.1) { G.ptr = { ...p, y0: ov.y, py: p.y, t: G.t }; audio.tap(); buzz(5); }
     else if (ov.phase === "bake") G.ptr = { ...p, py: p.y, t: G.t, swipe: true };
   },
@@ -2678,7 +2713,7 @@ SCENES.serve = {
     G.mini = null; show("#say", false);
     layoutCustomer();
     pizzaRender(); G.bite = reduced() || !livePose(G.cust).R ? null : newBite(G.pcv, cutRays(), P.dough, tier); G.beak = null; Object.assign(G.cust.actor, { act: null, talk: 0, chew: 0 }); // the hello from the order page may have stopped half way
-    // r27: the guest eats a slice before the verdict
+    // r29: the guest eats a slice before the verdict
     G.reactAt = G.bite ? verdictAt(tier) : 0.7;
     G.serveT = 0; G.reacted = false; fx("puff", SERVE_PLATE_X, counterNow(), { n: 3, size: .6, sp: 35 });
     G.chef = chefPeek("R"); // peeks bottom-right while the customer stands left
@@ -2966,7 +3001,7 @@ function renderCookbook(anim) {
   h += `<div class="cb-selected-recipe" style="top:${B+66}px"><span>พิซซ่า${rec.th}</span><div>${Object.entries(rec.need).map(([t,n])=>`<span class="cb-ingredient"><img src="${G.toppingIcons[t]}" alt="">${TOPPINGS[t].th} ×${n}</span>`).join("") || '<span class="cb-ingredient">แป้ง · ซอส · ชีส</span>'}</div></div>`;
   h += `<button id="cb-play" class="btn plank cb-play" style="top:${B+150}px">เล่นด่าน ${selected}</button>`;
   // tile bar (icon set C)
-  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r27` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
+  const tile = (id, img, th, en, hot) => `<button class="tile${hot ? " hot" : ""}" id="${id}"><img src="${["tile-dress","tile-names","tile-rank"].includes(img) ? `assets/img/ui/${img}.webp?v=20261214r29` : UI(img)}" alt=""><b>${th}</b><small>${en}</small>${id === "t-daily" ? questBadge() : ""}</button>`;
   h += Lt.compact ? `</div>` : `<div class="cb-foot" style="top:${Lt.tilesTop}px">${curN ? `ด่านที่เล่นอยู่: ด่าน ${curN} · ${LV(curN).th}` : "ผ่านครบทุกด่านแล้ว"} · หน้า ${page}/4</div></div>`;
   // r16 (Nadda): the 4-button dock uses the SAME geometry as the homepage (.t-tiles, bottom-centre)
   h += `<div class="tiles t-tiles cb-dock">${tile("t-dress", "tile-dress", "แต่งตัวเชฟ", "Dress up")}${tile("t-tools", "tile-tools", "สกิลเชฟ", "Skills")}${tile("t-ducks", "tile-ducks", "สมุดลูกค้า", "Customers")}${tile("t-rank", "tile-rank", "อันดับ", "Rankings")}</div>`;
@@ -3220,11 +3255,11 @@ SCENES.dayend = {
       const card = $(".de-card").getBoundingClientRect(), btns = $(".de-btns").getBoundingClientRect(), Y = (cy) => (cy - G.oy) / G.s;
       if (G.wide) { // round 4: Chef stands beside the card on desktop windows (left of it, feet on the floor above the buttons)
         const feetW = Y(btns.top) - 6, hW = Math.min(DUCK_H * 1.5, feetW - (G.st + 84)), xr = (card.left - G.ox) / G.s;
-        G.chef = makeDuck(HUMAN, Math.round(xr - 0.2 * hW - 40), Math.round(feetW), hW / DUCK_H); G.chef.idleBob = true; G.chef.actor.hand = 0; if (stars >= 1) { const ch = G.chef; setTimeout(() => { play(ch.actor, "cheer"); ch.hop = 0.45; }, 700); setTimeout(() => greet(ch), 4200); } return;
+        G.chef = makeDuck(HUMAN, Math.round(xr - (heroDuck() ? 0.33 : 0.2) * hW - 40), Math.round(feetW), hW / DUCK_H); G.chef.idleBob = true; G.chef.actor.hand = 0; if (stars >= 1) { const ch = G.chef; setTimeout(() => { play(ch.actor, "cheer"); ch.hop = 0.45; }, 700); setTimeout(() => greet(ch), 4200); } return;
       }
       const top = Y(card.bottom) + 6, feet = Y(btns.top) - 4, h = Math.min(DUCK_H * 1.15, feet - top);
       if (h < DUCK_H * 0.55) return;
-      G.chef = makeDuck(HUMAN, 390 - 0.2 * h - 12, feet, h / DUCK_H); G.chef.idleBob = true; if (stars >= 1) { const ch = G.chef; setTimeout(() => { play(ch.actor, "wave"); ch.hop = 0.45; }, 700); } }, 60);
+      G.chef = makeDuck(HUMAN, 390 - (heroDuck() ? 0.33 : 0.2) * h - 12, feet, h / DUCK_H); G.chef.idleBob = true; if (stars >= 1) { const ch = G.chef; setTimeout(() => { play(ch.actor, "wave"); ch.hop = 0.45; }, 700); } }, 60);
   },
   update(dt) { if (G.chef) updateDuck(G.chef, dt); if (Math.random() < dt * 1.5) fx("sparkle", Math.random() * 390, G.st + 40 + Math.random() * 200, { sp: 10 }); },
   draw(c) { shopDynamic(c); veil(c, 0.3); if (G.chef) drawDuckS(c, G.chef); },
@@ -3376,7 +3411,7 @@ SCENES.shop = {
   update(dt) { if (G.chef) updateDuck(G.chef, dt); },
   draw(c) {
     if (G.wide) shopDynamic(c); else { drawFestival(c); drawDecor(c, G.L.bgDio, "shop"); }
-    if (G.chef) { drawDuckS(c, G.chef); if (shopTab === "plate") { const h = duckH(G.chef); drawPlate(c, G.chef.x, G.chef.y - h * 0.43, h * 0.19, 0.8, false, shopItem(G.shopTry || save.plate)?.img || "plate"); } } // she shows the plate you are looking at
+    if (G.chef) { drawDuckS(c, G.chef); if (shopTab === "plate") { const h = duckH(G.chef); const dk = heroDuck(); drawPlate(c, G.chef.x, G.chef.y - h * (dk ? 0.29 : 0.43), h * (dk ? 0.17 : 0.19), 0.8, false, shopItem(G.shopTry || save.plate)?.img || "plate"); } } // she shows the plate you are looking at
   },
   down(p) { const ch = G.chef; if (ch) if (Math.abs(p.x - ch.x) < 60 && p.y < ch.y && p.y > ch.y - duckH(ch)) { quackDuck(ch, true); ch.hop = 0.45; burst("heart", ch.x, ch.y - duckH(ch) * 0.8, 3, 90, { max: 1.1, g: -40 }); } },
 };
@@ -3404,6 +3439,19 @@ function crLayout() {
 }
 const tileKey = (it) => it && it.tile ? "chef/" + it.tile : null;
 function lookTiles() { const a = LOOKS.filter((it) => it.kind === LOOK_TABS.find((t) => t.k === lookTab).kind && (!it.tile || IMG[tileKey(it)])); return [...a.filter((it) => REWARDS[it.id]), ...a.filter((it) => !REWARDS[it.id])]; } // v6 s3: reward outfits first
+// r24: changing the character later, from Dress-up. The picker itself is in js/welcome.js.
+const lookFor = (id) => { // the two dolls share one wardrobe; only an untouched starting haircut changes with the character
+  const a = heroDef(save.hero), b = heroDef(id), hair = (h) => (h.look && h.look.hair) || LOOK_DEFAULT.hair; if (!b.look || a === b) return save.look;
+  const other = HEROES.filter((h) => h.look && h !== b).map(hair); return other.includes(save.look.hair) ? { ...save.look, hair: hair(b), col: { ...save.look.col, hair: 0 } } : save.look; };
+let heroAsk = 0;
+async function setHero(id) {
+  const h = heroDef(id), my = ++heroAsk; if (h.id === save.hero) { if (G.chef) quackDuck(G.chef, true); return; }
+  await loadHero(h.id); if (my !== heroAsk) return; const old = heroDef(save.hero); // a quicker second tap wins
+  if (h.sprite && !IMG[h.sprite + "-neutral"]) { toast("ตัวนี้ยังมาไม่ถึง ลองใหม่อีกครั้งนะ", "Not here yet, please try again", "warn"); return; }
+  if (h.look) save.look = { ...lookFor(h.id) }; if (save.names.chef === old.chef) save.names.chef = h.chef; // a name the player never changed follows the character
+  save.hero = h.id; persist(); applyNames();
+  const ch = G.chef; if (ch && G.scene === "creator") { ch.actor.im = ch.actor.old = null; quackDuck(ch, true); play(ch.actor, "cheer"); if (!reduced()) fx("puff", ch.x, ch.y - 24, { n: 8, sp: 130, size: 1.7 }); }
+}
 const PEN = '<svg class="t-pen" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.8 6.8l3.4 3.4" stroke="currentColor" stroke-width="1.8"/></svg>';
 function renderCreator() {
   const el = $("#creator"), Lc = G.crL || (G.crL = crLayout());
@@ -3438,6 +3486,7 @@ function renderCreator() {
   el.querySelectorAll(".sw").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); tapRipple(e); audio.tap(); buzz(6); setLook({ skin: +b.dataset.i }); }));
   el.querySelectorAll(".crt").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); tapRipple(e); audio.tap(); lookTab = b.dataset.k; renderCreator(); $("#cr-grid").scrollTop = 0; }));
   el.querySelectorAll(".crti").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); tapRipple(e); lookTap(b.dataset.id, b); }));
+  heroUI.sync(); // r24: the «ตัวละคร» button, and what a duck gets instead of the wardrobe (js/welcome.js)
 }
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 // ── v6 names: gentle first-play card + edit from the dress-the-chef screen ──
@@ -3791,7 +3840,7 @@ function positionChefSpeech() {
   // polish-1202: the bubble sits BESIDE the chef's head (left of it), never over the face or hat; tail points right at her
   const lgo = $(".logo"), lgB = lgo && lgo.offsetHeight ? lgo.offsetTop + lgo.offsetHeight + 6 : G.st + 196;
   const im = duckImg(ch), hh = duckH(ch), cw = (im.width / im.height) * hh, headTop = ch.y - hh * 0.98;
-  const right = Math.round(ch.x - cw * 0.27), wB = Math.max(150, Math.min(228, right - 10));
+  const right = Math.round(ch.x - cw * (heroDuck() ? 0.5 : 0.27)), wB = Math.max(150, Math.min(228, right - 10));
   el.style.width = wB + "px"; el.style.left = Math.max(8, right - wB) + "px"; el.classList.add("side");
   const sb = $("#btn-start"), td = $("#title-duck"), fit = () => { let top = Math.max(lgB, headTop + hh * 0.06); if (sb && sb.offsetHeight) top = Math.min(top, sb.offsetTop - el.offsetHeight - 8); return top; }; // r20: never over the Start sign (very wide windows)
   // r24: never over Uncle Na's hat either: drop the small English line first, then shrink the Thai one
@@ -3873,7 +3922,7 @@ function frame(now) {
     G.cookT = (G.cookT || 0) + dt;
     if (G.dq) dqTick(dt);
     if (G.tut) G.tut.t += dt;
-    if (G.mini) { { const R = miniCard(), h = G.held || G.ptr; // r27: the guest's eyes follow your hand
+    if (G.mini) { { const R = miniCard(), h = G.held || G.ptr; // r29: the guest's eyes follow your hand
       if (h && Number.isFinite(h.x)) { const dx = h.x - R.x - R.s / 2, dy = h.y - R.y - R.s / 2, n = Math.hypot(dx, dy) || 1; lookAt(G.mini.actor, dx / n, dy / n, 0.35); } else if (G.mini.actor.lookT <= 0 && Math.random() < dt * 0.8) lookAt(G.mini.actor, -0.9, 0.7, 1.5); }
        updateDuck(G.mini, dt); G.mini.popT = (G.mini.popT ?? 9) + dt; if (G.mini.moodT > 0 && (G.mini.moodT -= dt) <= 0) G.mini.mood = "neutral"; }
     if (G.day && G.day.def.time) { const lim = Math.round(G.day.def.time * (1 + getPerk("patience")) * (G.aiAdaptation?.patience||1)), n = Math.floor(G.cookT); if (n !== G.timerN) { G.timerN = n; $("#timer-n").textContent = n + "/" + lim; $("#timer").classList.toggle("late", n > lim); } }
@@ -3896,7 +3945,7 @@ function frame(now) {
 // plate (±7 px with the pointer). Spring-damped, driven by the mouse, a touch drag or (if the browser offers it) device
 // tilt; reduced motion = flat and still. On the result the plated pizza is painted into its own canvas (#res-plate) that
 // tilts in real CSS 3D (perspective · rotateX · rotateY, clamped ±10°) under the pointer / finger and springs back.
-const DEPTH_SCENES = ["title", "order", "result"], BG_OVER = 1.035, BG_SHIFT = [5, 3.5], FG_SHIFT = [7, 5], TILT_MAX = 10;
+const DEPTH_SCENES = ["title", "order", "result", "welcome"], BG_OVER = 1.035, BG_SHIFT = [5, 3.5], FG_SHIFT = [7, 5], TILT_MAX = 10;
 const DEP = { tx: 0, ty: 0, x: 0, y: 0, vx: 0, vy: 0, trx: 0, try: 0, rx: 0, ry: 0, vrx: 0, vry: 0, touchAt: -9, ori0: null, hover: false, css: "" };
 const plateCv = document.getElementById("res-plate");
 function depthOn() { return DEPTH_SCENES.includes(G.scene) && !reduced(); }
@@ -4013,7 +4062,7 @@ function render() {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
   if (sc === "cookbook" && !G.trans && !parts.length && !fxCount() && G.cbDrawn) return; // static page behind the DOM book
   G.cbDrawn = sc === "cookbook";
-  const bgName = { title: "shop", order: "shop", serve: "shop", result: "shop", cookbook: "book", dayend: "shop", shop: "dio", oven: "oven", creator: "creator", album: "shop" }[sc] || "table";
+  const bgName = { title: "shop", order: "shop", serve: "shop", result: "shop", cookbook: "book", dayend: "shop", shop: "dio", oven: "oven", creator: "creator", album: "shop", welcome: "welcome" }[sc] || "table";
   const dOn = depthOn();
   if (sc !== "result" && sc !== "decor") { if (dOn) { ctx.save(); bgXf(ctx); } ctx.drawImage(bg(bgName), shx * G.dpr * G.s, shy * G.dpr * G.s, cv.width, cv.height); if (dOn) ctx.restore(); }
   const k = G.s * G.dpr, base = () => ctx.setTransform(k, 0, 0, k, (G.ox + shx * G.s) * G.dpr, (G.oy + shy * G.s) * G.dpr);
@@ -4021,7 +4070,8 @@ function render() {
   base();
   if (plateCv && sc !== "result" && plateCv.style.display !== "none") plateCv.style.display = "none";
   const S = SCENES[sc];
-  if (sc === "title") {
+  if (sc === "welcome") S.draw(ctx, back, base);
+  else if (sc === "title") {
     back(); shopDynamic(ctx); base();
     drawCounterLayer();
     drawAtmos(ctx, "title");
@@ -4129,7 +4179,7 @@ const endPtr = (e) => {
   if (e.pointerId !== activeId) return;
   activeId = null;
   const S = SCENES[G.scene];
-  if (e.type === "pointercancel" && S && S.cancel) S.cancel(); // r27: the phone took the touch away (call, edge swipe): nothing is placed or cut
+  if (e.type === "pointercancel" && S && S.cancel) S.cancel(); // r29: the phone took the touch away (call, edge swipe): nothing is placed or cut
   else if (S && S.up) S.up(toStage(e));
 };
 cv.addEventListener("pointerup", endPtr);
@@ -4240,7 +4290,7 @@ function renderRankings() {
     : `${rkIco("star")}<span>ตามหลังอันดับ ${ahead.rank} (<span class="rk-nw">${esc(ahead.chef)}</span>) อยู่ <b>${fmtN(ahead.score - mine.score + (ahead.score === mine.score ? 1 : 0))}</b> คะแนน</span>`;
   $("#rk-me").innerHTML = `<div class="rk-me-top"><span class="rk-pic"><img src="${mine.av}" alt=""></span>
     <span class="rk-who"><b>${esc(mine.chef)}</b><span class="rk-shop">${esc(mine.shop)}</span><em>ลีกเชฟริมบึง${pl ? " · " + pl : ""}</em></span>
-    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r27" alt="">${fmtN(mine.score)}</span></span></div>
+    <span class="rk-pos"><b>#${mine.rank}</b><span class="rk-sc"><img src="assets/img/ui/tile-rank.webp?v=20261214r29" alt="">${fmtN(mine.score)}</span></span></div>
     <div class="rk-stats">${rkTab === "challenge" ? `<span>${rkIco("star")}<b>${mine.score}/100</b><small>คะแนนดีที่สุด</small></span><span>${rkIco("flag")}<b>${mine.seconds === 9999 ? "—" : mine.seconds + " วิ"}</b><small>เวลา</small></span><span>${rkIco("coin")}<b>${mine.rank===1?500:mine.rank===2?300:mine.rank===3?150:mine.rank<=10?50:0}</b><small>รางวัลเหรียญ</small></span>` : `<span>${rkIco("star")}<b>${fmtN(mine.stars)}</b><small>ดาวรวม</small></span><span>${rkIco("pizza")}<b>${fmtN(mine.pizzas)}</b><small>พิซซ่าที่อบ</small></span><span>${rkIco("coin")}<b>${fmtN(mine.coins)}</b><small>เหรียญสะสม</small></span>`}</div>
     <div class="rk-chase">${chase}</div>`;
   const row = (r) => `<div data-rank="${r.rank}" class="rk-row${r.me ? " me" : ""}${r.rank <= 3 ? " top" + r.rank : ""}"><span class="rk-n">${r.rank <= 3 ? rkMedal(r.rank) : r.rank}</span>
@@ -4606,7 +4656,9 @@ function renderShareCard() {
   g.strokeStyle="#9b6d49";g.lineWidth=5;rr(g,20,20,W-40,H-40,28);g.stroke();
   g.textAlign="center";g.fillStyle="#4a2212";
   const line=(t,y,sz,max=W-90)=>{g.font=`400 ${sz}px ${F}`;g.fillText(t,W/2,y,max);};
-  line(save.names.shop,91,43);line(`${save.names.chef} · Pond Oven`,139,27);
+  const face=heroFace(drawnHero(),save.look,2); // r24: the player's own chef signs the card
+  if(face){g.save();g.beginPath();g.arc(110,118,62,0,TAU);g.fillStyle=heroDef(drawnHero()).tint;g.fill();g.clip();g.drawImage(face,48,52,124,148.8);g.restore();g.lineWidth=5;g.strokeStyle="#8f5730";g.beginPath();g.arc(110,118,62,0,TAU);g.stroke();}
+  line(save.names.shop,91,43,W-400);line(`${save.names.chef} · Pond Oven`,139,27,W-400);
   line(s.craving?s.critic.dishName:"พิซซ่า"+RECIPES[S.recipe].th,204,35);
   if(S.img) g.drawImage(S.img,155,224,500,500);
   g.fillStyle="#5a3a2e";rr(g,532,244,216,90,23);g.fill();
@@ -4732,10 +4784,11 @@ function exposeHook() {
       };
     },
     async seat(id) { const o = G.day.orders[0]; o.cust = id; o.guest = !CUSTOMERS[id]; if (o.guest) await loadGuests([o]); G.day.i = 0; goto("order"); },
+    welcome: () => (G.scene === "welcome" ? SCENES.welcome.state() : null), hero: () => ({ id: save.hero, drawn: HUMAN.sprite, on: G.chef ? (G.chef.look === HUMAN ? HUMAN.sprite : G.chef.look.sprite) : null, body: heroBody(), names: { ...save.names }, welcomed: save.welcomed }),
     toClient, rigReady, royalPending() { G.pendingUnlock = true; },
     fill() { const P = G.pizza; if (G.scene === "toppings") { let i = 0; for (const [t, n] of Object.entries(G.order.need)) for (let k = 0; k < n; k++, i++) { const a = i * 2.4, r = 0.16 + 0.13 * Math.sqrt(i); SCENES.toppings.place(t, Math.cos(a) * r, Math.sin(a) * r, a); } setTimeout(() => G.scene === "toppings" && SCENES.toppings.finish(), 700); } if (G.scene === "slice" && !P.cuts.length) P.cuts = sliceGuides().map((ang) => ({ ang, off: 0, snap: true })); },
     blink(k) { for (const d of [G.cust, G.chef, G.tduck, G.mini]) if (d) d.actor.hold = k; },
-    /** r27: hold the serve scene at second t of the meal (null = let it run, undefined = only ask) → seconds eaten so far, or null without a meal */
+    /** r29: hold the serve scene at second t of the meal (null = let it run, undefined = only ask) → seconds eaten so far, or null without a meal */
     serveTo(t) { if (t === null) G.paused = false; else if (t !== undefined && G.scene === "serve") { G.paused = true; for (let n = 0; n < 400 && G.serveT < t; n++) { const dt = 1 / 60; G.t += dt; SCENES.serve.update(dt); updateParts(dt); fxUpdate(dt); } render(); } return G.bite ? G.bite.t : null; },
     burn() { if (G.pizza) { G.pizza.bake = BAKE.burnt + 0.12; } },
     act(who, name, at) { const d = who === "chef" ? G.chef : who === "title" ? G.tduck : who === "mini" ? G.mini : G.cust; if (!d) return null; play(d.actor, name); d.actor.act = name; d.actor.at = at || 0; return d.look.sprite; },
@@ -4750,7 +4803,7 @@ function exposeHook() {
     chefBox() {
       const ch = G.chef; if (!ch) return null;
       const im = duckImg(ch), h = duckH(ch), w = (im.width / im.height) * h, a = toClient(ch.x - w / 2, ch.y - h), b = toClient(ch.x + w / 2, ch.y);
-      return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y, rise: ch.look === HUMAN ? 0 : hatRise(hatImg(), h) * G.s, human: ch.look === HUMAN, barBottom: toClient(0, G.st + 66).y, hat: save.hat };
+      return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y, rise: ch.look === HUMAN ? 0 : hatRise(hatImg(), h) * G.s, human: ch.look === HUMAN && !heroDuck(), barBottom: toClient(0, G.st + 66).y, hat: save.hat };
     },
     geom() {
       const L = G.L;
@@ -4768,6 +4821,7 @@ function exposeHook() {
     playLog: () => playLog(),
     autoStep(full) { const S = SCENES[G.scene], P=G.pizza; if (P && (G.order?.craving || (full && G.scene !== "toppings" && G.scene !== "slice"))) { if(G.scene==="dough") P.dough=doughTarget(); if(G.scene==="sauce" || G.scene==="cheese") { for(let y=-.8;y<=.8;y+=.10) for(let x=-.8;x<=.8;x+=.10) if(Math.hypot(x,y)<P.dough*.82) { if(G.scene==="sauce") S.dab(x,y); else S.land({u:x,v:y,rot:0,len:.12}); } } if(G.scene==="toppings") { const all=Object.entries(G.order.craving.need || Object.fromEntries(G.order.trays.slice(0, 4).map((t, i) => [t, 4 - (i % 2)]))).flatMap(([type,n])=>Array(n).fill(type)); all.forEach((type,i)=>{const a=i*2.39996,r=.25+.4*Math.sqrt(i/all.length);S.place(type,Math.cos(a)*r,Math.sin(a)*r,a);}); } if(G.scene==="slice") P.cuts=Array.from({length:sliceCuts()},(_,i)=>({ang:i*Math.PI/sliceCuts(),off:0,snap:true})); } if (G.scene === "oven") { const ov = G.ov; $("#tut:not(.hide)") && tutHide(); if (ov.phase === "load") S.slideIn(); else if (ov.phase === "bake") { const Z = bakeZone(); if (P.bake <= Z.hi) P.bake = (Z.lo + Z.hi) / 2; S.pull(); } return; } if (S && S.finish) S.finish(); },
     resetSave() { save = structuredClone(DEFAULT_SAVE); persist(); setCoins(); },
+    setHero: (id) => setHero(id), openHeroes: () => heroUI.open(),
     seedCoins(n) { save.coins = n; persist(); setCoins(); },
     setLang: setUiLang, uiLang,
     // v5c creator / album QA hooks
@@ -4835,8 +4889,8 @@ function wireHistory() {
     if (ov) { guard(); if (ov.id === "namecard" && nameFirst) return; const x = ov.querySelector("#btn-in-back,#sup-x,#btn-sh-close,#btn-q-close,#btn-close,[id$='-close'],[id$='-x']"); if (x) x.click(); else show("#" + ov.id, false); return; }
     if (G.trans) { guard(); return; }
     const S = G.scene;
-    if (S === "title") { history.back(); return; }
-    guard();
+    if (S === "title" || (S === "welcome" && !SCENES.welcome.back())) { history.back(); return; }
+    guard(); if (S === "welcome") return;
     if (S === "creator") creatorBack(); else if (S === "decor") goto("shop"); else if (S === "shop") $("#btn-shop-back").click(); else if (S === "album") $("#al-back").click();
     else if (S === "cookbook") goto("title"); else if (S === "dayend" || S === "result") { /* use the buttons */ } else openSettings();
   });
@@ -4876,7 +4930,7 @@ export async function boot() {
   if (dbg === "unlock") { save.days[DAY_COUNT] = 0; delete save.days[DAY_COUNT]; G.cbAnim = { n: DAY_COUNT, then: () => kingPraise(() => openUnlock("royal")) }; save.days[DAY_COUNT] = 2; enterScene("cookbook"); }
   else if (dbg === "l20") { enterScene("cookbook"); setTimeout(() => openIntro(DAY_COUNT), 300); }
   else if (dbg === "all") enterScene("cookbook");
-  else enterScene("title");
+  else { const first = !save.welcomed && new URLSearchParams(location.search).get("booth") !== "1"; await loadHero(save.hero); enterScene(first ? "welcome" : "title"); } // only the player's own character is fetched before the first page
   if (new URLSearchParams(location.search).get("booth") === "1") { save.tut.off = true; save.names.asked = true; setTimeout(openBooth, 600); }
   const ld = $("#loading"); ld.classList.add("out"); setTimeout(() => ld.remove(), 400);
   requestAnimationFrame(frame);

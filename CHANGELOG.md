@@ -6,12 +6,21 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
 - Settings link to the guide. The game itself is unchanged.
 
-## 20261214r27 · The guests eat your pizza · 14 Dec 2026
+## 20261214r29 · The guests eat your pizza and become friends · 14 Dec 2026
 - At the counter the guest takes a slice: it lifts off the plate on strings of melted cheese and is eaten in bites, with crumbs, before the verdict. A guest who finds it burnt or so-so tries it and puts the slice back. A tap skips ahead.
 - Guests nod when a step went well, shake their head when it did not, sniff when the pizza is nearly done and dance for three stars. Their eyes follow your hand while you cook.
 - Undo (ย้อน, or Ctrl/Cmd+Z) takes back the last topping or cut. A touch the phone interrupts no longer drops a topping or makes a cut.
 - The first bake: the needle waits for the tutorial card, and a tap anywhere now closes it.
-- `js/bite.js` is the meal; `tools/qa/eat.mjs` and `tools/qa/undo.mjs` check it.
+- Customers book: every guest you serve grows a friendship. Five hearts (at 1, 4, 10, 20 and 35 servings), a letter for each, and small coin gifts from the second on. Tap a card to meet the guest, who waves and answers a tap. The cards are two across on phones, so their text fits in Safari too.
+- `js/bite.js` is the meal, `js/friends.js` the friendship (claimed gifts live in the save's `rewardSeen`); `tools/qa/eat.mjs`, `tools/qa/undo.mjs` and `tools/qa/friends.mjs` check them.
+
+## 20261214r27 · Choose your chef: a welcome page and seven characters · 14 Dec 2026
+- New players start on a welcome page: choose the chef (a girl, a boy or one of five ducks: เนย, ใบบัว, เบอร์รี, มอคค่า, ปุยหิมะ), then name the chef and the shop. Players with a save never see it.
+- The chosen chef is the one on every page: home, corner badge, recipe map, level end, shop, rankings, share card.
+- Dress-up has a «ตัวละคร» button to change the character later. The boy wears everything the girl can; ducks keep their own outfits.
+- Name fields stay readable above a phone keyboard (`js/keyboard.js`): welcome page, name card and booth.
+- New save keys `hero` and `welcomed`. Characters live in `js/heroes.js`, the page in `js/welcome.js`.
+- `tools/qa/welcome.mjs` checks all seven characters; `START_AS=duck-snow` runs any other check as that character.
 
 ## 20261214r26 · See the shop while you decorate it · 14 Dec 2026
 - The decoration and corner tabs of the skills page open a page of their own: the painted room fills the screen and the pieces wait in a low tray that folds away.

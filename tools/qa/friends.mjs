@@ -1,4 +1,4 @@
-// r28: friendship with the guests: hearts on the cards, the guest card, letters, gifts that pay once. node friends.mjs ../out/friends   (WK=1 for the Safari engine)
+// r29: friendship with the guests: hearts on the cards, the guest card, letters, gifts that pay once. node friends.mjs ../out/friends   (WK=1 for the Safari engine)
 import { serve, open, idle, audit } from './lib.mjs'; import fs from 'fs';
 import { heartsFor, nextAt, giftFor, letter, giftKey, favOf } from '../../js/friends.js';
 const out = process.argv[2] || '../out/friends'; fs.mkdirSync(out, { recursive: true }); const { s, url } = await serve(); let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n, x); };

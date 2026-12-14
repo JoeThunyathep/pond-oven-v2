@@ -1,4 +1,4 @@
-// r27: the guest eats a slice at the counter. node eat.mjs ../out/eat [na,sali,…] [happy|meh] : frame strips, plus checks that the scene reaches its verdict, can be tapped through and works with reduced motion
+// r29: the guest eats a slice at the counter. node eat.mjs ../out/eat [na,sali,…] [happy|meh] : frame strips, plus checks that the scene reaches its verdict, can be tapped through and works with reduced motion
 import { serve, open, idle } from './lib.mjs'; import fs from 'fs';
 const out = process.argv[2], ids = (process.argv[3] || 'na,sali,klah,mali,foo,hoi').split(','), bad = process.argv[4] === 'meh', vp = (process.env.VP || '390x844').split('x').map(Number);
 fs.mkdirSync(out, { recursive: true }); const { s, url } = await serve(); let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n, x); };

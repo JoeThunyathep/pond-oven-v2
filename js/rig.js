@@ -1,8 +1,8 @@
 // r20: living characters. Every painted sprite is drawn through a small WebGL2 warp: it breathes, leans, turns its head, looks around, blinks and
 // moves its wings, while the painting itself stays the painting. Big gestures (hello, cheer) swap to their own drawn frames (cust-<id>-wave1/wave2/cheer).
 // Eye positions per frame come from rig-data.js (measured on the art). No WebGL2, or reduced motion: the caller draws the plain sprite.
-import { clamp, makeCanvas, TAU } from "./util.js?v=20261214r27";
-import { RIG } from "./rig-data.js?v=20261214r27";
+import { clamp, makeCanvas, TAU } from "./util.js?v=20261214r29";
+import { RIG } from "./rig-data.js?v=20261214r29";
 
 const VS = `#version 300 es
 in vec2 a; out vec2 v; void main(){ v = a; gl_Position = vec4(a * 2. - 1., 0., 1.); }`;
@@ -94,7 +94,7 @@ const ACTS = { // frame timeline: [until, frame, swing]; swing = wing / arm wave
   wave: [[0.17, "wave1", 0], [1.5, "wave2", 1], [1.68, "wave1", 0]],
   cheer: [[0.16, "wave1", 0], [1.25, "cheer", 1], [1.42, "wave1", 0]],
   flap: [[0.5, "", 1]],
-  nod: [[0.85, "", 0]], shake: [[0.9, "", 0]], sniff: [[1.3, "", 0]], dance: [[2.4, "", 1]], // r27: small gestures on the resting art
+  nod: [[0.85, "", 0]], shake: [[0.9, "", 0]], sniff: [[1.3, "", 0]], dance: [[2.4, "", 1]], // r29: small gestures on the resting art
 };
 const GEST = { // how far each gesture moves head and body at progress q (0..1), e = eased in and out
   nod: (q, e) => ({ headY: -9 * e * Math.sin(q * TAU * 2) ** 2, head: 0.02 * e }),

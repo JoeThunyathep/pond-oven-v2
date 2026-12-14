@@ -245,7 +245,7 @@ export class Audio {
       this._tone({ type: "sine", f0: 2200 + Math.random() * 1400, dur: 0.05, vol: 0.035, delay: i * 0.018 });
   }
   whoosh() { if (!this._ok("whoosh", 150)) return; this._noise({ dur: 0.4, vol: 0.18, f0: 300, f1: 1400, q: 0.9, attack: 0.08 }); }
-  /** r27: one bite of crisp crust, then a soft swallow on the last one */
+  /** r29: one bite of crisp crust, then a soft swallow on the last one */
   nom(last = false) {
     if (!this._ok("nom", 90)) return;
     for (let i = 0; i < 3; i++) this._noise({ dur: 0.045, vol: 0.13 - i * 0.03, type: "bandpass", f0: 1500 + Math.random() * 900, q: 0.9, delay: i * 0.055 });
@@ -338,8 +338,8 @@ export class Audio {
     const tryLoad = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); const ab = await r.arrayBuffer(); return await new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej)); };
     this._musicLoading = (async () => {
       // ogg first (gapless 32.000 s). ?v= busts the old synth bgm-C cache. mp3 is the fallback.
-      try { this._musicBuf = await tryLoad("assets/music/bgm-C.ogg?v=20261214r27"); }
-      catch (e1) { try { this._musicBuf = await tryLoad("assets/music/bgm-C.mp3?v=20261214r27"); } catch (e2) { this._musicBuf = null; } }
+      try { this._musicBuf = await tryLoad("assets/music/bgm-C.ogg?v=20261214r29"); }
+      catch (e1) { try { this._musicBuf = await tryLoad("assets/music/bgm-C.mp3?v=20261214r29"); } catch (e2) { this._musicBuf = null; } }
       this._musicLoading = null; return this._musicBuf;
     })();
     return this._musicLoading;

@@ -11,8 +11,13 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
 ## Where things are
 - `js/rig.js` moves the painted characters (blink, gaze, head, breath, wings) and holds the acting (`play(actor, "wave" | "cheer")`, `talk`, `lookAt`).
   `js/rig-data.js` is generated. `js/pizza3d.js` draws the pizza at an angle. `css/r20.css` loads after `style.css`: put new styles there.
+- The player's character is `save.hero` (`js/heroes.js`: girl, boy, five ducks). Scenes hold `HUMAN`, which reads it, so never name a sprite for the chef yourself; a missing picture falls back
+  to the girl. A brand-new save starts on the welcome page (`js/welcome.js`, `css/welcome.css`, scene `welcome`); `save.welcomed` ends it. Its sizes come from `layout()` there.
 - Wide layouts are drawn for at least `WIDE_MIN` design px across (`resize()` in `js/game.js`). Place things from `--wx0` / `--wx1`, not fixed numbers.
 - The cache version `?v=YYYYMMDDrNN` is one string in every file. Change it only with `tools/bump.sh`.
+
+- Typing on a phone (`js/keyboard.js`): while a text field has the focus the game is not laid out again, `<body>` has the class `typing`, and `--vt` / `--vb` say what the keyboard hides.
+  A new form with a text field sits between them, like `#namecard` in `css/welcome.css`; `node welcome.mjs ../out/keys keys` checks it.
 
 ## Characters
 - Sheets: `art-src/sheets/` (three figures on flat magenta). Prompt: `art-src/prompt-gesture-sheet.md`. Made with Codex (Granny Sali, icons) and Grok (the others).
@@ -31,6 +36,8 @@ the books, an account or the devices change. Its logo, shop and table are smalle
 - `node tour.mjs ../out/shots 1258x1000,390x844,1000x864,1920x1080,360x640` photographs every page and lists overlaps, cut text and covered buttons. It must say `issues 0`.
 - `node play.mjs` plays a level with real drags in both engines. It must say `failures 0`.
 - `node resize.mjs ../out/resize` resizes the window on every page and compares it with one opened at that size. It must say `resize issues 0`. Anything placed in a scene's `enter()` must also be placed again from `resize()`.
+- `node welcome.mjs ../out/welcome` plays the welcome page with all seven characters and follows each through the game. It must say `welcome issues 0`.
+  Every script starts as a returning player; `open(url, w, h, { fresh: true })` starts as a new one, `{ hero: "duck-snow" }` as that character.
 - `node title.mjs ../out/title` opens the home page at 21 window shapes: chef and Uncle Na whole, nothing over their faces, no text outside its frame. It must say `title issues 0`.
 - `node decorate.mjs ../out/decorate` buys, previews, places and removes decorations at 11 sizes. It must say 0 failures.
 - `node cast.mjs ../out/cast`, `smooth.mjs`, `hats.mjs`, `popups.mjs ../out/popups`, `fps.mjs`, `fallbacks.mjs`, `unlock.mjs` cover the rest. Look at the pictures too.

@@ -1,4 +1,4 @@
-/* r28: friendship with the guests. Hearts on the cards of the customers book, and the guest card that opens from them. */
+/* r29: friendship with the guests. Hearts on the cards of the customers book, and the guest card that opens from them. */
 
 /* the cards that open are real buttons */
 button.al-card { display: block; width: 100%; font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; touch-action: manipulation; transition: transform .1s ease-out; }
