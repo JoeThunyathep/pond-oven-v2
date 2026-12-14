@@ -6,6 +6,12 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
 - Settings link to the guide. The game itself is unchanged.
 
+## 20261214r31 · A recipe book, and guests who say only a feeling · 14 Dec 2026
+- Recipe book (home page, level book, and "ดูสูตร" on an order): every pizza with its toppings and counts, how to make it perfect, who loves it and the best level with it. A recipe not met yet is a silhouette with its level.
+- Guess the pizza: from level 6 one order in some levels says only a feeling ("I miss the sea today"). Pick one of three cards. The right one at the first try pays 10 coins, a wrong one brings a clearer hint; it can't be failed, and stars and rankings stay the same.
+- The cookie notice and the privacy page say plainly that the save of a player with an account is also kept in our database at Cloudflare (D1): what is in it, who can open it and how long it stays. Nothing else is stored than before. Without an account the shop stays on the device.
+- `js/recipebook.js` is the book, `js/guess.js` the guessing; `tools/qa/recipes.mjs` and `tools/qa/guess.mjs` check them.
+
 ## 20261214r30 · Keep your shop, and a duck that answers what you asked · 14 Dec 2026
 - A new player is told once, before the first play, what the game stores (shop and play log on the device, login cookies only with an account, no ads, no tracking). Players from before see it once on the title page. Settings has a row for it, and the privacy page names every cookie and storage key in both languages.
 - After naming the shop a new player is offered a free account. It can be skipped, with a warning that a save without an account can get lost.

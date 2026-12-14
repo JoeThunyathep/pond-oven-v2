@@ -2,7 +2,7 @@
 // unplayed ≈ 30 % saturation + cream wash (soft pastel), current ≈ 60 % + light wash, cleared = full colour (1.1 sat).
 // Tier images and per-level masks are pre-rendered once (canvas) and composites are cached per progress state:
 // nothing is filtered per frame. The tier change on a first clear is a ~0.8 s widening-circle reveal.
-import { makeCanvas } from "./util.js?v=20261214r30";
+import { makeCanvas } from "./util.js?v=20261214r31";
 const T = { done: [1.1, 0.0, 1.0], cur: [0.6, 0.16, 1.03], todo: [0.28, 0.46, 1.05] };
 const CREAM = [250, 238, 214];
 const cache = { tiers: null, masks: null, comp: new Map(), outside: null };

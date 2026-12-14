@@ -2,7 +2,7 @@
 // it gets from a finger, so scores, hints and sounds are the same. Nothing here knows how a step works, only where its things are.
 //   dough: an arrow stretches that way · sauce, cheese: arrows move, hold Space to pour · toppings: 1-5 pick a bowl, or arrows + Space · oven: up, then Space
 //   cutting: left / right turn the line, Space cuts · Enter: done / next · Backspace: undo
-import { clamp } from "./util.js?v=20261214r30";
+import { clamp } from "./util.js?v=20261214r31";
 
 const DIR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const STEPS = ["dough", "sauce", "cheese", "toppings", "oven", "slice"];
