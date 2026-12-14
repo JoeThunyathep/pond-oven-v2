@@ -9,7 +9,7 @@
 .folded .dc-tray { transform: translateY(calc(100% + 30px)); visibility: hidden; transition: transform .34s cubic-bezier(.5, 0, .8, .4), visibility 0s .34s; }
 .dc-tabs { grid-area: tabs; display: flex; gap: 6px; min-width: 0; padding-top: 3px; }
 .dc-tabs .tab { flex: 0 1 132px; min-height: 40px; font-size: 15px; border-radius: 13px; align-self: center; }
-#dc-fold { grid-area: fold; width: 44px; height: 44px; margin-top: 1px; padding: 0; display: grid; place-items: center; color: #6b3a1e; cursor: pointer; background: none; border: 0 solid transparent; border-image: url("../assets/img/ui/btn-cream.webp?v=20261214r24") 62 62 62 62 fill / 13px / 0 stretch; filter: drop-shadow(0 2px 0 rgba(120,72,40,.4)); }
+#dc-fold { grid-area: fold; width: 44px; height: 44px; margin-top: 1px; padding: 0; display: grid; place-items: center; color: #6b3a1e; cursor: pointer; background: none; border: 0 solid transparent; border-image: url("../assets/img/ui/btn-cream.webp?v=20261214r25") 62 62 62 62 fill / 13px / 0 stretch; filter: drop-shadow(0 2px 0 rgba(120,72,40,.4)); }
 #dc-fold:active { transform: translateY(2px); }
 .dc-info { grid-area: info; min-width: 0; height: 48px; display: flex; align-items: center; gap: 7px; padding: 0 2px; } body:not(.wide) .dc-alt { display: none !important; } /* phones: the card itself places it and puts it away */
 .dc-t { flex: 1 1 0; min-width: 0; color: #5a2a14; } .dc-t b { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; font-weight: 400; font-size: 16.5px; line-height: 1.35; }
