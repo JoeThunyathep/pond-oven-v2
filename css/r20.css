@@ -174,3 +174,4 @@ body.wide #creator .cr-names { gap: 5px; } body.wide #creator .nmb { min-height:
 .more-below::after { content: ""; position: sticky; display: block; flex: none; bottom: calc(-1 * var(--pb, 12px)); height: 52px; margin: -52px 0 0; background: linear-gradient(rgba(253,243,223,0), #fdf3df 88%); pointer-events: none; z-index: 3; grid-column: 1 / -1; }
 .rk-panel { max-width: calc(100vw / var(--s) - 16px); } .daily-panel { overflow-x: hidden; }
 #rankings { grid-template-columns: minmax(0, 100%); } #rankings .rk-panel { justify-self: center; margin-inline: -20px; }
+#chef-say.tight small { display: none; }

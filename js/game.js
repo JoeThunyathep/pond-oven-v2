@@ -3727,7 +3727,7 @@ function chefSay(i) {
   $("#chef-th").textContent = th; $("#chef-en").textContent = en;
   const el = $("#chef-say");
   show("#chef-say");
-  positionChefSpeech();
+  positionChefSpeech(); requestAnimationFrame(() => requestAnimationFrame(() => { if (G.scene === "title") positionChefSpeech(); })); // again once the Thai line breaks are in
   animIn(el);
   quackDuck(ch, true); ch.hop = .45;
 }
@@ -3738,8 +3738,11 @@ function positionChefSpeech() {
   const im = duckImg(ch), hh = duckH(ch), cw = (im.width / im.height) * hh, headTop = ch.y - hh * 0.98;
   const right = Math.round(ch.x - cw * 0.27), wB = Math.max(150, Math.min(228, right - 10));
   el.style.width = wB + "px"; el.style.left = Math.max(8, right - wB) + "px"; el.classList.add("side");
-  let top = Math.max(lgB, headTop + hh * 0.06); const sb = $("#btn-start"); if (sb && sb.offsetHeight) top = Math.min(top, sb.offsetTop - el.offsetHeight - 8); // r20: never over the Start sign (very wide windows)
-  el.style.top = Math.round(top) + "px";
+  const sb = $("#btn-start"), td = $("#title-duck"), fit = () => { let top = Math.max(lgB, headTop + hh * 0.06); if (sb && sb.offsetHeight) top = Math.min(top, sb.offsetTop - el.offsetHeight - 8); return top; }; // r20: never over the Start sign (very wide windows)
+  // r24: never over Uncle Na's hat either: drop the small English line first, then shrink the Thai one
+  const th = $("#chef-th"), low = !G.wide && td && td.offsetHeight ? td.offsetTop + td.offsetHeight * 0.04 + 3 : 1e9; el.classList.remove("tight"); th.style.fontSize = "";
+  if (fit() + el.offsetHeight > low) { el.classList.add("tight"); for (let fs = 14.5; fs >= 12.5 && fit() + el.offsetHeight > low; fs -= 0.5) th.style.fontSize = fs + "px"; }
+  el.style.top = Math.round(fit()) + "px";
 }
 
 // star-unlocked corner that is switched on, over the painted room: y = where the room's own string hangs (default: just under the HUD)
