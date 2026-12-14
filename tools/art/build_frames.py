@@ -11,7 +11,8 @@ W=str(pathlib.Path(__file__).resolve().parents[2])+'/'; D=W+'art-src/sheets/'; A
 import subprocess,io
 def orig(name): # the untouched art from git, so this script can run again and again
     return np.array(Image.open(io.BytesIO(subprocess.check_output(['git','-C',W,'show','b0c5c1d:assets/img/'+name]))).convert('RGBA'))
-def glints(a,e): # four-point star highlights → one round highlight + a small dot
+def glints(a,e,deep=0): # deep: also clear highlights that run into the white of the eye, out to this share of the iris (Uncle Na's stars)
+    # four-point star highlights → one round highlight + a small dot
     a=a.copy(); H,Wd=a.shape[:2]; yy,xx=np.mgrid[0:H,0:Wd]
     for q in e:
         rx,ry=q['rx'],q['ry']; d=((xx-q['x'])/(rx*.98))**2+((yy-q['y'])/(ry*.98))**2; ins=d<1
@@ -21,6 +22,7 @@ def glints(a,e): # four-point star highlights → one round highlight + a small 
         for i in range(1,n+1): # only islands inside the iris (the white of the eye touches the rim)
             m=lab==i
             if d[m].max()<.80: core|=m
+        if deep: core|=hi&(d<deep)
         core=nd.binary_dilation(core,iterations=2)&ins
         if core.any():
             idx=nd.distance_transform_edt(~(dark&~core),return_indices=True)[1]; fill=a[idx[0],idx[1],:3].astype(float); fill=nd.gaussian_filter(np.where(core[...,None],fill,a[...,:3]).astype(float),(1.6,1.6,0)); a[...,:3]=np.where(core[...,None],fill,a[...,:3])
@@ -58,7 +60,7 @@ def build(name,gd=False):
         for m in ['neutral','happy','meh']: base[m]=orig(f'cust-{name}-{m}.webp')
     bn=base['neutral']; be=eyes(bn); bf=feet(bn); bw=bn.shape[1]
     for m,a in base.items():
-        e=eyes(a); a=glints(a,e) if not gd and name!='sali' else a
+        e=eyes(a); a=glints(a,e,.62 if name=='na' else 0) if not gd and name!='sali' else a
         put(f'{name}-{m}',(f'cust-{name}.webp' if gd else f'cust-{name}-{m}.webp'),a,e,save=not gd)
     sh=D+f'wave-{name}.webp'
     if os.path.exists(sh):
@@ -73,7 +75,7 @@ def build(name,gd=False):
             r=[headw(bn,be[0]['y']-34)/(headw(a,e[0]['y']-34/k)*k) for a,e in zip(fs[:1],es[:1]) if e]; kx=k*min(1.24,max(1,sum(r)/len(r))) if r else k; print('   width x',round(kx/k,3))
         for m,a in zip(['wave1','wave2','cheer'],fs):
             a=resize(a,k,kx); p=np.zeros((a.shape[0]+6,a.shape[1]+4,4),'uint8'); p[2:-4,2:-2]=a; a=p; e=eyes(a) if m!='cheer' else None
-            if e: a=glints(a,e)
+            if e: a=glints(a,e,.62 if name=='na' else 0)
             f=feet(a); ax=f[0]-(bf[0]-bw/2); put(f'{name}-{m}',f'cust-{name}-{m}.webp',a,e,ax=ax)
         print(name,'k',round(k,3),[ (round(x,3)) for x in ks],[a.shape for a in fs])
     for key,(r,ey,a,w,wr) in list(rig.items()):

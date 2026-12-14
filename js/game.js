@@ -1688,19 +1688,23 @@ function drawPizzaAt(c, x, y, scale = 1, sy = 1) {
 const SCENES = {};
 
 // r24: the home page in an upright window. Everything is measured from the stage height (never from window px), so any phone gets a place for each
-// piece: tiles, daily card and Start from the bottom up, the logo from the top down, the characters in what is left. Under TITLE_TALL there is no room
-// for a chef below a centred logo: logo, shop sign and speech move into a left column and the chef gets the right one.
-const TITLE_TALL = 790;
+// piece: tiles, daily card and Start from the bottom up, the logo from the top down, the characters in what is left.
+// r25: the logo always stands in the middle: the chef on its right, Uncle Na on its left. It is as wide as it can be while the chef stays whole and big:
+// either it fits between the two of them, or there is room for her below it.
+const TITLE_TALL = 790, LOGO_H = 0.826; // logo + hanging sign: height per width
+const logoTall = (w) => w * 0.552 + Math.max(w * 0.84, 162) * 0.3256; // the sign never gets narrower than a 16-letter shop name needs (css: .logo-panel)
 function titleFit() {
-  const H = G.H, u = clamp((H - 640) / 170), side = H < TITLE_TALL;
+  const H = G.H, u = clamp((H - 640) / 170), side = H < TITLE_TALL, room = Math.min(64, Math.max(0, extents().x1 - 390 - 6));
   const tb = Math.max(10, G.sb - 2 - lerp(10, 0, u)), th = lerp(76, 95, u), db = tb + th + 4, dh = lerp(66, 78, u), sb = db + dh + lerp(9, 12, u), sh = lerp(68, 84, u);
-  const feet = Math.round(H - sb - sh - 7), lw = side ? 200 + 10 * u : Math.min(296, 262 + (H - TITLE_TALL) * 0.42);
-  return { side, tb, th, db, dh, sb, sh, feet, lw, lx: side ? 10 : 195 - lw / 2, ly: G.st + (side ? 33 : 46) }; // the chef's hat of the logo reaches up between the purse and the edge
+  const feet = Math.round(H - sb - sh - 7), ly = G.st + 48, cx = 313 + room, beside = 2 * (cx - 39 - 195), below = (feet - 258 - ly) / LOGO_H;
+  const lw = clamp(Math.max(beside, below), 150, 290);
+  return { side, tb, th, db, dh, sb, sh, feet, lw, lx: 195 - lw / 2, ly, cx, room, top: lw > beside + 1 ? ly + logoTall(lw) + 4 : G.st + 62 };
 }
 function layoutTitle() { // r23: everything that depends on the window's shape is set here, on entry and on every resize (the chef used to keep the wide x on a phone-shaped window)
   const el = $("#title-ui"), T = G.L.tt;
   el.classList.toggle("side", !!T && T.side);
   const w = T ? T.lw : clamp(G.H * 0.44, 286, 360), v = T ? { lx: T.lx, ly: T.ly, lw: w, tb: T.tb, th: T.th, db: T.db, dh: T.dh, bb: T.sb, bh: T.sh } : { lx: 195 - w / 2, ly: G.st + 10, lw: w };
+  v.sw = Math.max(w * 0.84, 162); v.sh = v.sw * 0.3256; // Safari makes the sign taller than its aspect-ratio when it has padding: give it both sides
   for (const k in v) el.style.setProperty("--t-" + k, v[k].toFixed(1) + "px");
   fitShopName();
   if (!G.chef) return;
@@ -1708,16 +1712,16 @@ function layoutTitle() { // r23: everything that depends on the window's shape i
   if (!$("#chef-say").classList.contains("hide")) positionChefSpeech();
 }
 function layoutTitlePhone() { // phones and upright tablets: whole figures, shoes on the stone floor just above the Start sign
-  const ch = G.chef, T = G.L.tt, td = $("#title-duck"), lg = $(".logo"), top = T.side ? G.st + 62 : lg.offsetTop + lg.offsetHeight + 6;
-  ch.y = T.feet; ch.scale = clamp(T.feet - top, 150, T.side ? 262 : 290) / DUCK_H; ch.x = T.side ? 302 : 244;
-  if (td) td.style.bottom = Math.round(G.H - T.feet - 4) + "px";
+  const ch = G.chef, T = G.L.tt, td = $("#title-duck");
+  ch.y = T.feet; ch.scale = clamp(T.feet - T.top, 150, T.room > 30 ? 285 : 262) / DUCK_H; ch.x = T.cx;
+  if (td) { td.style.bottom = Math.round(G.H - T.feet - 4) + "px"; td.style.left = Math.round(14 - T.room * 0.7) + "px"; }
 }
 function layoutTitleChef() {
   const ch = G.chef; if (!ch) return;
   ch.x = 440; ch.scale = 300 / DUCK_H;
   // r14: both title characters stand on the same painted stone-floor row of the wide room (image-anchored, incl. the r13 overscale)
   ch.y = Math.round(clamp(ovY(G.L.bgRoom ? G.L.bgRoom.toY(FLOOR_WIDE) : G.H * .84), G.H * .76, G.H - 56));
-  const td = $("#title-duck"); if (td) td.style.bottom = Math.round(G.H - ch.y - 4) + "px";
+  const td = $("#title-duck"); if (td) { td.style.bottom = Math.round(G.H - ch.y - 4) + "px"; td.style.left = ""; }
 }
 SCENES.title = {
   enter() {

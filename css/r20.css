@@ -175,3 +175,4 @@ body.wide #creator .cr-names { gap: 5px; } body.wide #creator .nmb { min-height:
 .rk-panel { max-width: calc(100vw / var(--s) - 16px); } .daily-panel { overflow-x: hidden; }
 #rankings { grid-template-columns: minmax(0, 100%); } #rankings .rk-panel { justify-self: center; margin-inline: -20px; }
 #chef-say.tight small { display: none; }
+#title-ui .logo-panel { width: var(--t-sw); height: var(--t-sh); aspect-ratio: auto; flex: none; }
