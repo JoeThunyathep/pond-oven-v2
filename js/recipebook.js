@@ -39,7 +39,7 @@ export function tipsFor(reqs = []) {
 }
 const NOTE = {
   sauce: "น้อยแต่อร่อย ซอสทั่วถาดคือหัวใจของสูตรนี้", tomato: "มะเขือเทศสุกกำลังดี วางห่าง ๆ กัน จะได้เจอทุกคำ", cheesy: "ชีสคือพระเอก โรยให้ทั่วแล้วจะยืดได้ทุกคำ",
-  basil: "โหระพาเยอะกว่ามะเขือเทศ หอมตั้งแต่ยังไม่เปิดเตา", margherita: "แดงมะเขือเทศ เขียวโหระพา สูตรแรกที่เชฟทุกคนต้องทำเป็น", pepper: "พริกหยวกไม่เผ็ดนะ กรุบและหวานนิด ๆ",
+  basil: "โหระพาเยอะกว่ามะเขือเทศ หอมตั้งแต่ยังไม่เปิดเตา", margherita: "สูตรเต็มสูตรแรก ที่เชฟทุกคนต้องทำเป็น", pepper: "พริกหยวกไม่เผ็ดนะ กรุบและหวานนิด ๆ",
   cornpep: "ข้าวโพดชิ้นเล็ก นับให้ดีก่อนส่งเข้าเตา", corn: "ข้าวโพดเยอะที่สุดในตำรา วางให้ทั่ว อย่ากองตรงกลาง", veggie: "ผักสามแปลงในถาดเดียว วางสลับสีแล้วสวยมาก",
   knight: "อิ่มแบบอัศวิน เห็ดกับข้าวโพดต้องมาเต็ม", olive: "มะกอกเค็มมัน ตัดด้วยพริกหยวกกรุบ ๆ", wizard: "เผ็ดจริง! ถ้าลูกค้าบอกว่าไม่เผ็ด ให้เว้นพริกไว้",
   mushroom: "กลิ่นป่าเต็มถาด ปิดท้ายด้วยใบโหระพา", seafood: "กุ้งตัวโตจากเรือกัปตันหอย หอมใบโหระพา", shrimpbasil: "พริกใส่น้อยกว่าอย่างอื่น แค่ให้เผ็ดนิด ๆ",
@@ -119,7 +119,9 @@ export function createRecipes(ctx) {
     ctx.pics.paint(el); $("#rb-page2").scrollTop = 0;
     document.querySelectorAll("#rb-grid .rb-it").forEach((x) => x.classList.toggle("sel", x.dataset.id === id));
   }
-  function setView(v) { view = v; root().dataset.view = v; $("#rb-arrows").classList.toggle("hide", v !== "card" && !wide()); }
+  function setView(v) { view = v; root().dataset.view = v; $("#rb-arrows").classList.toggle("hide", v !== "card" && !wide()); cue(); }
+  /** a page that goes on below its edge fades out there. (The game's own .more-below sticks inside the scroller, and Safari leaves it hanging over the middle of these pages.) */
+  function cue() { for (const k of [1, 2]) { const e = $("#rb-page" + k); $("#rb-fade" + k).classList.toggle("on", !!e.offsetParent && e.scrollHeight - e.scrollTop - e.clientHeight > 14); } }
   function pick(id, quiet) { cur = id; card(); setView("card"); if (!quiet) { ctx.audio.tap(); ctx.buzz(6); ctx.animIn($("#rb-card"), "turn"); } }
   function turn(d) { const i = RECIPE_LIST.indexOf(cur); pick(RECIPE_LIST[(i + d + RECIPE_LIST.length) % RECIPE_LIST.length], true); ctx.audio.whoosh(); ctx.animIn($("#rb-card"), "turn"); if (wide()) $("#rb-grid .rb-it.sel")?.scrollIntoView({ block: "center" }); }
 
@@ -127,7 +129,7 @@ export function createRecipes(ctx) {
   function open(el) {
     if (on || G.trans) return; on = true; from = el || null; ord = ctx.order(); was = !!G.paused; G.paused = true;
     const n = ord?.level || openLevel(ctx.save()), start = ord?.recipe || RECIPE_LIST.filter(can).sort((a, b) => Math.abs(firstLevelOf(a) - n) - Math.abs(firstLevelOf(b) - n))[0] || RECIPE_LIST[0];
-    cur = start; layout(); index(); card(); setView(ord?.recipe ? "card" : "index"); ctx.show("#recipes"); ctx.animIn($("#rb-book")); $("#rb-page1").scrollTop = 0; $("#rb-x").focus({ preventScroll: true });
+    cur = start; layout(); index(); card(); setView(ord?.recipe ? "card" : "index"); ctx.show("#recipes"); cue(); ctx.animIn($("#rb-book")); $("#rb-page1").scrollTop = 0; $("#rb-x").focus({ preventScroll: true });
     if (wide() || view === "index") $("#rb-grid .rb-it.sel")?.scrollIntoView({ block: "center" });
     ctx.track("recipes_open", { from: G.scene });
   }
@@ -149,6 +151,8 @@ export function createRecipes(ctx) {
     const tap = (id, fn) => $(id).addEventListener("click", (e) => { e.stopPropagation(); ctx.audio.tap(); ctx.buzz(5); fn(e.currentTarget); });
     tap("#rb-x", back); tap("#rb-home", () => { close(); ctx.home(); }); tap("#rb-prev", () => turn(-1)); tap("#rb-next", () => turn(1)); tap("#btn-recipes", open); tap("#btn-recipes-t", open); tap("#rb-list", () => { setView("index"); $("#rb-grid .rb-it.sel")?.scrollIntoView({ block: "center" }); });
     $("#rb-grid").addEventListener("click", (e) => { const b = e.target.closest(".rb-it"); if (b) { e.stopPropagation(); pick(b.dataset.id); } });
+    for (const k of [1, 2]) { $("#rb-page" + k).addEventListener("scroll", cue, { passive: true }); new ResizeObserver(cue).observe($("#rb-page" + k)); new ResizeObserver(cue).observe($("#rb-page" + k).firstElementChild); }
+    $("#rb-book").addEventListener("animationend", cue); // a page that is turning measures taller than it is
     document.addEventListener("keydown", keydown, true);
   }
   return { open, close, back, pick, layout, wire, isOpen: () => on, state: () => ({ open: on, view, cur, level: level(), met: RECIPE_LIST.filter(can) }) };
