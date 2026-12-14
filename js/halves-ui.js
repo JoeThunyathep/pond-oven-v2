@@ -24,7 +24,7 @@ export function createHalf(ctx) {
   function landed(type, x) {
     choose(Math.abs(x) < 0.02 ? side : sideAt(x), true); const N = T(), k = G.pizza.toppings.length - 1;
     if (!sidesOf(H(), type).length) return "off";
-    if (N.astray.includes(k)) { const s = homeOf(H(), N, type, side); ctx.toast(`${TOPPINGS[type].th}เป็นของครึ่ง${SIDE[s].th} แตะชิ้นนั้นเพื่อย้าย`, `It goes on the ${SIDE[s].en} half · tap it to move it`, "warn"); return "astray"; }
+    if (N.astray.includes(k)) { const s = homeOf(H(), N, type, side); ctx.toast(`${TOPPINGS[type].th}อยู่ครึ่ง${SIDE[s].th} แตะเพื่อย้าย`, `It goes on the ${SIDE[s].en} half · tap it to move it`, "warn"); return "astray"; }
     if ((N.have[side][type] || 0) > H()[side].need[type]) return "extra";
     if (sideDone(H(), N, side) && !told[side] && !sideDone(H(), N, 1 - side)) { told[side] = true; ctx.toast(`ครึ่ง${SIDE[side].th}ครบแล้ว! แตะครึ่ง${SIDE[1 - side].th}ต่อเลย`, `That half is done! Now tap the ${SIDE[1 - side].en} one`); }
     return "ok";
