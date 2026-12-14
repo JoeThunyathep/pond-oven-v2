@@ -4,7 +4,7 @@
 export const HEROES = [
   { id: "girl", th: "ปิ๊ง", en: "Ping", kind: ["เด็กหญิง", "Girl"], chef: "เชฟปิ๊ง", shop: "ร้านพิซซ่าริมบึง", tint: "#ffd9c4", pitch: 1, look: {},
     say: ["มาอบพิซซ่าด้วยกันนะ!", "Let’s bake together!"] },
-  { id: "boy", th: "ต้น", en: "Ton", kind: ["เด็กชาย", "Boy"], chef: "เชฟต้น", shop: "เตาฟืนริมบึง", tint: "#cfe6dd", pitch: 1, body: "chef/l-body-boy", look: { hair: "c-hair-messy" },
+  { id: "boy", th: "ต้น", en: "Ton", kind: ["เด็กชาย", "Boy"], chef: "เชฟต้น", shop: "เตาฟืนริมบึง", tint: "#cfe6dd", pitch: 1, body: "chef/l-body-boy", mask: "chef/l-skinmask-boy", look: { hair: "c-hair-messy" },
     say: ["เตาร้อนแล้ว ลุยเลย!", "The oven is hot, let’s go!"] },
   { id: "duck-butter", th: "เนย", en: "Butter", kind: ["เป็ดเหลือง", "Yellow duck"], chef: "เชฟเนย", shop: "เตาเนยริมบึง", tint: "#ffe9a8", pitch: 1.2, sprite: "hero-butter",
     say: ["ก้าบ! ขอเนยเยอะ ๆ นะ", "Quack! Extra butter, please"] },
@@ -20,4 +20,4 @@ export const HEROES = [
 export const HERO_MOODS = ["neutral", "happy", "meh"], HERO_POSES = ["wave1", "wave2", "cheer"];
 export const heroDef = (id) => HEROES.find((h) => h.id === id) || HEROES[0];
 /** the picture files a character needs on top of what every player loads (the girl needs none) */
-export const heroKeys = (id) => { const h = heroDef(id); return h.body ? [h.body] : h.sprite ? [...HERO_MOODS, ...HERO_POSES].map((m) => `${h.sprite}-${m}`) : []; };
+export const heroKeys = (id) => { const h = heroDef(id); return h.body ? [h.body, h.mask] : h.sprite ? [...HERO_MOODS, ...HERO_POSES].map((m) => `${h.sprite}-${m}`) : []; };

@@ -934,7 +934,7 @@ function chefArt(look, toolHat = null, hero = save.hero) {
   const W = body.width, H = body.height;
   const c = makeCanvas(W, H), g = c.getContext("2d", { willReadFrequently: true });
   g.drawImage(body, 0, 0, W, H);
-  const to = SKINS[skin].to, mask = IMG["chef/l-skinmask"];
+  const to = SKINS[skin].to, mask = IMG[(bodyK !== "chef/l-body" && heroDef(hero).mask) || "chef/l-skinmask"] || IMG["chef/l-skinmask"];
   if (to && mask) {
     try {
       const mc = makeCanvas(W, H), mg = mc.getContext("2d", { willReadFrequently: true }); mg.drawImage(mask, 0, 0, W, H);
@@ -1086,17 +1086,19 @@ function chefBodyURL() { // whole chef, trimmed to the body box (79..468 × 0..1
   g.drawImage(art, 35, 0, 480, 1000, 0, 0, 115, 240);
   try { chefBodyKey = key; return (chefBodyURLc = c.toDataURL()); } catch (e) { return imgURL("chef"); }
 }
-/** portrait of any character (90×108 times k), or "" while its art is not here */
-function heroHead(id, look, k = 1) {
+/** portrait of any character (90×108 times k), or null while its art is not here */
+function heroFace(id, look, k = 1) {
   const c = makeCanvas(90 * k, 108 * k), g = c.getContext("2d"), dk = heroDef(id).sprite; g.imageSmoothingQuality = "high";
-  if (dk) { const im = IMG[dk + "-happy"] || IMG[dk + "-neutral"]; if (!im) return ""; const b = duckBust(dk, im); g.drawImage(im, b.x, b.y, b.w, b.w * 1.2, 0, 0, c.width, c.height); return c.toDataURL(); }
-  const art = chefArt(look, null, id); if (!art) return "";
+  if (dk) { const im = IMG[dk + "-happy"] || IMG[dk + "-neutral"]; if (!im) return null; const b = duckBust(dk, im); g.drawImage(im, b.x, b.y, b.w, b.w * 1.2, 0, 0, c.width, c.height); return c; }
+  const art = chefArt(look, null, id); if (!art) return null;
   const W = art.width, sw = W * 0.64; g.drawImage(art, W * 0.18, 0, sw, sw * 1.2, 0, 0, c.width, c.height); // hat tip included
-  return c.toDataURL();
+  return c;
 }
+const heroHead = (id, look, k) => { const c = heroFace(id, look, k); return c ? c.toDataURL() : ""; };
+const drawnHero = () => (heroDef(save.hero).sprite && !heroDuck() ? "girl" : save.hero); // who is on screen: the girl stands in for a duck whose art is missing
 function chefHeadURL() {
   const key = heroDuck() || lookKey(save.look); if (key === chefHeadKey) return chefHeadURLc;
-  const u = heroHead(heroDuck() ? save.hero : heroDef(save.hero).sprite ? "girl" : save.hero, save.look); if (!u) return imgURL("chef");
+  const u = heroHead(drawnHero(), save.look); if (!u) return imgURL("chef");
   chefHeadKey = key; return (chefHeadURLc = u);
 }
 
@@ -1471,9 +1473,9 @@ const UI_SETS = {
   dough: [...COOK, "#bottom"], sauce: [...COOK, "#bottom"], cheese: [...COOK, "#bottom"],
   toppings: [...COOK, "#bottom", "#tray-labels"], oven: COOK, slice: [...COOK, "#bottom"],
   serve: ["#hud"], result: ["#hud"],
-  creator: ["#hud", "#creator"], album: ["#hud", "#album"], welcome: [],
+  creator: ["#hud", "#creator"], album: ["#hud", "#album"], welcome: ["#welcome"],
 };
-const ALL_UI = ["#ai-pantry", "#title-ui", "#hud", "#order", "#instr", "#bottom", "#tray-labels", "#btn-pull", "#bubble", "#btn-take", "#result", "#cookbook", "#intro", "#dayend", "#shop", "#say", "#btn-peek", "#mem-peek", "#creator", "#album"];
+const ALL_UI = ["#ai-pantry", "#title-ui", "#hud", "#order", "#instr", "#bottom", "#tray-labels", "#btn-pull", "#bubble", "#btn-take", "#result", "#cookbook", "#intro", "#dayend", "#shop", "#say", "#btn-peek", "#mem-peek", "#creator", "#album", "#welcome"];
 const STEP_SCENES = ["dough", "sauce", "cheese", "toppings", "oven", "slice"];
 
 function enterScene(name) {
@@ -4646,7 +4648,9 @@ function renderShareCard() {
   g.strokeStyle="#9b6d49";g.lineWidth=5;rr(g,20,20,W-40,H-40,28);g.stroke();
   g.textAlign="center";g.fillStyle="#4a2212";
   const line=(t,y,sz,max=W-90)=>{g.font=`400 ${sz}px ${F}`;g.fillText(t,W/2,y,max);};
-  line(save.names.shop,91,43);line(`${save.names.chef} · Pond Oven`,139,27);
+  const face=heroFace(drawnHero(),save.look,2); // r24: the player's own chef signs the card
+  if(face){g.save();g.beginPath();g.arc(110,118,62,0,TAU);g.fillStyle=heroDef(drawnHero()).tint;g.fill();g.clip();g.drawImage(face,48,52,124,148.8);g.restore();g.lineWidth=5;g.strokeStyle="#8f5730";g.beginPath();g.arc(110,118,62,0,TAU);g.stroke();}
+  line(save.names.shop,91,43,W-400);line(`${save.names.chef} · Pond Oven`,139,27,W-400);
   line(s.craving?s.critic.dishName:"พิซซ่า"+RECIPES[S.recipe].th,204,35);
   if(S.img) g.drawImage(S.img,155,224,500,500);
   g.fillStyle="#5a3a2e";rr(g,532,244,216,90,23);g.fill();

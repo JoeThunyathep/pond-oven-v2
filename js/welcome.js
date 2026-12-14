@@ -21,7 +21,7 @@ export function createWelcome(A) {
   const bi = (th, en) => (A.uiLang() === "en" ? `${en}` : `${th}<small>${en}</small>`);
 
   function build() {
-    root = document.createElement("div"); root.id = "welcome"; root.className = "hide";
+    root = $("#welcome");
     root.innerHTML = `<div id="wl-sign"><b id="wl-s1"></b><span id="wl-s2"></span><small id="wl-s3"></small></div>
       <div id="wl-say" data-noglue><span></span><small></small></div>
       <div id="wl-tray"><div id="wl-pick" role="radiogroup"></div>
@@ -33,7 +33,6 @@ export function createWelcome(A) {
       <button id="wl-back" class="cb-rb hide"><img src="assets/img/ui/ui-back.webp" alt=""></button>
       <button id="wl-sound" class="cb-rb">${SOUND}</button>
       <button id="wl-go" class="btn plank big"></button>`;
-    $("#stage").appendChild(root);
     A.wireBtn("#wl-go", () => (step === 1 ? toStep(2) : finish()));
     A.wireBtn("#wl-back", () => toStep(1));
     A.wireBtn("#wl-sound", () => { const s = save(); s.muted = !s.muted; A.persist(); A.applySettings(); words(); if (!s.muted) audio.plink(); });
@@ -174,7 +173,7 @@ export function createWelcome(A) {
   return {
     enter() {
       if (!root) build();
-      A.show("#welcome"); G.day = null; G.cust = null; G.order = null; G.mini = null; step = 1; busy = false; sel = heroDef(save().hero).id; dress(H()); popT = 9; greetT = 3.5;
+      G.day = null; G.cust = null; G.order = null; G.mini = null; step = 1; busy = false; sel = heroDef(save().hero).id; dress(H()); popT = 9; greetT = 3.5;
       G.chef = A.makeDuck(A.HUMAN, 195, 0, 1); G.chef.entrance = 1;
       A.show("#wl-pick", true); A.show("#wl-form", false); A.show("#wl-back", false);
       cards(); layout(); words(); pictures(); requestAnimationFrame(() => { if (G.scene === "welcome") layout(); });
