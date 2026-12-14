@@ -27,6 +27,7 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
 - `node resize.mjs ../out/resize` resizes the window on every page and compares it with one opened at that size. It must say `resize issues 0`. Anything placed in a scene's `enter()` must also be placed again from `resize()`.
 - `node welcome.mjs ../out/welcome` plays the welcome page with all seven characters and follows each through the game. It must say `welcome issues 0`.
   Every script starts as a returning player; `open(url, w, h, { fresh: true })` starts as a new one, `{ hero: "duck-snow" }` as that character.
+- `node title.mjs ../out/title` opens the home page at 21 window shapes: chef and Uncle Na whole, nothing over their faces, no text outside its frame. It must say `title issues 0`.
 - `node cast.mjs ../out/cast`, `smooth.mjs`, `hats.mjs`, `popups.mjs ../out/popups`, `fps.mjs`, `fallbacks.mjs`, `unlock.mjs` cover the rest. Look at the pictures too.
 
 ## Release

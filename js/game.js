@@ -258,7 +258,9 @@ function resize() {
   L.bgShop = coverRect(BG.W, BG.H, e, BG.shop.focusX, { imgY: BG.shop.counterY, y: Math.max(455, Math.round(H * 0.583)) });
   if (IMG["bg-shop-wide"]) { const im = IMG["bg-shop-wide"]; L.bgRoom = coverRect(im.width, im.height, e, im.width / 2); }
   // r10 (Nadda: "ห้องยักษ์"): phone portrait title gets its own human-scale painted room (counter at the chef's waist, window left, oven right)
-  L.bgPort = IMG["bg-shop-portrait"] ? (() => { const im = IMG["bg-shop-portrait"], r = coverRect(im.width, im.height, e, im.width / 2), k = r.w / im.width;
+  L.tt = G.wide ? null : titleFit();
+  L.bgPort = IMG["bg-shop-portrait"] ? (() => { const im = IMG["bg-shop-portrait"], r = coverRect(im.width, im.height, e, im.width / 2); let k = r.w / im.width;
+    if (L.tt) { const fy = ovInv(L.tt.feet - 4), k2 = Math.max(k, (e.y1 - fy) / (im.height - 1000)); if (r.y + 1000 * k > fy || k2 > k) { k = k2; Object.assign(r, { w: im.width * k, h: im.height * k, x: 195 - im.width * k / 2, y: Math.min(e.y0, Math.max(fy - 1000 * k, e.y1 - im.height * k)) }); } } // r24: short windows: the floor always starts behind the shoes
     return { ...r, k, toX: (ix) => r.x + ix * k, toY: (iy) => r.y + iy * k }; })() : null;
   L.bgTable = coverRect(BG.W, BG.H, e, BG.table.focusX);
   L.bgOven = coverRect(BG.W, BG.H, e, BG.oven.focusX);
@@ -292,7 +294,7 @@ function resize() {
   if (G.cust && (G.scene === "order" || G.scene === "serve")) layoutCustomer();
   if (G.scene === "result") layoutResult();
   if (G.scene === "shop") layoutShopChef();
-  if (G.scene === "title") { fitShopName(); layoutTitle(); }
+  if (G.scene === "title") layoutTitle();
   if (G.scene === "shop") fitShopTitle();
   if (G.scene === "welcome") SCENES.welcome.layout();
   if (G.chef && G.chef.peek) placePeek(G.chef);
@@ -1680,19 +1682,30 @@ function drawPizzaAt(c, x, y, scale = 1, sy = 1) {
 // ── individual scenes ──────────────────────────────────────
 const SCENES = {};
 
+// r24: the home page in an upright window. Everything is measured from the stage height (never from window px), so any phone gets a place for each
+// piece: tiles, daily card and Start from the bottom up, the logo from the top down, the characters in what is left. Under TITLE_TALL there is no room
+// for a chef below a centred logo: logo, shop sign and speech move into a left column and the chef gets the right one.
+const TITLE_TALL = 790;
+function titleFit() {
+  const H = G.H, u = clamp((H - 640) / 170), side = H < TITLE_TALL;
+  const tb = Math.max(10, G.sb - 2 - lerp(10, 0, u)), th = lerp(76, 95, u), db = tb + th + 4, dh = lerp(66, 78, u), sb = db + dh + lerp(9, 12, u), sh = lerp(68, 84, u);
+  const feet = Math.round(H - sb - sh - 7), lw = side ? 208 : Math.min(300, 268 + (H - TITLE_TALL) * 0.5);
+  return { side, tb, th, db, dh, sb, sh, feet, lw, lx: side ? 10 : 195 - lw / 2, ly: G.st + 50 };
+}
 function layoutTitle() { // r23: everything that depends on the window's shape is set here, on entry and on every resize (the chef used to keep the wide x on a phone-shaped window)
+  const el = $("#title-ui"), T = G.L.tt;
+  el.classList.toggle("side", !!T && T.side);
+  const w = T ? T.lw : clamp(G.H * 0.44, 286, 360), v = T ? { lx: T.lx, ly: T.ly, lw: w, tb: T.tb, th: T.th, db: T.db, dh: T.dh, bb: T.sb, bh: T.sh } : { lx: 195 - w / 2, ly: G.st + 10, lw: w };
+  for (const k in v) el.style.setProperty("--t-" + k, v[k].toFixed(1) + "px");
+  fitShopName();
   if (!G.chef) return;
   if (G.wide) layoutTitleChef(); else layoutTitlePhone();
   if (!$("#chef-say").classList.contains("hide")) positionChefSpeech();
 }
-function layoutTitlePhone() { // phones and upright tablets
-  const ch = G.chef, P = G.L.bgPort, td = $("#title-duck"), b = $("#btn-start"), r = G.L.bgTitle, low = G.H - (innerHeight <= 720 ? 108 : G.sb + 96) - 70;
-  // polish-1202: the chef stands right of centre so the hello bubble sits beside her head; feet stay above the Start button + the bottom card bar
-  ch.x = 238; ch.scale = clamp((G.H - 170 - 300) / 190, 0.9, 1.45) * (ch.look === HUMAN ? 0.9 : 1);
-  // v5c push2: feet on the painted stone floor, never on the counter face. r10/r14: shoes on the portrait room's floor; Uncle Na stands on the same line
-  ch.y = Math.round(Math.min(P ? ovY(P.toY(1022)) : Math.max(r.toY(BG.shop.counterY + 218) + 12, r.toY(BG.shop.counterY + 307)), low));
-  if (td) td.style.bottom = P ? Math.round(G.H - ch.y - 4) + "px" : "";
-  if (b && b.offsetHeight) ch.y = Math.min(ch.y, b.offsetTop - 6); // polish-1202: the shoes stay clear of the «เริ่มเลย!» sign
+function layoutTitlePhone() { // phones and upright tablets: whole figures, shoes on the stone floor just above the Start sign
+  const ch = G.chef, T = G.L.tt, td = $("#title-duck"), lg = $(".logo"), top = T.side ? G.st + 62 : lg.offsetTop + lg.offsetHeight + 6;
+  ch.y = T.feet; ch.scale = clamp(T.feet - top, 150, T.side ? 262 : 290) / DUCK_H; ch.x = T.side ? 302 : 244;
+  if (td) td.style.bottom = Math.round(G.H - T.feet - 4) + "px";
 }
 function layoutTitleChef() {
   const ch = G.chef; if (!ch) return;
@@ -3365,12 +3378,12 @@ function crLayout() {
     const feet = Math.round(y + rugFeet * k), h = Math.min(0.66 * H, feet - (st + 78));
     return { panelTop: pTop, skinTop: Math.round(st + 74 + 118), panelH: pH, stage: { x, y, k }, chef: { x: 195, feet, h, painted: false } };
   }
-  const H = G.H, sb = G.sb, st = G.st, panelH = Math.round(clamp(H - sb - st - 430, 352, 384)) /* polish-1202: ≥ 352 so two full tile rows always show (tablets: no half row under a fade) */, panelTop = Math.round(H - sb - panelH + 14), skinTop = panelTop - 56;
-  const e = extents(), k = Math.max(390 / 1024, (e.x1 - e.x0) / 1024, (panelTop + 24 - e.y0) / 1536); // polish-1202: the stage covers the full width (tablets: no flat band at the side)
+  const H = G.H, sb = G.sb, st = G.st, panelH = Math.round(clamp(H - sb - st - 300, 376, 394)) /* two full tile rows always show */, panelTop = Math.round(H - sb - panelH + 14), skinTop = st + 62; // r24: names and title on the left, skin colours on the right, the whole height between them is the chef's
+  const e = extents(), k = Math.max((e.x1 - e.x0) / 1024, (e.y1 - e.y0) / 1536); // polish-1202: the stage covers the full width (tablets: no flat band at the side)
   const x = clamp(195 - 500 * k, e.x1 - 1024 * k, e.x0), y = e.y0;
   // the chef: as painted on the rug when there is room; on short screens smaller, feet just above the skin row
-  const P = CHEF_ON_PLATE, full = 1000 * P.k * k, feet0 = y + (P.y + 1000 * P.k) * k, top0 = st + 112;
-  const feet = Math.min(feet0, skinTop - 4), h = Math.min(full, feet - top0);
+  const P = CHEF_ON_PLATE, full = 1000 * P.k * k, feet0 = y + (P.y + 1000 * P.k) * k, top0 = st + 62;
+  const feet = Math.min(feet0, panelTop - 7), h = Math.min(full, feet - top0);
   return { panelTop, skinTop, panelH, stage: { x, y, k }, chef: { x: x + (P.x + CHEF_SPR.w * P.k / 2) * k, feet, h, painted: h >= full - 0.5 && feet === feet0 } };
 }
 const tileKey = (it) => it && it.tile ? "chef/" + it.tile : null;
@@ -3388,6 +3401,7 @@ async function setHero(id) {
   save.hero = h.id; persist(); applyNames();
   const ch = G.chef; if (ch && G.scene === "creator") { ch.actor.im = ch.actor.old = null; quackDuck(ch, true); play(ch.actor, "cheer"); if (!reduced()) fx("puff", ch.x, ch.y - 24, { n: 8, sp: 130, size: 1.7 }); }
 }
+const PEN = '<svg class="t-pen" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.8 6.8l3.4 3.4" stroke="currentColor" stroke-width="1.8"/></svg>';
 function renderCreator() {
   const el = $("#creator"), Lc = G.crL || (G.crL = crLayout());
   $("#cr-skin").style.top = Lc.skinTop + "px";
@@ -3399,11 +3413,12 @@ function renderCreator() {
     const own = ownsLook(it.id), on = cur === it.id;
     const rp = rewardProg(it.id), cv = on ? save.look.col?.[lookTab] | 0 : 0;
     const art = it.tile ? `<img class="ti" src="${cv && tileColored(it, cv) || imgURL(tileKey(it))}" alt="">` : `<span class="tl" data-noglue><b>${it.th}</b></span>`;
-    const badge = on ? `<i class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`
-      : !own && rp ? `<img class="lk" src="${UI("ui-lock")}" alt=""><span class="pr rwp">${rp.pill}${rp.t === "stars3" ? `<small>${rp.have}/${rp.need}</small>` : ""}</span>`
-      : !own ? `<img class="lk" src="${UI("ui-lock")}" alt=""><span class="pr${save.coins < it.price ? " poor" : ""}"><img src="${COIN_IMG()}" alt="">${it.price}</span>` : "";
     const lp = LOOK_PERKS[it.id], perkBadge = lp ? `<span class="pkp">+${Math.round(lp.v * 100)}%</span>` : "";
-    return `<button class="crti${on ? " on" : ""}${own ? "" : " locked"}${rp ? " rw" : ""}${lp ? " pk" : ""}" data-id="${it.id}" aria-label="${it.en}${lp ? " · " + lookLine(it.id) : ""}${own ? "" : rp ? " · " + rp.en : " · " + it.price}">${art}${rp ? `<i class="rwb" aria-hidden="true">★</i>` : ""}${perkBadge}${badge}</button>`;
+    // r24: the picture has the card to itself, price / lock / state sit on a strip below it
+    const foot = on ? `<span class="crf on">ใส่อยู่</span>` : own ? `<span class="crf own">มีแล้ว</span>`
+      : rp ? `<span class="crf rwp"><img src="${UI("ui-lock")}" alt="">${rp.pill}${rp.t === "stars3" ? ` ${rp.have}/${rp.need}` : ""}</span>`
+      : `<span class="crf${save.coins < it.price ? " poor" : ""}"><img src="${COIN_IMG()}" alt="">${it.price}</span>`;
+    return `<button class="crti${on ? " on" : ""}${own ? "" : " locked"}${rp ? " rw" : ""}" data-id="${it.id}" aria-label="${it.en}${lp ? " · " + lookLine(it.id) : ""}${own ? "" : rp ? " · " + rp.en : " · " + it.price}"><span class="crp">${art}${perkBadge}</span>${foot}</button>`;
   }).join("");
   const sel = lookItem(cur);
   const vs = sel && sel.layer ? variantsFor(sel, IMG["chef/l-" + sel.layer]) : [], cc = save.look.col?.[lookTab] | 0, base = sel && sel.layer && IMG["chef/l-" + sel.layer] ? analyze(IMG["chef/l-" + sel.layer]).avg.map(Math.round) : [200, 170, 130];
@@ -3414,7 +3429,8 @@ function renderCreator() {
   { // polish-1202: the grid only fades when it really scrolls (the fade leaves once you reach the bottom); a grid that fits has no fade
     const gr = $("#cr-grid"), fit = () => { const more = gr.scrollHeight > gr.clientHeight + 4 && gr.scrollTop + gr.clientHeight < gr.scrollHeight - 6; gr.classList.toggle("more", more); };
     requestAnimationFrame(fit); if (!gr.dataset.w) { gr.dataset.w = 1; gr.addEventListener("scroll", fit, { passive: true }); } }
-  $("#cr-names").innerHTML = `<button class="nmb" data-k="chef"><small>ชื่อเชฟ</small><b>${esc(save.names.chef)}</b><i aria-hidden="true">✎</i></button><button class="nmb" data-k="shop"><small>ชื่อร้าน</small><b>${esc(save.names.shop)}</b><i aria-hidden="true">✎</i></button>`;
+  $("#cr-names").innerHTML = [["chef", "ชื่อเชฟ"], ["shop", "ชื่อร้าน"]].map(([k, l]) => `<button class="nmb" data-k="${k}"><small>${l}</small><b>${esc(save.names[k])}</b>${PEN}</button>`).join("");
+  el.querySelectorAll(".nmb b").forEach((b) => { let fs = G.wide ? 19 : 16; const set = () => b.style.setProperty("font-size", fs + "px", "important"); set(); while (fs > 12 && b.scrollWidth > b.clientWidth) { fs--; set(); } });
   el.querySelectorAll(".nmb").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); tapRipple(e); audio.tap(); openNameCard(false); }));
   el.querySelectorAll(".sw").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); tapRipple(e); audio.tap(); buzz(6); setLook({ skin: +b.dataset.i }); }));
   el.querySelectorAll(".crt").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); tapRipple(e); audio.tap(); lookTab = b.dataset.k; renderCreator(); $("#cr-grid").scrollTop = 0; }));
@@ -3424,10 +3440,10 @@ function renderCreator() {
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 // ── v6 names: gentle first-play card + edit from the dress-the-chef screen ──
 let nameFirst = false;
-function fitShopName() { // r8: the shop name is the big chalk line — shrink (34 → 19px) until it fits one line on the board
+function fitShopName() { // the shop name hangs under the logo on its own wooden sign: shrink it until it fits one line
   const b = $("#t-th"), p = $(".logo-panel"); if (!b || !p || !p.clientWidth) return;
   const cs = getComputedStyle(p), avail = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  let fs = 34; const min = 19; b.style.fontSize = fs + "px"; b.classList.remove("ell");
+  let fs = Math.round(Math.min(26, p.clientWidth * 0.1)); const min = 13; b.style.fontSize = fs + "px"; b.classList.remove("ell");
   while (fs > min && b.scrollWidth > avail + 0.5) b.style.fontSize = --fs + "px";
   if (b.scrollWidth > avail + 0.5) b.classList.add("ell");
 }
@@ -4764,6 +4780,7 @@ function exposeHook() {
     blink(k) { for (const d of [G.cust, G.chef, G.tduck, G.mini]) if (d) d.actor.hold = k; },
     act(who, name, at) { const d = who === "chef" ? G.chef : who === "title" ? G.tduck : who === "mini" ? G.mini : G.cust; if (!d) return null; play(d.actor, name); d.actor.act = name; d.actor.at = at || 0; return d.look.sprite; },
     freeze(on) { G.freeze = on; },
+    chefSay: (i) => chefSay(i),
     people() { const o = {}; for (const [n, d] of [["chef", G.chef], ["cust", G.cust], ["tduck", G.tduck], ["mini", G.mini]]) if (d) o[n] = { x: d.x, y: d.y, scale: d.scale * 100 }; if (G.ov) o.peel = { y: G.ov.y }; return o; },
     // v5c push5 QA: Chef Ping's sprite box (client px, without bob/hop) + the worn hat's rise above it
     chefPNG(look) { const a = chefArt({ ...save.look, ...look, col: { ...(look && look.col) } }); return a ? a.toDataURL("image/png") : null; },
@@ -4879,6 +4896,9 @@ export async function boot() {
   applyNames();
   resize();
   window.addEventListener("resize", resize);
+  document.querySelectorAll(".modal .scroll, .modal.scroll, .daily-panel").forEach((e) => { // r24: long cards fade at the bottom while there is more to read
+    const cue = () => { const more = /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight - e.scrollTop - e.clientHeight > 14; if (more !== e.classList.contains("more-below")) { e.style.setProperty("--pb", getComputedStyle(e).paddingBottom); e.classList.toggle("more-below", more); } };
+    e.addEventListener("scroll", cue, { passive: true }); new ResizeObserver(cue).observe(e); new MutationObserver(() => requestAnimationFrame(cue)).observe(e, { childList: true, subtree: true }); });
   window.addEventListener("orientationchange", () => setTimeout(resize, 200));
   if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
   // first touch anywhere unlocks WebAudio (iOS requires a user gesture)

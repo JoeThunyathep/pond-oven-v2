@@ -81,3 +81,9 @@ for j,(b,mm) in enumerate([(res,mk),(res,gm)]): # his own mask, then the girl's 
 for i in range(8): # game size, 230 px high
     t=row[i].resize((127,230),Image.LANCZOS); big.paste(t,(i*cw+80,ch+670),t)
 big.save(OUT+'boy.png')
+# everyone the player can be, side by side at 2x and 1x game size (230 px high)
+wall=Image.open(W+'assets/img/bg-shop-wide.webp').convert('RGB'); who=[doll(g0,gm,2,'bot-khaki','top-starter','shoes-sneaker','hair-bob','hat-chef'),doll(res,mk,2,*fit,'hair-messy')]+[Image.open(W+f'assets/img/hero-{n}-neutral.webp').convert('RGBA') for n in ('butter','mallard','berry','mocha','snow') if os.path.exists(W+f'assets/img/hero-{n}-neutral.webp')]
+sh=Image.new('RGB',(1960,880),(225,120,100)); sh.paste(wall.resize((1960,1103)).crop((0,300,1960,880)),(0,0))
+for i,im in enumerate(who):
+    for s,y in ((460/im.height,550),(230/im.height,850)): t=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS); sh.paste(t,(140+i*280-t.width//2,y-t.height),t)
+sh.save(OUT+'characters.png')
