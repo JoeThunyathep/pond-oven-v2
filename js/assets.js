@@ -1,6 +1,7 @@
 // Image preloader + derived caches (topping sprites with soft shadows, bowls, cheese stamps).
 // Art: hand-drawn style images made with AI image tools (Codex CLI image_generation), −15% orange.
 import { TOPPINGS, TOP_ORDER, CUSTOMERS, SHOP, LOOKS, LOOK_TABS, SPECIALS } from "./content.js?v=20261214r23";
+import { HEROES, heroKeys } from "./heroes.js?v=20261214r23";
 import { makeCanvas, rng } from "./util.js?v=20261214r23";
 
 const BASE = "assets/img/";
@@ -44,6 +45,9 @@ SPECIALS.forEach((d) => { if (d.guest) LAZY[`g-${d.id}-neutral`] = `cust-g-${d.i
 // r20: drawn gesture frames (hello ×2, cheer), fetched with the customer who needs them
 export const POSES = ["wave1", "wave2", "cheer"];
 [...Object.values(CUSTOMERS).map((c) => c.sprite), ...SPECIALS.filter((d) => d.guest).map((d) => "g-" + d.id)].forEach((k) => POSES.forEach((m) => { LAZY[`${k}-${m}`] = `cust-${k}-${m}.webp`; }));
+
+// the player's own character: only the chosen one is fetched at the start, the others when a character picker opens
+HEROES.forEach((h) => heroKeys(h.id).forEach((k) => { LAZY[k] = `${k}.webp?v=20261214r23`; }));
 
 export const IMG = {};
 export const TOP = {}; // type → { img: canvas (sprite, max side = TOP_PX), sh: shadow canvas, w, h }

@@ -26,7 +26,7 @@ function fixText(tn) {
 }
 const EN_SEL = "small, .i-en, .tut-en, #say-en, #b-line-en, #rc-en, #r-rib-en, #toast-en, #share-go-en, #demo-en, [id$='-en']";
 function fixEn(el) {
-  if (el.closest("#title-ui")) return;
+  if (el.closest("#title-ui, #welcome")) return; // the first two pages keep their small English line
   const t = el.textContent || "";
   const en = LATIN.test(t) && !THAI.test(t);
   el.classList.toggle("en-x", en);

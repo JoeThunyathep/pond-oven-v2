@@ -1,0 +1,79 @@
+/* ═══ r24 · the welcome page (js/welcome.js). Places and sizes come from layout() there, so every window shape gets its own; here is how the pieces look ═══ */
+#welcome { left: 0; right: 0; top: 0; bottom: 0; --wl-lift: 0px; }
+#welcome > * { position: absolute; box-sizing: border-box; }
+#welcome button, #welcome input { pointer-events: auto; touch-action: manipulation; }
+#welcome button:focus-visible { outline: 3px solid #1e6a5c; outline-offset: 2px; }
+#wl-back { left: 8px; top: calc(var(--st) + 4px); } #wl-sound { right: 8px; top: calc(var(--st) + 4px); } /* 8 px like the HUD */
+#welcome.w #wl-back { left: var(--wx0); } #welcome.w #wl-sound { right: var(--wx1); }
+#wl-sound svg .off { display: none; } #wl-sound.mute svg .on { display: none; } #wl-sound.mute svg .off { display: inline; }
+
+/* the chalk board: hello first, then the player's own shop name */
+#wl-sign { background: url("../assets/img/ui/chalk-title.webp") center / 100% 100% no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8% 10% 1.5%; filter: drop-shadow(0 4px 4px rgba(60,25,10,.34)); animation: drop .6s cubic-bezier(.3,1.6,.5,1) both; pointer-events: none; }
+#wl-sign.in { animation: drop .42s cubic-bezier(.3,1.6,.5,1); }
+#wl-sign b { display: block; width: 100%; white-space: nowrap; overflow: hidden; line-height: 1.4; color: var(--chalk); text-shadow: 0 0 1px #fff, 0 0 8px rgba(255,250,230,.35); }
+#wl-sign span { font-size: 15.5px; line-height: 1.35; color: var(--chalk-y); white-space: nowrap; } #wl-sign small { font-size: 12.5px; line-height: 1.35; opacity: .95; color: var(--chalk); white-space: nowrap; }
+#welcome.low #wl-sign small { display: none; } #welcome.low #wl-sign span, #welcome.w #wl-sign span { font-size: 14px; }
+
+/* who it is: a ribbon under the feet */
+#wl-name { background: url("../assets/img/ui/ribbon.webp") center / 100% 100% no-repeat; display: flex; justify-content: center; align-items: baseline; gap: 8px; padding: 5px 34px 0; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(70,20,8,.36)); z-index: 2; }
+#wl-name b { min-width: 0; white-space: nowrap; overflow: hidden; line-height: 1.45; color: #fff6e2; text-shadow: 0 2px 0 rgba(94,20,10,.55); }
+#wl-name small { font-size: 14.5px; line-height: 1.4; color: #ffe2ae; opacity: 1; white-space: nowrap; }
+#wl-name.in { animation: wlRib .34s cubic-bezier(.3,1.7,.5,1); } @keyframes wlRib { 0% { transform: scale(.7, .8); } 100% { transform: none; } }
+
+/* what it says */
+#wl-say { text-align: center; pointer-events: none; z-index: 1; } #wl-say span { font-size: 15.5px; line-height: 1.5; color: var(--cocoa); white-space: nowrap; }
+#welcome.p #wl-say small { display: none; } #welcome.low #wl-say { display: none; }
+#welcome.p #wl-say { transform: translateY(calc(0px - var(--wl-lift))); }
+#welcome.w #wl-say { background: var(--grain), #fffaf0; border: 2.5px solid var(--line); border-radius: 20px; padding: 8px 18px 10px; box-shadow: 0 3px 0 rgba(107,62,42,.5), 0 8px 16px rgba(80,36,16,.2); text-align: left; }
+#welcome.w #wl-say::before { content: ""; position: absolute; left: -11px; top: 24px; width: 18px; height: 18px; background: #fffaf0; border: solid var(--line); border-width: 0 0 2.5px 2.5px; transform: rotate(45deg); }
+#welcome.w #wl-say span { font-size: 18px; } #welcome.w #wl-say small { font-size: 14px; opacity: .85; white-space: nowrap; }
+#welcome.w #wl-say.in { animation: wlSay .3s cubic-bezier(.3,1.6,.5,1); transform-origin: 0 40%; } @keyframes wlSay { 0% { transform: scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* the counter tray with the seven portraits */
+#wl-tray { background: var(--grain), linear-gradient(#fff9ea, #f9e6c1); border: 3px solid #8f5730; border-radius: 26px; box-shadow: 0 5px 0 #6f4020, 0 12px 24px rgba(50,20,8,.3), inset 0 0 0 4px rgba(255,255,255,.55); padding: 11px; transform: translateY(calc(0px - var(--wl-lift))); transition: transform .2s; }
+#wl-tray.shake { animation: shake .35s; } #wl-tray.in { animation: wlTray .32s cubic-bezier(.3,1.5,.5,1); } @keyframes wlTray { 0% { transform: translateY(26px); opacity: .2; } 100% { transform: none; opacity: 1; } }
+#wl-pick { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-end; gap: 7px; height: 100%; }
+#welcome.w #wl-pick { flex-wrap: nowrap; gap: 8px; align-items: center; }
+.wl-c { position: relative; padding: 0; border: 2.5px solid #c99a62; border-radius: 18px; background: var(--grain), #fffdf6; box-shadow: 0 3px 0 #c99a62; font-family: var(--th); color: #5a2f1c; cursor: pointer; display: flex; flex-direction: column; align-items: stretch; transition: transform .16s cubic-bezier(.3,1.7,.5,1), box-shadow .16s, border-color .16s; animation: wlCard .42s cubic-bezier(.3,1.5,.5,1) backwards; animation-delay: calc(.12s + var(--i) * .05s); }
+@keyframes wlCard { 0% { transform: translateY(26px) scale(.8); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.wl-p { flex: 1; min-height: 0; border-radius: 14px 14px 10px 10px; background: radial-gradient(circle at 50% 32%, #fff, var(--tint) 78%); overflow: hidden; display: flex; justify-content: center; align-items: flex-end; }
+.wl-p img { height: 100%; width: 100%; object-fit: cover; object-position: 50% 12%; animation: fadeIn .2s; transition: transform .18s cubic-bezier(.3,1.7,.5,1); transform-origin: 50% 100%; }
+.wl-c b { flex: none; font-size: 14px; line-height: 1.5; white-space: nowrap; padding-bottom: 1px; }
+.wl-c .ck { position: absolute; right: -3px; top: -8px; width: 25px; height: 25px; border-radius: 50%; background: #3f9b7c; border: 2.5px solid #fff9ec; box-shadow: 0 2px 0 rgba(30,90,71,.5); display: grid; place-items: center; transform: scale(0); transition: transform .2s cubic-bezier(.3,1.9,.5,1); }
+.wl-c.on { border-color: #2c7a61; background: var(--grain), #e4f5e8; box-shadow: 0 3px 0 #1e5a47, 0 0 0 4px rgba(111,191,157,.5); transform: translateY(-3px); z-index: 1; } .wl-c.on .ck { transform: scale(1); } 
+@media (hover: hover) { .wl-c:not(.on):hover { transform: translateY(-3px); box-shadow: 0 6px 0 #c99a62; }  }
+.wl-c:active { transform: translateY(1px); box-shadow: 0 1px 0 #c99a62; }
+#welcome.p .wl-c { width: 61.4px; height: var(--r2); } #welcome.p .wl-c.wh { width: calc(50% - 4px); height: var(--r1); flex-direction: row; align-items: center; }
+#welcome.p .wl-c.wh .wl-p img { object-fit: contain; object-position: 50% 100%; } #welcome.p .wl-c.wh .wl-p { flex: 0 0 42%; height: 100%; border-radius: 14px 10px 10px 14px; } #welcome.p .wl-c.wh b { flex: 1; font-size: 19px; line-height: 1.35; } .wl-c b small { font-size: 12.5px; line-height: 1.3; } #welcome.w .wl-c b small { display: none; }
+#welcome.p .wl-c.wd b { font-size: 12.5px; letter-spacing: -.2px; }
+#welcome.w .wl-c { width: var(--cw); height: var(--ch); } #welcome.w .wl-c b { font-size: 15.5px; }
+
+/* names */
+#wl-form { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; height: 100%; gap: 1px 14px; padding: 0 4px; } #welcome.p:not(.low) #wl-form { padding-top: 22px; }
+#wl-form label { font-size: 14.5px; line-height: 1.45; } #wl-form label small { display: inline; margin-left: 7px; font-size: 12.5px; opacity: .75; }
+.wl-f { display: flex; gap: 8px; min-width: 0; }
+.wl-f input { flex: 1; min-width: 0; height: 42px; box-sizing: border-box; font-family: var(--th); font-size: 18px; color: var(--cocoa); background: #fffdf6; border: 2.5px solid #c99a62; border-radius: 15px; padding: 0 13px; outline: none; box-shadow: inset 0 2px 3px rgba(120,70,30,.14); user-select: text; -webkit-user-select: text; }
+.wl-f input:focus { border-color: #3f9b7c; box-shadow: 0 0 0 4px rgba(111,191,157,.4); } .wl-f input.bad { border-color: #c8432f; }
+.wl-dice { flex: none; width: 46px; height: 42px; padding: 0; display: grid; place-items: center; border: 2.5px solid #c99a62; border-radius: 15px; background: var(--grain), linear-gradient(#fff1cf, #f7d694); box-shadow: 0 3px 0 #c99a62; cursor: pointer; }
+.wl-dice:active { transform: translateY(2px); box-shadow: 0 1px 0 #c99a62; } .wl-dice.roll svg { animation: wlRoll .4s ease-out; } @keyframes wlRoll { 0% { transform: rotate(-200deg) scale(.7); } 100% { transform: none; } }
+#wl-err { font-size: 12.5px; line-height: 1.4; min-height: 17px; text-align: center; color: #b2452f; }
+#welcome.w #wl-form { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto; align-content: center; gap: 2px 18px; padding: 0 10px; } #welcome.w #wl-l1 { order: 1; } #welcome.w #wl-l2 { order: 2; } #welcome.w .wl-f { order: 3; } #welcome.w #wl-err { order: 4; grid-column: 1 / -1; font-size: 13.5px; min-height: 19px; }
+#welcome.w .wl-f input { height: 46px; font-size: 20px; } #welcome.w .wl-dice { height: 46px; }
+
+#wl-go.btn.plank.big { padding: 0 12px 5px; min-width: 0; font-size: 25px; line-height: 1.3; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#wl-go small { font-size: 13px; } #welcome.w #wl-go.btn.plank.big { font-size: 27px; } #wl-go { animation: wlGo 2.8s ease-in-out 1.5s infinite; } #wl-go.press, #wl-go:hover { animation: none; }
+@keyframes wlGo { 0%, 70%, 100% { transform: none; } 78% { transform: scale(1.045) rotate(-1deg); } 86% { transform: scale(1.02) rotate(.8deg); } }
+@media (hover: hover) { #wl-go:hover { transform: scale(1.04); } }
+body.rm #welcome *, body.rm #welcome *::before { animation: none !important; transition: none !important; }
+
+/* ── Dress-up: the character tab, and what a duck gets instead of a wardrobe ── */
+.cr-grid.heroes { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 9px 7px !important; padding: 8px 4px 12px; } body.wide #creator .cr-grid.heroes { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)) !important; }
+#creator .hc { position: relative; padding: 0; border: 2.5px solid #c99a62; border-radius: 17px; background: var(--grain), #fffdf6; box-shadow: 0 3px 0 #c99a62; font-family: var(--th); color: #5a2f1c; cursor: pointer; display: flex; flex-direction: column; overflow: visible; touch-action: pan-y; }
+.hc span { display: block; aspect-ratio: 1 / 1.02; border-radius: 14px 14px 8px 8px; overflow: hidden; background: radial-gradient(circle at 50% 32%, #fff, var(--tint) 78%); } .hc img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; display: block; }
+.hc b { font-size: 13.5px; line-height: 1.6; white-space: nowrap; text-align: center; } .hc .ck { position: absolute; right: -3px; top: -6px; width: 23px; height: 23px; border-radius: 50%; background: #3f9b7c; border: 2.5px solid #fff9ec; display: grid; place-items: center; }
+#creator .hc.on { border-color: #2c7a61; background: var(--grain), #e4f5e8; box-shadow: 0 3px 0 #1e5a47, 0 0 0 3px rgba(111,191,157,.5); } .hc:active { transform: translateY(2px); } .hc:focus-visible, .ps:focus-visible { outline: 3px solid #1e6a5c; outline-offset: 2px; }
+.cr-hnote { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.6; text-align: center; color: #6a4636; text-wrap: balance; padding: 4px 6px 0; }
+#creator.duck .cr-tabs, #creator.duck #btn-cr-fav, #creator.duck .cr-foot { display: none; } #creator.duck .cr-name { justify-content: center; text-align: center; padding-top: 4px; } #creator.duck .cr-name b { font-size: 18px; }
+#creator .ps { flex: 1 1 0; min-width: 0; height: 38px; border: 2px solid #c99a62; border-radius: 19px; background: linear-gradient(#fff6df, #f8dfae); box-shadow: 0 2px 0 #c99a62; font-family: var(--th); font-size: 15px; color: #5a2f1c; padding: 0 4px 2px; white-space: nowrap; cursor: pointer; } .ps:active { transform: translateY(2px); box-shadow: none; }
+body:not(.wide) #creator:not(.duck) .hc span { aspect-ratio: 1 / .76; } body:not(.wide) #creator:not(.duck) .cr-grid.heroes { padding-bottom: 6px; } body:not(.wide) #creator:not(.duck) .cr-hnote { display: none; }
+#creator .crt-i img.hd { object-fit: cover; object-position: 50% 20%; padding: 0; }

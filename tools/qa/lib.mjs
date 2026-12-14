@@ -1,13 +1,15 @@
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { chromium, webkit } from 'playwright';
 const ROOT = process.env.ROOT || path.resolve(import.meta.dirname, '../..');
+const SAVE_KEY = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8').match(/STORAGE_KEY = "([^"]+)"/)[1];
 const T = { '.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.json':'application/json','.mp3':'audio/mpeg','.woff2':'font/woff2','.ico':'image/x-icon','.jpg':'image/jpeg' };
 export function serve() { return new Promise(r => { const s = http.createServer((q, a) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(ROOT, p);
   fs.readFile(f, (e, d) => { if (e) { a.writeHead(404); a.end(); } else { a.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); a.end(d); } }); }).listen(0, '127.0.0.1', () => r({ s, url: `http://127.0.0.1:${s.address().port}/` })); }); }
 export async function open(url, vw, vh, o = {}) { const b = await (o.webkit ? webkit : chromium).launch(o.webkit ? {} : { args: ['--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist'] });
   const c = await b.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: o.dpr || 1, hasTouch: vw < 900, isMobile: !o.webkit && vw < 500 });
-  await c.addInitScript(() => { localStorage.setItem('pond.qa.r7', 'enabled'); });
+  // a returning player unless { fresh: true }: a new one would land on the welcome page (hero: start as that character)
+  await c.addInitScript(([key, fresh, hero]) => { localStorage.setItem('pond.qa.r7', 'enabled'); if (!fresh && !localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ ver: '5c', tut: { seen: {}, off: false }, ...(hero ? { hero } : {}) })); }, [SAVE_KEY, !!o.fresh, o.hero || null]);
   const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push('CONSOLE ' + m.text())); p.on('response', r => r.status() >= 400 && errs.push(r.status() + ' ' + r.url()));
-  await p.goto(url); await p.waitForFunction(() => window.__game && window.__game.scene === 'title' && !document.querySelector('#loading'), null, { timeout: 30000 });
+  await p.goto(url); await p.waitForFunction(x => window.__game && window.__game.scene === x && !document.querySelector('#loading'), o.fresh ? 'welcome' : 'title', { timeout: 30000 });
   return { b, c, p, errs }; }
 export const idle = async (p, ms = 500) => { await p.waitForFunction(() => !window.__game.busy, null, { timeout: 15000 }); await p.waitForTimeout(ms); };
 // layout audit: text clipped, elements off the window, panels on top of each other
