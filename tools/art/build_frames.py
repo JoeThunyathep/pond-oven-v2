@@ -79,7 +79,7 @@ def build(name,gd=False):
     for key,(r,ey,a,w,wr) in list(rig.items()):
         if key.startswith(name+'-') and 'nk' not in r: r['fy']=round(feet(a)[2]-2.0,1); neck(key,r,ey,name,gd)
 # ── the player's duck chefs: two sheets each (hero-mood-<id>: neutral, happy, meh; hero-wave-<id>: one wing out, one wing up, both up)
-HERO=dict(butter=dict(nk=.505),mallard=dict(nk=.47,vivid=1),berry=dict(nk=.485),mocha=dict(nk=.45),snow=dict(nk=.5,up=478)) # nk = where the head turns, as a share of the neutral figure's height
+HERO=dict(butter=dict(nk=.505),mallard=dict(nk=.47,vivid=1,lidp=0),berry=dict(nk=.485),mocha=dict(nk=.45,eye=((-6,-2.5,27,29),(5,0,21.5,27))),snow=dict(nk=.5,up=478,eye=((-6,-3,27.5,30),(5.5,-.5,22,28)))) # nk = where the head turns, as a share of the neutral figure's height
 EYE_UP=455 # every duck: eyes this many px above the feet, so the bodies are the same size whatever the hat (snow has a longer neck)
 def vivid(a): # the mallard's head came out a little grey: richer green, nothing else
     f=a[...,:3].astype(float); g=np.clip((f[...,1]-np.maximum(f[...,0],f[...,2])-4)/22,0,1)[...,None]; l=(f@np.array([.3,.59,.11]))[...,None]; f=f*(1-g)+((f-l)*1.5+l*1.02)*np.array([.86,1.02,1.12])*g; a=a.copy(); a[...,:3]=f.clip(0,255); return a
@@ -96,6 +96,13 @@ def unspill(im,r): # backdrop colour left between feather tips and in tiny gaps:
 def bleed(p): # see-through edge pixels (and the empty ones behind them) carry the colour of the nearest solid pixel: no purple or green thread in the rim
     al=p[...,3]; solid=nd.binary_erosion(al>236,iterations=1); i=nd.distance_transform_edt(~solid,return_distances=False,return_indices=True); near=p[i[0],i[1],:3].astype(float)
     k=np.clip((236-al.astype(float))/90,0,1)[...,None]; o=p.copy(); o[...,:3]=(p[...,:3]*(1-k)+near*k).clip(0,255); return o
+EYE=((-5,0,26,27),(5,1,21,25.5)) # the whole painted eye (white and lid line too) next to the iris that eyes() finds: dx, dy, rx, ry. The blink has to cover all of it
+def whole_eyes(a,e,o): # → rig ellipses and the feather colour just above each eye
+    out=[]; lids=[]; H,Wd=a.shape[:2]; yy,xx=np.mgrid[0:H,0:Wd]
+    for q,(dx,dy,rx,ry) in zip(e,o.get('eye',EYE)):
+        x,y=q['x']+dx,q['y']+dy; out.append([round(float(v),1) for v in (x,y,rx,ry)]); d=np.hypot((xx-x)/rx,(yy-y)/ry); v=a[(d>1.16)&(d<1.5)&(yy<y+ry*.25)&(a[...,3]>220)][:,:3].astype(float); L=v@np.array([.3,.59,.11]); v=v[L>np.percentile(L,o.get('lidp',35))]
+        lids.append(np.median(v,0)/255)
+    c=sum(lids)/2; return out,[[round(float(v),3) for v in c*.5+l*.5] for l in lids]
 def hero_frames(f): # every gap goes too: a patch of backdrop between a wing and the body never touches the border
     r=unspill(Image.open(f),key2(Image.open(f))); bx,lab=figures(r,3); out=[]
     for b in bx: c=r[b[1]:b[3],b[0]:b[2]].copy(); l=lab[b[1]:b[3],b[0]:b[2]]; c[(l!=b[4])]=0; out.append(c)
@@ -110,7 +117,9 @@ def hero(name,o):
         a=resize(vivid(a) if o.get('vivid') else a,k0 if m in('neutral','happy','meh') else kw); c=feet(a)[0]; h,w=a.shape[:2]; H=max(720,h+8); half=int(math.ceil(max(c,w-c)))+4
         p=np.zeros((H,half*2,4),'uint8'); x=int(round(half-c)); y=H-h-4; p[y:y+h,x:x+w]=a; p=bleed(p); e=eyes(p,head=(0,.62),minr=10,maxr=36,thr=o.get('thr',78)) if m!='cheer' else None
         if e: p=glints(p,e)
-        put(f'hero-{name}-{m}',f'hero-{name}-{m}.webp',p,e,ax=feet(p)[0],save=False); Image.fromarray(p).save(A+f'hero-{name}-{m}.webp',quality=90,method=6,exact=True); r=rig[f'hero-{name}-{m}'][0]; r['fy']=round(feet(p)[2]-2.0,1); top=feet(p)[2]-feet(resize(fs['neutral'],k0))[3]
+        put(f'hero-{name}-{m}',f'hero-{name}-{m}.webp',p,e,ax=feet(p)[0],save=False); Image.fromarray(p).save(A+f'hero-{name}-{m}.webp',quality=90,method=6,exact=True); r=rig[f'hero-{name}-{m}'][0]; r['fy']=round(feet(p)[2]-2.0,1)
+        if e: r['e'],r['lid']=whole_eyes(p,e,o); r['es']=[1.2,1.2]
+        top=feet(p)[2]-feet(resize(fs['neutral'],k0))[3]
         r['nk']=[round((e[0]['x']+e[1]['x'])/2 if e else r['ax'],1),round(top+(H-4-top)*o['nk'],1),34]
 names=['na','sali','klah','mali','foo','hoi']; g=['g-'+k for k in 'sunny berry moss momo bobby snowy ash avocado biscuit plum puddle rosie'.split()]
 for n in names: build(n)
