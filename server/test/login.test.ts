@@ -29,6 +29,11 @@ describe("login with a code", () => {
     const a = await new Visitor().askCode(email), b = await new Visitor().askCode(someone());
     expect([a.status, a.text]).toEqual([b.status, b.text]);
   });
+  it("sends a mail whose code can be read in any mail program: every text has its own color", async () => {
+    const email = someone(), v = new Visitor(), { code } = await v.askCode(email), m = mails.at(-1)!; expect(m.text).toContain(code); expect(m.html).toContain(code);
+    await v.call("POST", "/login/verify", { email, code }); await v.call("PUT", "/me/password", { password: "river-oven-42-duck" }); expect(mails.at(-1)!.subject).toMatch(/password/);
+    for (const html of [m.html, mails.at(-1)!.html]) for (const [, tag, attrs, text] of html.replace(/^.*?<body/s, "<body").matchAll(/<(\w+)([^>]*)>([^<]+)/g)) if (text.trim() && tag !== "br") expect([text.trim().slice(0, 20), /[;"]color:#/.test(attrs)]).toEqual([text.trim().slice(0, 20), true]);
+  });
   it("uses a code once, and drops it after 5 wrong tries", async () => {
     const v = new Visitor(), email = someone(), { code } = await v.askCode(email), bad = code === "000000" ? "111111" : "000000";
     expect((await v.call("POST", "/login/verify", { email, code })).status).toBe(200);
