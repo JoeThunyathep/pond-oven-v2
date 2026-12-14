@@ -1210,6 +1210,8 @@ function toast(th, en = "", kind = "good") {
   if (["dough", "sauce", "cheese", "toppings", "slice"].includes(G.scene)) {
     el.classList.add("board"); el.classList.remove("hide");
     el.style.top = Math.max(G.st + 4, Math.round(G.L.py - G.L.R * Math.max(1, G.pizza?.dough || 1) - 6 - el.offsetHeight)) + "px";
+    const card = $("#instr"), low = G.L.py + G.L.R * Math.max(1, G.pizza?.dough || 1) + 8; // r30: no room above the pizza on short phones: the chip goes below it, so the instruction stays readable
+    if (!G.wide && card.offsetHeight && el.offsetTop < card.offsetTop + card.offsetHeight - 2 && low + el.offsetHeight < (G.scene === "toppings" ? G.L.trayY - 34 : $("#bottom").offsetTop - 6)) el.style.top = Math.round(low) + "px";
   }
   el.style.left = ""; toastAvoidCard(); toastAvoidSay();
   animIn(el);
@@ -1793,10 +1795,10 @@ SCENES.order = {
   enter() {
     startCustomer();
     G.chef = chefPeek("L"); // polish-1202: the player's own chef peeks bottom-left (whole head in view), clear of the customer
-    G.orderShown = false;
+    G.orderShown = false; G.waitT = 0; G.waitAt = 5; G.waitN = 0;
   },
   update(dt) {
-    updateDuck(G.cust, dt); updateDuck(G.chef, dt);
+    updateDuck(G.cust, dt); updateDuck(G.chef, dt); if (G.orderShown) this.wait(dt);
     if (!G.orderShown && !G.cust.walking) {
       G.orderShown = true;
       quackDuck(G.cust, true);
@@ -1810,6 +1812,11 @@ SCENES.order = {
       G.memT -= dt; $("#mem-n").textContent = Math.max(0, Math.ceil(G.memT));
       if (G.memT <= 0) { $("#mem-q").classList.remove("hide"); animIn($("#mem-q"), "pop"); audio.plink(0.9); show("#btn-take"); animIn($("#btn-take"), "pop"); }
     }
+  },
+  wait(dt) { // r30: a guest who waits does something now and then: smells the oven, looks around the shop, sways, or turns to the chef, who waves back
+    G.waitT += dt; if (G.waitT < G.waitAt || reduced()) return; const A = G.cust.actor, n = G.waitN++ % 4; G.waitAt = G.waitT + 4.5 + Math.random() * 3; if (A.act) return;
+    if (n === 0) { lookAt(A, 0.9, -0.2, 1.5); play(A, "sniff"); } else if (n === 1) { lookAt(A, -0.9, -0.5, 1.1); setTimeout(() => { if (G.scene === "order") lookAt(A, 0.8, -0.6, 1.1); }, 1200); }
+    else if (n === 2) play(A, "dance"); else { lookAt(A, -0.6, 0.8, 1.4); play(A, "nod"); if (G.chef) setTimeout(() => { if (G.scene === "order" && G.chef) greet(G.chef); }, 450); }
   },
   draw(c) { shopDynamic(c); },
   down(p) {
@@ -4827,6 +4834,7 @@ function exposeHook() {
     /** r29: hold the serve scene at second t of the meal (null = let it run, undefined = only ask) → seconds eaten so far, or null without a meal */
     serveTo(t) { if (t === null) G.paused = false; else if (t !== undefined && G.scene === "serve") { G.paused = true; for (let n = 0; n < 400 && G.serveT < t; n++) { const dt = 1 / 60; G.t += dt; SCENES.serve.update(dt); updateParts(dt); fxUpdate(dt); } render(); } return G.bite ? G.bite.t : null; },
     burn() { if (G.pizza) { G.pizza.bake = BAKE.burnt + 0.12; } },
+    actNow(who) { const d = who === "chef" ? G.chef : who === "mini" ? G.mini : G.cust; return d?.actor.act || ""; },
     act(who, name, at) { const d = who === "chef" ? G.chef : who === "title" ? G.tduck : who === "mini" ? G.mini : G.cust; if (!d) return null; play(d.actor, name); d.actor.act = name; d.actor.at = at || 0; return d.look.sprite; },
     freeze(on) { G.freeze = on; },
     chefSay: (i) => chefSay(i),
