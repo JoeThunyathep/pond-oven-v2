@@ -33,6 +33,11 @@ Pond Oven, the web game. Static site, no build step for the game itself. Live at
   as the words can be understood, because it decides which cards may stand next to the right one. The bonus is paid once (`save.paid["<level id>:<tray>:g"]`) and never touches score or stars.
   A guess is never a mood order too: `startCustomer()` keeps a mood order that is due (`aiDue`) for the next tray, and `makeCraving()` returns on `order.guess`. Other scripts that play level 6 or later can answer with `__game.pickCard(__game.guess().recipe)`.
 
+## Logo (Joe, 2026-12-15)
+The game's only logo is the watercolor one from the pitch slides: `art-src/brand/pond-oven-logo.png`. Use it wherever a Pond Oven logo is shown, in the game, slides, store and posts.
+`uv run --with Pillow python tools/art/logo.py` makes every picture from it: home page, loading card, guide, app icons, favicon and the picture for shared links.
+The yellow-letter logo (`art-src/sheets/ui-logo-*.webp`, r24 to r32) is retired. Its shape is in `logoTall()` and `LOGO_H` in `js/game.js`: change them with the logo's proportions and run `title.mjs`.
+
 ## Characters
 - Sheets: `art-src/sheets/` (three figures on flat magenta). Prompt: `art-src/prompt-gesture-sheet.md`. Made with Codex (Granny Sali, icons) and Grok (the others).
 - A new or redrawn character: save its sheet as `wave-<id>.webp`, run `tools/art/build_frames.py`, look at `tools/out/frames.png`, then run the checks.

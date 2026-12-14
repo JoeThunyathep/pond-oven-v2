@@ -6,6 +6,10 @@ Web prototype (static HTML/JS/canvas, no build step), live at https://natlada-ha
 - `/guide` and `/en/guide`: how to play, the duck guests, every recipe and the 20 levels, for players, search engines and AI assistants. Written at build time from the game's own data (`deploy/pages.mjs`), with `sitemap.xml` and `llms.txt`.
 - Settings link to the guide. The game itself is unchanged.
 
+## Next release · One logo everywhere · 15 Dec 2026
+- The watercolor logo of the pitch slides is the game's logo now: home page, loading card, guide pages, shared result picture, app icons, browser tab and the picture shown when the link is shared.
+- The original is `art-src/brand/pond-oven-logo.png`; `tools/art/logo.py` makes every size from it. The home page's sizes fit the new shape on every window.
+
 ## 20261214r32 · Fairer stars, honest advice · 14 Dec 2026
 From 130 pizzas made by three imperfect players (a careful one, an average one, a hurried child):
 - Taking the pizza out just after the "almost burnt" warning no longer counts as burnt (it was 64 points and one star). Burnt starts at the dark part of the gauge, as drawn.

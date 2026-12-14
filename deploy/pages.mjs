@@ -189,7 +189,7 @@ footer a{display:inline-block;padding:8px 14px;color:#fff3dc}
     <a class="home" href="/" aria-label="${esc(c.home)}">${img('ui/ui-home.webp', 176, 176, '', '')}</a>
     <a class="tag" href="${PATH[other]}" hreflang="${other}" lang="${other}">${c.other}</a>
   </nav>
-  <a href="/">${img('guide/logo.webp', 660, 404, 'Pond Oven', ' class="logo" fetchpriority="high"')}</a>
+  <a href="/">${img('guide/logo.webp', 600, 529, 'Pond Oven', ' class="logo" fetchpriority="high"')}</a>
 </header>
 <main>
   <h1>${esc(c.h1)}</h1>

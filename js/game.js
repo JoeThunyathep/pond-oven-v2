@@ -1735,19 +1735,20 @@ const SCENES = {};
 // piece: tiles, daily card and Start from the bottom up, the logo from the top down, the characters in what is left.
 // r25: the logo always stands in the middle: the chef on its right, Uncle Na on its left. It is as wide as it can be while the chef stays whole and big:
 // either it fits between the two of them, or there is room for her below it.
-const TITLE_TALL = 790, LOGO_H = 0.826; // logo + hanging sign: height per width
-const logoTall = (w) => w * 0.552 + Math.max(w * 0.84, 162) * 0.3256; // the sign never gets narrower than a 16-letter shop name needs (css: .logo-panel)
+const TITLE_TALL = 790, LOGO_H = 1.096; // logo + hanging sign: height per width
+const logoTall = (w) => w * 0.822 + Math.max(w * 0.84, 162) * 0.3256; // the sign never gets narrower than a 16-letter shop name needs (css: .logo-panel)
 function titleFit() {
   const H = G.H, u = clamp((H - 640) / 170), side = H < TITLE_TALL, room = Math.min(64, Math.max(0, extents().x1 - 390 - 6));
   const tb = Math.max(10, G.sb - 2 - lerp(10, 0, u)), th = lerp(76, 95, u), db = tb + th + 4, dh = lerp(66, 78, u), sb = db + dh + lerp(9, 12, u), sh = lerp(68, 84, u);
   const feet = Math.round(H - sb - sh - 7), ly = G.st + 48, cx = 313 + room, beside = 2 * (cx - 39 - 195), below = (feet - 258 - ly) / LOGO_H;
-  const lw = clamp(Math.max(beside, below), 150, 290);
+  const over = side ? (feet - ly - (heroDuck() ? 192 : 172)) / LOGO_H : 290; // on short screens the speech bubble still fits between the sign and Uncle Na's hat
+  const lw = clamp(Math.min(Math.max(beside, below), over), 136, 290);
   return { side, tb, th, db, dh, sb, sh, feet, lw, lx: 195 - lw / 2, ly, cx, room, top: lw > beside + 1 ? ly + logoTall(lw) + 4 : G.st + 62 };
 }
 function layoutTitle() { // r23: everything that depends on the window's shape is set here, on entry and on every resize (the chef used to keep the wide x on a phone-shaped window)
   const el = $("#title-ui"), T = G.L.tt;
   el.classList.toggle("side", !!T && T.side);
-  const w = T ? T.lw : clamp(G.H * 0.44, 286, 360), v = T ? { lx: T.lx, ly: T.ly, lw: w, tb: T.tb, th: T.th, db: T.db, dh: T.dh, bb: T.sb, bh: T.sh } : { lx: 195 - w / 2, ly: G.st + 10, lw: w };
+  const w = T ? T.lw : clamp(G.H * 0.345, 222, 282), v = T ? { lx: T.lx, ly: T.ly, lw: w, tb: T.tb, th: T.th, db: T.db, dh: T.dh, bb: T.sb, bh: T.sh } : { lx: 195 - w / 2, ly: G.st + 10, lw: w };
   v.sw = Math.max(w * 0.84, 162); v.sh = v.sw * 0.3256; // Safari makes the sign taller than its aspect-ratio when it has padding: give it both sides
   for (const k in v) el.style.setProperty("--t-" + k, v[k].toFixed(1) + "px");
   fitShopName();
@@ -4774,7 +4775,7 @@ function renderShareCard() {
   const line=(t,y,sz,max=W-90)=>{g.font=`400 ${sz}px ${F}`;g.fillText(t,W/2,y,max);};
   const face=heroFace(drawnHero(),save.look,2); // r24: the player's own chef signs the card
   if(face){g.save();g.beginPath();g.arc(110,118,62,0,TAU);g.fillStyle=heroDef(drawnHero()).tint;g.fill();g.clip();g.drawImage(face,48,52,124,148.8);g.restore();g.lineWidth=5;g.strokeStyle="#8f5730";g.beginPath();g.arc(110,118,62,0,TAU);g.stroke();}
-  line(save.names.shop,91,43,W-400);line(`${save.names.chef} · Pond Oven`,139,27,W-400);
+  line(save.names.shop,91,43,W-400);line(save.names.chef,139,27,W-400); { const lg=$("#t-logo"); if(lg&&lg.complete&&lg.naturalWidth) g.drawImage(lg,W-192,46,150,150*lg.naturalHeight/lg.naturalWidth); } // the game's logo opposite the chef
   line(s.craving?s.critic.dishName:"พิซซ่า"+RECIPES[S.recipe].th,204,35);
   if(S.img) g.drawImage(S.img,155,224,500,500);
   g.fillStyle="#5a3a2e";rr(g,532,244,216,90,23);g.fill();
