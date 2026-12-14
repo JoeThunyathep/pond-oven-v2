@@ -146,9 +146,9 @@ export async function preload(onProgress) {
   TOP_ORDER.forEach(buildBowl);
 }
 // v5c: on-demand art (creator / album). Resolves when every key has loaded or failed; failed keys stay out of IMG
-// so callers can skip that item (never a grey box).
+// so callers can skip that item (never a grey box), and are asked for again the next time.
 const lazyP = {};
-export function loadLazy(keys) { return Promise.all(keys.map((k) => lazyP[k] || (lazyP[k] = IMG[k] ? Promise.resolve() : load(k)))); }
+export function loadLazy(keys) { return Promise.all(keys.map((k) => lazyP[k] || (lazyP[k] = IMG[k] ? Promise.resolve() : load(k).then(() => { if (!IMG[k]) delete lazyP[k]; })))); }
 // small data-URL icon per topping (order chips / recipe card)
 export function toppingIcon(t) {
   const T = TOP[t]; if (!T) return "";

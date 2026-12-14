@@ -761,7 +761,7 @@ const heroBody = (id = save.hero) => { const b = heroDef(id).body; return b && I
 const HUMAN = { get sprite() { return heroDuck() || "human"; }, get pitch() { return heroDef(save.hero).pitch; } };
 const loadHero = (id) => loadLazy(heroKeys(id));
 /** head and shoulders of a duck chef in art pixels, measured from its eyes: { x, y, w } */
-function duckBust(k, im) { const R = rigFor(k + "-neutral"), e = R && R.e, ey = e ? (e[0][1] + e[1][1]) / 2 : im.height * 0.36, ex = e ? (e[0][0] + e[1][0]) / 2 : im.width / 2, w = clamp(ey * 1.72, im.width * 0.7, im.width * 1.06); return { x: ex - w / 2, y: 0, w }; }
+function duckBust(k, im) { const R = rigFor(k + "-neutral"), e = R && R.e, ey = e ? (e[0][1] + e[1][1]) / 2 : im.height * 0.36, ex = e ? (e[0][0] + e[1][0]) / 2 : im.width / 2, w = clamp(ey * 1.3, im.width * 0.66, im.width * 0.98); return { x: ex - w / 2, y: 0, w }; }
 // polish-1202: corner peeks (order / oven / serve / level end) use the player's layered chef. The art is 550×1000 with the body
 // spanning ±0.195·h around the centre; the peek shows the top `show` part (head, torso, held item) with nothing cut at the side.
 const PEEK_S = 1.25, PEEK_HALF = 0.2 * DUCK_H * PEEK_S;
@@ -3396,9 +3396,11 @@ function renderHeroes(duck) {
   $("#cr-skin-sw").innerHTML = [["wave", "ทักทาย"], ["cheer", "ดีใจ"], ["flap", "กระพือปีก"]].map(([k, th]) => `<button class="ps" data-k="${k}">${th}</button>`).join("");
   $("#cr-skin-sw").querySelectorAll(".ps").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); tapRipple(e); const d = G.chef; if (!d) return; d.actor.act = null; play(d.actor, b.dataset.k); d.sqv -= 2; audio.quack(heroDef(save.hero).pitch, b.dataset.k !== "flap"); }));
 }
+let heroAsk = 0;
 async function setHero(id) {
-  const h = heroDef(id), old = heroDef(save.hero); if (h === old) { if (G.chef) quackDuck(G.chef, true); return; }
-  await loadHero(h.id); if (h.sprite && !IMG[h.sprite + "-neutral"]) { toast("ตัวนี้ยังมาไม่ถึง ลองใหม่อีกครั้งนะ", "Not here yet, please try again", "warn"); return; }
+  const h = heroDef(id), my = ++heroAsk; if (h.id === save.hero) { if (G.chef) quackDuck(G.chef, true); return; }
+  await loadHero(h.id); if (my !== heroAsk) return; const old = heroDef(save.hero); // a quicker second tap wins
+  if (h.sprite && !IMG[h.sprite + "-neutral"]) { toast("ตัวนี้ยังมาไม่ถึง ลองใหม่อีกครั้งนะ", "Not here yet, please try again", "warn"); return; }
   if (h.look) save.look = { ...lookFor(h.id) }; if (save.names.chef === old.chef) save.names.chef = h.chef; // a name the player never changed follows the character
   save.hero = h.id; persist(); if (G.scene === "creator") crStand(); applyNames();
   const ch = G.chef; if (ch && G.scene === "creator") { ch.actor.im = ch.actor.old = null; quackDuck(ch, true); play(ch.actor, "cheer"); if (!reduced()) fx("puff", ch.x, ch.y - 24, { n: 8, sp: 130, size: 1.7 }); }

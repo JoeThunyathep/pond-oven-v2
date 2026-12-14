@@ -83,7 +83,7 @@ export function createWelcome(A) {
     $("#wl-name").innerHTML = step === 1 ? `<b>${txt(h.th, h.en)}</b>${en ? "" : `<small>${h.en}</small>`}` : "<b></b>"; if (step === 2) $("#wl-name b").textContent = $("#wl-chef").value.trim() || "…";
     const line = step === 1 ? h.say : ["ตั้งชื่อให้หน่อยนะ", "What will you call us?"];
     $("#wl-say span").textContent = txt(line[0], line[1]); $("#wl-say small").textContent = A.uiLang() === "en" ? "" : line[1];
-    $("#wl-go").innerHTML = step === 1 ? bi("เลือกคนนี้!", "This one!") : bi("เปิดร้านเลย!", "Open the shop");
+    $("#wl-go").innerHTML = step === 1 ? bi("เลือกคนนี้!", "This one!") : (A.uiLang() === "en" ? "Open up!" : bi("เปิดร้านเลย!", "Open the shop"));
     if (step === 1 && h.sprite) $("#wl-go").innerHTML = bi("เลือกตัวนี้!", "This one!");
     $("#wl-l1").innerHTML = bi("ชื่อเชฟ", "Chef’s name"); $("#wl-l2").innerHTML = bi("ชื่อร้าน", "Shop name");
     $("#wl-pick").setAttribute("aria-label", txt("เลือกตัวละคร", "Choose your character")); $("#wl-back").setAttribute("aria-label", "กลับ · Back");
